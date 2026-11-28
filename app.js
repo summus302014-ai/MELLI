@@ -336,6 +336,7 @@
   }
   function openStickerEditor(mode='sticker'){
     state.artMode=mode;
+    document.querySelectorAll('.editor-tabs .tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===mode));
     $('editorTitle').textContent=mode==='emoji'?'Создать свой эмодзи':'Создать стикер';
     $('artCaption').closest('label').classList.toggle('hidden',mode==='emoji');
     $('stickerPackFields').classList.toggle('hidden',mode==='emoji');
@@ -409,7 +410,8 @@
     drawStickerPreview();toast('Картинка автоматически обрезана! ✂');
   };
   $('saveArtBtn').onclick=async()=>{
-    const c=activeChat();if(!c)return toast('Сначала открой чат.');
+    const isCustomEmoji=state.artMode==='emoji';
+    const c=activeChat();if(!isCustomEmoji&&!c)return toast('Сначала открой чат.');
     if(!originalStickerImage)return toast('Сначала загрузи картинку.');
     const output=document.createElement('canvas');output.width=512;output.height=512;const ctx=output.getContext('2d');
     const pixels=sourceCtx.getImageData(0,0,600,600).data;let minX=600,minY=600,maxX=-1,maxY=-1;
@@ -418,7 +420,6 @@
     const w=maxX-minX+1,h=maxY-minY+1,scale=Math.min(440/w,440/h);
     ctx.drawImage(sourceCanvas,minX,minY,w,h,(512-w*scale)/2,(512-h*scale)/2,w*scale,h*scale);
     const caption=$('artCaption').value.trim();
-    const isCustomEmoji=state.artMode==='emoji';
     if(caption&&!isCustomEmoji){ctx.font='bold 38px Manrope, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=7;ctx.strokeStyle='rgba(40,30,55,.75)';ctx.fillStyle=$('artColor').value;ctx.strokeText(caption,256,500,480);ctx.fillText(caption,256,500,480);}
     const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));
     if(!blob)return toast('Не удалось подготовить изображение.');
