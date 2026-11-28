@@ -90,3 +90,6 @@
 .profile-edit-avatar .upload-link{font-weight:700}
 .profile-edit-modal>.primary-btn{width:100%}
 .avatar img,.mini-avatar img,.profile-avatar img,.avatar-preview img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* Images sent in chat */
+.message-image-link{display:block;max-width:100%;line-height:0}.message-media{width:auto;max-width:min(100%,320px);max-height:360px;object-fit:contain;border-radius:12px}.message-bubble:has(.message-image-link){padding:5px;background:#f4f1f8}.mine .message-bubble:has(.message-image-link){background:#8e79d9}
