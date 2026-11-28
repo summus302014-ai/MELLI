@@ -137,14 +137,14 @@
     const otherIds=[...new Set((allMembers||[]).filter(x=>x.user_id!==state.user.id).map(x=>x.user_id))];
     let profiles=[];
     if(otherIds.length){const p=await db.from('profiles').select('id,username,display_name,avatar_url').in('id',otherIds);if(p.error)throw p.error;profiles=p.data||[];}
-    const {data:messages,error:mgsErr}=await db.from('messages').select('id,chat_id,author_id,content,message_type,created_at').in('chat_id',ids).order('created_at',{ascending:true}).limit(500);
+    const {data:messages,error:mgsErr}=await db.from('messages').select('id,chat_id,author_id,content,message_type,media_path,created_at').in('chat_id',ids).order('created_at',{ascending:true}).limit(500);
     if(mgsErr)throw mgsErr;
     state.chats=(chats||[]).map(c=>{
       const other=(allMembers||[]).find(x=>x.chat_id===c.id&&x.user_id!==state.user.id);
       const person=profiles.find(p=>p.id===other?.user_id);
-      const msgs=(messages||[]).filter(m=>m.chat_id===c.id).map(m=>({id:m.id,mine:m.author_id===state.user.id,text:m.content,time:time(m.created_at),kind:m.message_type}));
+      const msgs=(messages||[]).filter(m=>m.chat_id===c.id).map(m=>({id:m.id,mine:m.author_id===state.user.id,text:m.content,media:m.media_path,time:time(m.created_at),kind:m.message_type}));
       const last=msgs[msgs.length-1];
-      return {id:c.id,name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),avatarUrl:person?.avatar_url||null,messages:msgs,preview:last?.text||'Пока нет сообщений',time:last?.time||''};
+      return {id:c.id,name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),avatarUrl:person?.avatar_url||null,messages:msgs,preview:last?(last.kind==='image'?'📷 Фото':last.text||'Сообщение'):'Пока нет сообщений',time:last?.time||''};
     });
     if(preferredId&&state.chats.some(c=>c.id===preferredId))state.activeId=preferredId;
     else if(!state.chats.some(c=>c.id===state.activeId))state.activeId=state.chats[0]?.id||null;
@@ -161,7 +161,7 @@
     const c=activeChat();$('messages').innerHTML='';
     if(!c){$('activeName').textContent='Добро пожаловать в MELLI';$('activeAvatar').textContent='m';$('activeStatus').textContent='● выбери или создай чат';$('messages').innerHTML='<p class="empty-emoji">Здесь появятся ваши сообщения 💜</p>';return;}
     $('activeName').textContent=c.name;$('activeAvatar').innerHTML=avatarMarkup(c.avatarUrl,c.avatar);$('activeStatus').textContent=c.username?'@'+c.username:'● чат MELLI';
-    c.messages.forEach(m=>{const row=document.createElement('div');row.className='message-row'+(m.mine?' mine':'');row.innerHTML='<div class="message-bubble">'+esc(m.text)+'</div><span class="message-time">'+esc(m.time)+'</span>';$('messages').appendChild(row);});
+    c.messages.forEach(m=>{const row=document.createElement('div');row.className='message-row'+(m.mine?' mine':'');row.innerHTML='<div class="message-bubble">'+(m.kind==='image'&&m.media?'<a class="message-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="message-media" src="'+esc(m.media)+'" alt="Фото из чата" loading="lazy"></a>':esc(m.text))+'</div><span class="message-time">'+esc(m.time)+'</span>';$('messages').appendChild(row);});
     $('messagesArea').scrollTop=$('messagesArea').scrollHeight;
   }
   async function sendText(){
@@ -187,7 +187,28 @@
     finally{$('createChatBtn').disabled=false;}
   };
   $('settingsBtn').onclick=async()=>{if(!confirm('Выйти из аккаунта MELLI?'))return;await db.auth.signOut();if(state.channel)await db.removeChannel(state.channel);state.user=null;state.profile=null;state.chats=[];state.activeId=null;$('messenger').classList.add('hidden');$('welcomeScreen').classList.remove('hidden');};
-  $('attachBtn').onclick=()=>toast('Файлы и фото подключим следующим этапом 💜');
+  async function uploadChatImage(file){
+    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))throw new Error('Подойдут JPG, PNG, WebP или GIF.');
+    if(file.size>8*1024*1024)throw new Error('Фото должно быть не больше 8 МБ.');
+    const form=new FormData();form.append('file',file);
+    const {data,error}=await db.functions.invoke('upload-chat-image',{body:form});
+    if(error)throw error;
+    if(!data?.url)throw new Error(data?.error||'Не удалось получить ссылку на фото.');
+    return data.url;
+  }
+  $('attachBtn').onclick=()=>{if(!activeChat())return toast('Сначала открой чат.');$('attachmentInput').click();};
+  $('attachmentInput').onchange=async e=>{
+    const file=e.target.files?.[0];e.target.value='';if(!file)return;
+    const c=activeChat();if(!c)return toast('Сначала открой чат.');
+    const btn=$('attachBtn');btn.disabled=true;btn.querySelector('span').textContent='Загружаю…';
+    try{
+      const url=await uploadChatImage(file);
+      const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content:'Фото',message_type:'image',media_path:url});
+      if(error)throw error;
+      await loadChats(c.id);toast('Фото отправлено! 💜');
+    }catch(err){toast(readableError(err));}
+    finally{btn.disabled=false;btn.querySelector('span').textContent='Фото';}
+  };
   $('voiceBtn').onclick=()=>toast('Голосовые сообщения подключим следующим этапом 💜');
   $('videoBtn').onclick=()=>toast('Видеокружочки подключим следующим этапом 💜');
   $('stickerBtn').onclick=()=>toast('Редактор стикеров вернём после запуска переписок 💜');
