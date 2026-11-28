@@ -271,3 +271,13 @@ body[data-theme="dark"] .emoji-category.active,body[data-theme="dark"] .emoji-ch
 #customEmojiPackFields select,#customEmojiPackFields input{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink)}
 body[data-theme="dark"] .custom-emoji-pack-title{color:#aaa4b8}
 body[data-theme="dark"] .inline-custom-emoji{filter:drop-shadow(0 1px 2px #0005)}
+
+/* Fix: keep auth form usable and let the welcome screen scroll on short viewports */
+html,body{min-height:100%;height:auto}
+#app{height:auto;min-height:100vh;overflow:visible}
+.welcome-screen{min-height:100vh;min-height:100dvh;height:auto;overflow:visible;align-content:center;padding:32px 16px}
+.welcome-card{max-height:none}
+.welcome-decoration{pointer-events:none;z-index:0}
+@media(max-height:760px){
+  .welcome-screen{align-content:start;padding-top:24px;padding-bottom:24px}
+}
