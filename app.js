@@ -137,6 +137,6 @@
   $('emojiBtn').onclick=()=>toast('Свои наборы эмодзи подключим следующим этапом 💜');
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
   document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.add('hidden');}));
-  db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')return;if(session?.user&&!state.user)openMessenger(session.user).catch(err=>toast(readableError(err)));});
+  db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')return;if(session?.user&&!state.user)setTimeout(()=>{if(!state.user)openMessenger(session.user).catch(err=>toast(readableError(err)));},0);});
   (async()=>{renderAuthMode();const {data,error}=await db.auth.getSession();if(error){toast(error.message);return;}if(data.session)try{await openMessenger(data.session.user);}catch(err){toast(readableError(err));}})();
 })();
