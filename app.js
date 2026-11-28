@@ -283,14 +283,15 @@
     });
   }
   $('stickerBtn').onclick=openStickerPicker;
-  $('createStickerFromPicker').onclick=()=>{
-    $('stickerPickerModal').classList.add('hidden');
+  function openStickerEditor(){
     $('editorTitle').textContent='Создать стикер';$('editorModal').classList.remove('hidden');
     $('artInput').value='';$('artCaption').value='';$('artScale').value=85;$('artRotate').value=0;
     state.stickerImage=null;state.erasing=false;state.eraseHistory=[];originalStickerImage=null;
     stickerCtx.clearRect(0,0,600,600);sourceCtx.clearRect(0,0,600,600);
     $('canvasEmpty').classList.remove('hidden');$('eraserToggle').textContent='⌫ Ластик: выкл.';$('eraserToggle').classList.remove('active');
-  };
+  }
+  $('stickerCreateBtn').onclick=()=>{if(!activeChat())return toast('Сначала открой чат.');openStickerEditor();};
+  $('createStickerFromPicker').onclick=()=>{$('stickerPickerModal').classList.add('hidden');openStickerEditor();};
   $('artInput').onchange=e=>loadStickerFile(e.target.files?.[0]);
   $('artScale').oninput=()=>{if(originalStickerImage)paintStickerSource();};
   $('artRotate').oninput=()=>{if(originalStickerImage)paintStickerSource();};
