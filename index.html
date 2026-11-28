@@ -49,7 +49,7 @@
       <section class="chat-panel">
         <header class="chat-header">
           <button class="mobile-back icon-btn" id="mobileBackBtn" type="button" aria-label="Назад к чатам">←</button><div class="header-person"><div class="avatar" id="activeAvatar">Л</div><div><strong id="activeName">Лера</strong><span class="online-status" id="activeStatus">● была недавно</span></div></div>
-          <div class="header-actions"><button class="icon-btn" title="Поиск в чате">⌕</button><button class="icon-btn" title="Информация">•••</button></div>
+          <div class="header-actions"><button class="icon-btn" id="appearanceBtn" title="Тема и фон чата">◐</button><button class="icon-btn" title="Поиск в чате">⌕</button><button class="icon-btn" title="Информация">•••</button></div>
         </header>
         <div class="messages-area" id="messagesArea"><div class="date-divider"><span>сегодня</span></div><div id="messages"></div></div>
         <div class="composer-area">
@@ -101,6 +101,33 @@
     </section>
   </div>
 
+  <div class="modal-backdrop hidden" id="stickerPickerModal">
+    <section class="modal sticker-picker-modal">
+      <div class="modal-head"><div><p class="eyebrow">YOUR STICKERS</p><h2>Мои стикеры</h2></div><button class="icon-btn close-modal" data-close="stickerPickerModal">×</button></div>
+      <p class="modal-subtitle">Выбирай стикер, который уже отправляла раньше, или создай новый.</p>
+      <div class="sticker-picker-grid" id="stickerPickerGrid"><div class="empty-emoji">Пока нет стикеров. Создай первый!</div></div>
+      <button class="primary-btn" id="createStickerFromPicker">＋ Создать новый стикер</button>
+    </section>
+  </div>
+  <div class="modal-backdrop hidden" id="appearanceModal">
+    <section class="modal small-modal appearance-modal">
+      <div class="modal-head"><h2>Оформление</h2><button class="icon-btn close-modal" data-close="appearanceModal">×</button></div>
+      <label class="theme-switch-row">Тёмная тема <input type="checkbox" id="darkThemeToggle"></label>
+      <div class="background-choices">
+        <strong>Фон этого чата</strong>
+        <div class="background-swatches">
+          <button type="button" data-chat-bg="#ffffff" aria-label="Белый фон"></button>
+          <button type="button" data-chat-bg="#f5f0ff" aria-label="Лавандовый фон"></button>
+          <button type="button" data-chat-bg="#fff2f6" aria-label="Розовый фон"></button>
+          <button type="button" data-chat-bg="#eef7f4" aria-label="Мятный фон"></button>
+          <button type="button" data-chat-bg="#f1f3f7" aria-label="Серый фон"></button>
+        </div>
+        <label>Свой цвет <input type="color" id="customChatBg" value="#ffffff"></label>
+        <button type="button" class="secondary-btn" id="resetChatBg">Сбросить фон чата</button>
+      </div>
+      <p class="fine-print">Настройки сохраняются в этом браузере.</p>
+    </section>
+  </div>
   <div class="modal-backdrop hidden" id="emojiModal">
     <section class="modal emoji-modal"><div class="modal-head"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Мои эмодзи</h2></div><button class="icon-btn close-modal" data-close="emojiModal">×</button></div><p class="modal-subtitle">Твои собственные наборы — добавляй их в сообщения.</p><div class="emoji-grid" id="emojiGrid"><div class="empty-emoji">Пока здесь пусто. Создай первый набор!</div></div><button class="primary-btn" id="createEmojiBtn">＋ Создать эмодзи или стикер</button></section>
   </div>
