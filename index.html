@@ -99,6 +99,16 @@
     <section class="modal emoji-modal"><div class="modal-head"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Мои эмодзи</h2></div><button class="icon-btn close-modal" data-close="emojiModal">×</button></div><p class="modal-subtitle">Твои собственные наборы — добавляй их в сообщения.</p><div class="emoji-grid" id="emojiGrid"><div class="empty-emoji">Пока здесь пусто. Создай первый набор!</div></div><button class="primary-btn" id="createEmojiBtn">＋ Создать эмодзи или стикер</button></section>
   </div>
   <div class="modal-backdrop hidden" id="newChatModal"><section class="modal small-modal"><div class="modal-head"><h2>Новый чат</h2><button class="icon-btn close-modal" data-close="newChatModal">×</button></div><label>Ник собеседника<input id="newContactName" placeholder="Например, masha_123"></label><button class="primary-btn" id="createChatBtn">Создать чат →</button></section></div>
+
+  <div class="modal-backdrop hidden" id="profileModal">
+    <section class="modal small-modal profile-edit-modal">
+      <div class="modal-head"><div><p class="eyebrow">YOUR MELLI PROFILE</p><h2>Редактировать профиль</h2></div><button class="icon-btn" id="closeProfileModal" type="button">×</button></div>
+      <div class="profile-edit-avatar"><div class="profile-avatar" id="editAvatarPreview">✿</div><label class="upload-link" for="avatarFile">Изменить аватарку</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
+      <label>Имя<input id="editDisplayName" maxlength="32" required></label>
+      <label>Ник<input id="editUsername" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><small>3–20 символов: латиница, цифры и _</small></label>
+      <button class="primary-btn" id="saveProfileBtn" type="button">Сохранить изменения →</button>
+    </section>
+  </div>
   <div class="toast" id="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
