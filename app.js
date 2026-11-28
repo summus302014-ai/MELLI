@@ -520,7 +520,6 @@
       });
       return;
     }
-    let items=[],label='';
     if(query){
       items=emojiCategories.filter(c=>c.id!=='recent'&&c.id!=='custom').flatMap(c=>c.items);
       label='Результаты поиска';
