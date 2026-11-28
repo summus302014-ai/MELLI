@@ -3,7 +3,7 @@
   const SUPABASE_KEY = 'sb_publishable_wwHUEh7xr1ukNHL10aSDzQ_4FeShe9O';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = id => document.getElementById(id);
-  const state = { user:null, profile:null, chats:[], activeId:null, channel:null, authMode:'signup', busy:false, avatarFile:null };
+  const state = { user:null, profile:null, chats:[], activeId:null, channel:null, authMode:'signup', busy:false, avatarFile:null, stickerImage:null, erasing:false, eraseHistory:[] };
   const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const time = value => new Date(value).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   const toast = msg => { const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800); };
@@ -144,7 +144,7 @@
       const person=profiles.find(p=>p.id===other?.user_id);
       const msgs=(messages||[]).filter(m=>m.chat_id===c.id).map(m=>({id:m.id,mine:m.author_id===state.user.id,text:m.content,media:m.media_path,time:time(m.created_at),kind:m.message_type}));
       const last=msgs[msgs.length-1];
-      return {id:c.id,name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),avatarUrl:person?.avatar_url||null,messages:msgs,preview:last?(last.kind==='image'?'📷 Фото':last.text||'Сообщение'):'Пока нет сообщений',time:last?.time||''};
+      return {id:c.id,name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),avatarUrl:person?.avatar_url||null,messages:msgs,preview:last?(last.kind==='image'?'📷 Фото':last.kind==='sticker'?'◇ Стикер':last.text||'Сообщение'):'Пока нет сообщений',time:last?.time||''};
     });
     if(preferredId&&state.chats.some(c=>c.id===preferredId))state.activeId=preferredId;
     else if(!state.chats.some(c=>c.id===state.activeId))state.activeId=state.chats[0]?.id||null;
@@ -161,7 +161,16 @@
     const c=activeChat();$('messages').innerHTML='';
     if(!c){$('activeName').textContent='Добро пожаловать в MELLI';$('activeAvatar').textContent='m';$('activeStatus').textContent='● выбери или создай чат';$('messages').innerHTML='<p class="empty-emoji">Здесь появятся ваши сообщения 💜</p>';return;}
     $('activeName').textContent=c.name;$('activeAvatar').innerHTML=avatarMarkup(c.avatarUrl,c.avatar);$('activeStatus').textContent=c.username?'@'+c.username:'● чат MELLI';
-    c.messages.forEach(m=>{const row=document.createElement('div');row.className='message-row'+(m.mine?' mine':'');row.innerHTML='<div class="message-bubble">'+(m.kind==='image'&&m.media?'<a class="message-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="message-media" src="'+esc(m.media)+'" alt="Фото из чата" loading="lazy"></a>':esc(m.text))+'</div><span class="message-time">'+esc(m.time)+'</span>';$('messages').appendChild(row);});
+    c.messages.forEach(m=>{
+      const row=document.createElement('div');
+      row.className='message-row'+(m.mine?' mine':'')+(m.kind==='sticker'?' sticker-message':'');
+      if(m.kind==='sticker'&&m.media){
+        row.innerHTML='<a class="sticker-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="chat-sticker" src="'+esc(m.media)+'" alt="Стикер" loading="lazy"></a><span class="message-time">'+esc(m.time)+'</span>';
+      }else{
+        row.innerHTML='<div class="message-bubble">'+(m.kind==='image'&&m.media?'<a class="message-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="message-media" src="'+esc(m.media)+'" alt="Фото из чата" loading="lazy"></a>':esc(m.text))+'</div><span class="message-time">'+esc(m.time)+'</span>';
+      }
+      $('messages').appendChild(row);
+    });
     $('messagesArea').scrollTop=$('messagesArea').scrollHeight;
   }
   async function sendText(){
@@ -211,7 +220,125 @@
   };
   $('voiceBtn').onclick=()=>toast('Голосовые сообщения подключим следующим этапом 💜');
   $('videoBtn').onclick=()=>toast('Видеокружочки подключим следующим этапом 💜');
-  $('stickerBtn').onclick=()=>toast('Редактор стикеров вернём после запуска переписок 💜');
+  // Sticker studio: transparent PNG canvas, manual eraser, auto-trim and send.
+  const stickerCanvas=$('artCanvas');
+  const stickerCtx=stickerCanvas.getContext('2d',{willReadFrequently:true});
+  const sourceCanvas=document.createElement('canvas');
+  sourceCanvas.width=600;sourceCanvas.height=600;
+  const sourceCtx=sourceCanvas.getContext('2d',{willReadFrequently:true});
+  let originalStickerImage=null;
+  function paintStickerSource(){
+    sourceCtx.clearRect(0,0,600,600);
+    if(!originalStickerImage)return;
+    const scale=Number($('artScale').value)/100;
+    const angle=Number($('artRotate').value)*Math.PI/180;
+    const maxW=520*scale,maxH=520*scale;
+    const ratio=Math.min(maxW/originalStickerImage.width,maxH/originalStickerImage.height);
+    const w=originalStickerImage.width*ratio,h=originalStickerImage.height*ratio;
+    sourceCtx.save();sourceCtx.translate(300,300);sourceCtx.rotate(angle);
+    sourceCtx.drawImage(originalStickerImage,-w/2,-h/2,w,h);sourceCtx.restore();
+    state.eraseHistory=[];
+    drawStickerPreview();
+  }
+  function drawStickerPreview(){
+    stickerCtx.clearRect(0,0,600,600);
+    stickerCtx.drawImage(sourceCanvas,0,0);
+    const caption=$('artCaption').value.trim();
+    if(caption){
+      stickerCtx.save();stickerCtx.font='bold 42px Manrope, sans-serif';stickerCtx.textAlign='center';stickerCtx.textBaseline='bottom';
+      stickerCtx.lineWidth=7;stickerCtx.strokeStyle='rgba(40,30,55,.72)';stickerCtx.fillStyle=$('artColor').value;
+      stickerCtx.strokeText(caption,300,555,540);stickerCtx.fillText(caption,300,555,540);stickerCtx.restore();
+    }
+  }
+  function loadStickerFile(file){
+    if(!file)return;
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type))return toast('Для стикера выбери PNG, JPG или WebP.');
+    if(file.size>8*1024*1024)return toast('Картинка должна быть не больше 8 МБ.');
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);originalStickerImage=img;state.stickerImage=file;paintStickerSource();$('canvasEmpty').classList.add('hidden');};
+    img.onerror=()=>{URL.revokeObjectURL(url);toast('Не удалось открыть эту картинку.');};
+    img.src=url;
+  }
+  $('stickerBtn').onclick=()=>{
+    if(!activeChat())return toast('Сначала открой чат.');
+    $('editorTitle').textContent='Создать стикер';$('editorModal').classList.remove('hidden');
+    $('artInput').value='';$('artCaption').value='';$('artScale').value=85;$('artRotate').value=0;
+    state.stickerImage=null;state.erasing=false;state.eraseHistory=[];originalStickerImage=null;
+    stickerCtx.clearRect(0,0,600,600);sourceCtx.clearRect(0,0,600,600);
+    $('canvasEmpty').classList.remove('hidden');$('eraserToggle').textContent='⌫ Ластик: выкл.';$('eraserToggle').classList.remove('active');
+  };
+  $('artInput').onchange=e=>loadStickerFile(e.target.files?.[0]);
+  $('artScale').oninput=()=>{if(originalStickerImage)paintStickerSource();};
+  $('artRotate').oninput=()=>{if(originalStickerImage)paintStickerSource();};
+  $('artCaption').oninput=drawStickerPreview;
+  $('artColor').oninput=drawStickerPreview;
+  $('eraserToggle').onclick=()=>{
+    state.erasing=!state.erasing;
+    $('eraserToggle').textContent=state.erasing?'⌫ Ластик: вкл.':'⌫ Ластик: выкл.';
+    $('eraserToggle').classList.toggle('active',state.erasing);
+    stickerCanvas.style.cursor=state.erasing?'crosshair':'default';
+    toast(state.erasing?'Проводи по картинке, чтобы стирать фон.':'Ластик выключен.');
+  };
+  function canvasPoint(e){const r=stickerCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*600/r.height};}
+  let eraseLast=null;
+  stickerCanvas.addEventListener('pointerdown',e=>{
+    if(!state.erasing||!originalStickerImage)return;
+    stickerCanvas.setPointerCapture(e.pointerId);
+    state.eraseHistory.push(sourceCtx.getImageData(0,0,600,600));
+    if(state.eraseHistory.length>8)state.eraseHistory.shift();
+    eraseLast=canvasPoint(e);eraseAt(eraseLast,eraseLast);
+  });
+  stickerCanvas.addEventListener('pointermove',e=>{
+    if(!state.erasing||!eraseLast)return;
+    const p=canvasPoint(e);eraseAt(eraseLast,p);eraseLast=p;
+  });
+  function eraseAt(a,b){
+    const radius=Number($('eraserSize').value)/2;
+    sourceCtx.save();sourceCtx.globalCompositeOperation='destination-out';sourceCtx.lineCap='round';sourceCtx.lineJoin='round';sourceCtx.lineWidth=radius*2;
+    sourceCtx.beginPath();sourceCtx.moveTo(a.x,a.y);sourceCtx.lineTo(b.x,b.y);sourceCtx.stroke();sourceCtx.restore();drawStickerPreview();
+  }
+  const finishErase=()=>{eraseLast=null;};
+  stickerCanvas.addEventListener('pointerup',finishErase);stickerCanvas.addEventListener('pointercancel',finishErase);
+  $('undoEraseBtn').onclick=()=>{
+    const previous=state.eraseHistory.pop();
+    if(!previous)return toast('Пока нечего отменять.');
+    sourceCtx.putImageData(previous,0,0);drawStickerPreview();
+  };
+  $('autoCropBtn').onclick=()=>{
+    if(!originalStickerImage)return toast('Сначала загрузи картинку.');
+    const pixels=sourceCtx.getImageData(0,0,600,600).data;let minX=600,minY=600,maxX=-1,maxY=-1;
+    for(let y=0;y<600;y++)for(let x=0;x<600;x++){if(pixels[(y*600+x)*4+3]>8){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}}
+    if(maxX<0)return toast('На холсте ничего не осталось.');
+    const w=maxX-minX+1,h=maxY-minY+1,pad=24,fit=Math.min(512/(w+pad*2),512/(h+pad*2));
+    const out=document.createElement('canvas');out.width=512;out.height=512;const ctx=out.getContext('2d');
+    ctx.drawImage(sourceCanvas,minX,minY,w,h, (512-w*fit)/2,(512-h*fit)/2,w*fit,h*fit);
+    sourceCtx.clearRect(0,0,600,600);sourceCtx.drawImage(out,0,0,600,600);
+    drawStickerPreview();toast('Картинка автоматически обрезана! ✂');
+  };
+  $('saveArtBtn').onclick=async()=>{
+    const c=activeChat();if(!c)return toast('Сначала открой чат.');
+    if(!originalStickerImage)return toast('Сначала загрузи картинку.');
+    const output=document.createElement('canvas');output.width=512;output.height=512;const ctx=output.getContext('2d');
+    const pixels=sourceCtx.getImageData(0,0,600,600).data;let minX=600,minY=600,maxX=-1,maxY=-1;
+    for(let y=0;y<600;y++)for(let x=0;x<600;x++){if(pixels[(y*600+x)*4+3]>8){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}}
+    if(maxX<0)return toast('Сначала добавь изображение и не сотри его целиком.');
+    const w=maxX-minX+1,h=maxY-minY+1,scale=Math.min(440/w,440/h);
+    ctx.drawImage(sourceCanvas,minX,minY,w,h,(512-w*scale)/2,(512-h*scale)/2,w*scale,h*scale);
+    const caption=$('artCaption').value.trim();
+    if(caption){ctx.font='bold 38px Manrope, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=7;ctx.strokeStyle='rgba(40,30,55,.75)';ctx.fillStyle=$('artColor').value;ctx.strokeText(caption,256,500,480);ctx.fillText(caption,256,500,480);}
+    const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));
+    if(!blob)return toast('Не удалось подготовить стикер.');
+    const file=new File([blob],'melli-sticker.png',{type:'image/png'});
+    const btn=$('saveArtBtn');btn.disabled=true;btn.textContent='Отправляю…';
+    try{
+      const url=await uploadChatImage(file);
+      const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content:caption||'Стикер',message_type:'sticker',media_path:url});
+      if(error)throw error;
+      $('editorModal').classList.add('hidden');await loadChats(c.id);toast('Стикер отправлен! 💜');
+    }catch(err){toast(readableError(err));}
+    finally{btn.disabled=false;btn.innerHTML='Сохранить и отправить <span>→</span>';}
+  };
+  $('emojiBtn').onclick=()=>toast('Наборы эмодзи добавим отдельно — сначала доведём стикеры 💜');
   $('emojiBtn').onclick=()=>toast('Свои наборы эмодзи подключим следующим этапом 💜');
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
   document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.add('hidden');}));
