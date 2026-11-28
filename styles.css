@@ -205,3 +205,41 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden}
 .sticker-picker-item img{width:100%;height:100%;object-fit:contain}
 #stickerPackSelect{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink)}
 body[data-theme="dark"] .sticker-pack-section h3{border-color:var(--line)}
+
+/* Dark theme polish */
+body[data-theme="dark"] .sticker-create-btn,
+body[data-theme="dark"] .composer-tools .tool-btn{
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:#b9addf!important;
+  padding:0 2px!important;
+  min-height:28px;
+}
+body[data-theme="dark"] .composer-tools .tool-btn:hover{
+  background:#302b40!important;
+  color:#eee8ff!important;
+  border-radius:7px;
+}
+body[data-theme="dark"] .profile-cover{
+  background:linear-gradient(120deg,#39304b,#30283d 55%,#282333)!important;
+}
+body[data-theme="dark"] .profile-avatar{
+  border-color:#211e2b!important;
+}
+body[data-theme="dark"] .right-panel .side-note{
+  background:#2b2737!important;
+  color:var(--ink);
+  border:1px solid #393447;
+}
+body[data-theme="dark"] .right-panel .side-note p,
+body[data-theme="dark"] .right-panel .profile-card>p,
+body[data-theme="dark"] .right-panel .profile-stats span{
+  color:#aaa4b8!important;
+}
+body[data-theme="dark"] .messages-area{
+  background-color:#211e2b!important;
+  background-blend-mode:normal;
+}
