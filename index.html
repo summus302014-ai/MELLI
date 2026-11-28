@@ -19,15 +19,18 @@
         <h1>Привет! Это <span>MELLI</span></h1>
         <p class="welcome-copy">Место для разговоров, голосовых, кружочков и твоих собственных стикеров.</p>
         <form id="signupForm" class="signup-form">
-          <label>Как тебя зовут?<input id="displayName" maxlength="32" placeholder="Например, Аня" required></label>
-          <label>Придумай ник<input id="username" maxlength="20" placeholder="your_nickname" pattern="[A-Za-z0-9_]{3,20}" required><small>От 3 до 20 символов: латиница, цифры и _</small></label>
-          <div class="avatar-picker">
+          <label id="displayNameLabel">Как тебя зовут?<input id="displayName" maxlength="32" placeholder="Например, Аня" required></label>
+          <label id="usernameLabel">Придумай ник<input id="username" maxlength="20" placeholder="your_nickname" pattern="[A-Za-z0-9_]{3,20}" required><small>От 3 до 20 символов: латиница, цифры и _</small></label>
+          <label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Пароль<input id="password" type="password" minlength="8" autocomplete="new-password" placeholder="Минимум 8 символов" required></label>
+          <div class="avatar-picker" id="avatarPicker">
             <div class="avatar-preview" id="avatarPreview">✿</div>
-            <div><strong>Выбери аватарку</strong><p>Можно загрузить своё фото</p><label class="upload-link" for="avatarInput">Загрузить изображение</label><input id="avatarInput" type="file" accept="image/*" hidden></div>
+            <div><strong>Аватарка</strong><p>Загрузку аватарок подключим отдельно</p></div>
           </div>
-          <button class="primary-btn" type="submit">Войти в MELLI <span>→</span></button>
+          <button class="primary-btn" id="authSubmit" type="submit">Создать аккаунт <span>→</span></button>
         </form>
-        <p class="fine-print">Это локальный прототип: аккаунт пока хранится только в этом браузере.</p>
+        <button class="auth-switch" id="authSwitch" type="button">Уже есть аккаунт? Войти</button>
+        <p class="fine-print" id="authHint">Аккаунт и переписки будут храниться в Supabase, а не только в этом браузере.</p>
       </div>
       <div class="welcome-decoration deco-one"></div><div class="welcome-decoration deco-two"></div>
     </section>
@@ -39,7 +42,7 @@
         <div class="section-caption">СООБЩЕНИЯ <span id="chatCount">3</span></div>
         <div class="chat-list" id="chatList"></div>
         <div class="sidebar-bottom">
-          <div class="profile-mini"><div class="mini-avatar" id="myAvatar">✿</div><div class="profile-copy"><strong id="myName">Мой профиль</strong><span id="myHandle">@nickname</span></div><button class="icon-btn" id="settingsBtn" title="Настройки">⚙</button></div>
+          <div class="profile-mini"><div class="mini-avatar" id="myAvatar">✿</div><div class="profile-copy"><strong id="myName">Мой профиль</strong><span id="myHandle">@nickname</span></div><button class="icon-btn" id="settingsBtn" title="Выйти из аккаунта">↪</button></div>
         </div>
       </aside>
 
@@ -95,8 +98,9 @@
   <div class="modal-backdrop hidden" id="emojiModal">
     <section class="modal emoji-modal"><div class="modal-head"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Мои эмодзи</h2></div><button class="icon-btn close-modal" data-close="emojiModal">×</button></div><p class="modal-subtitle">Твои собственные наборы — добавляй их в сообщения.</p><div class="emoji-grid" id="emojiGrid"><div class="empty-emoji">Пока здесь пусто. Создай первый набор!</div></div><button class="primary-btn" id="createEmojiBtn">＋ Создать эмодзи или стикер</button></section>
   </div>
-  <div class="modal-backdrop hidden" id="newChatModal"><section class="modal small-modal"><div class="modal-head"><h2>Новый чат</h2><button class="icon-btn close-modal" data-close="newChatModal">×</button></div><label>Имя собеседника<input id="newContactName" placeholder="Например, Маша"></label><button class="primary-btn" id="createChatBtn">Создать чат →</button></section></div>
+  <div class="modal-backdrop hidden" id="newChatModal"><section class="modal small-modal"><div class="modal-head"><h2>Новый чат</h2><button class="icon-btn close-modal" data-close="newChatModal">×</button></div><label>Ник собеседника<input id="newContactName" placeholder="Например, masha_123"></label><button class="primary-btn" id="createChatBtn">Создать чат →</button></section></div>
   <div class="toast" id="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>
