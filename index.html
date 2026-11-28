@@ -131,7 +131,13 @@
     </section>
   </div>
   <div class="modal-backdrop hidden" id="emojiModal">
-    <section class="modal emoji-modal"><div class="modal-head"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Мои эмодзи</h2></div><button class="icon-btn close-modal" data-close="emojiModal">×</button></div><p class="modal-subtitle">Твои собственные наборы — добавляй их в сообщения.</p><div class="emoji-grid" id="emojiGrid"><div class="empty-emoji">Пока здесь пусто. Создай первый набор!</div></div><button class="primary-btn" id="createEmojiBtn">＋ Создать эмодзи или стикер</button></section>
+    <section class="modal emoji-modal">
+      <div class="modal-head"><div><p class="eyebrow">MELLI EMOJI</p><h2>Эмодзи</h2></div><button class="icon-btn close-modal" data-close="emojiModal">×</button></div>
+      <input id="emojiSearch" class="emoji-search" type="search" placeholder="Поиск эмодзи…">
+      <div class="emoji-categories" id="emojiCategories"></div>
+      <div class="emoji-section-label" id="emojiSectionLabel">Недавно использованные</div>
+      <div class="emoji-picker-grid" id="emojiPickerGrid"></div>
+    </section>
   </div>
   <div class="modal-backdrop hidden" id="newChatModal"><section class="modal small-modal"><div class="modal-head"><h2>Новый чат</h2><button class="icon-btn close-modal" data-close="newChatModal">×</button></div><label>Ник собеседника<input id="newContactName" placeholder="Например, masha_123"></label><button class="primary-btn" id="createChatBtn">Создать чат →</button></section></div>
 
