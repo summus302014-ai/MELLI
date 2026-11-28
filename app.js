@@ -407,7 +407,62 @@
     }catch(err){toast(readableError(err));}
     finally{btn.disabled=false;btn.innerHTML='Сохранить и отправить <span>→</span>';}
   };
-  $('emojiBtn').onclick=()=>toast('Наборы эмодзи подключим отдельным обновлением 💜');
+  const EMOJI_RECENT_KEY='melli-recent-emojis';
+  const emojiCategories=[
+    {id:'recent',label:'Недавние',icon:'◷',items:[]},
+    {id:'smileys',label:'Смайлы',icon:'☺',items:'😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👻 👽 👾 🤖'.split(' ')},
+    {id:'gestures',label:'Жесты',icon:'✋',items:'👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 🦻 👃'.split(' ')},
+    {id:'hearts',label:'Сердца',icon:'♥',items:'❤️ 🧡 💛 💚 💙 💜 🖤 🩶 🤍 🤎 💔 ❤️‍🔥 ❤️‍🩹 ❣️💕 💞 💓 💗 💖 💘 💝 💟'.split(' ')},
+    {id:'animals',label:'Животные',icon:'🐻',items:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐒 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🦋 🐌 🐞 🐜 🪰 🪲 🪳 🦟 🦗 🕷️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🦈 🐊'.split(' ')},
+    {id:'food',label:'Еда',icon:'🍕',items:'🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🍆 🥔 🥕 🌽 🌶️ 🥒 🥬 🥦 🧄 🧅 🍄 🥜 🌰 🍞 🥐 🥨 🧀 🥚 🍳 🥞 🧇 🥓 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🌮 🌯 🫔 🥗 🍝 🍜 🍣 🍱 🥟 🍤 🍙 🍚 🍛 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 ☕ 🧋 🥤'.split(' ')},
+    {id:'activities',label:'Активности',icon:'⚽',items:'⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥅 🏒 🏑 🥍 🏏 🪃 🥊 🥋 🛹 🛼 🛷 ⛸️ 🎿 🏂 🏋️ 🤸 🤺 🏇 🧘 🏄 🏊 🚴 🚵 🏆 🥇 🥈 🥉 🏅 🎖️ 🎮 🕹️ 🎲 ♟️ 🧩 🎯 🎳 🎨 🎭 🎤 🎧 🎼 🎹 🥁 🎷 🎸 🎻'.split(' ')},
+    {id:'travel',label:'Путешествия',icon:'🚗',items:'🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🛵 🏍️ 🚲 🛴 🚏 🛣️ 🚦 🚥 🚧 ⚓ ⛵ 🚤 🛳️ ⛴️ 🚢 ✈️ 🛩️ 🛫 🛬 🚀 🛸 🛰️ 🌍 🌎 🌏 🌕 🌙 ⭐ 🌟 ✨ ☀️ 🌤️ ⛅ 🌈 ☁️ ⚡ ❄️ ☃️ 🔥 💧 🌊'.split(' ')},
+    {id:'objects',label:'Предметы',icon:'💡',items:'💡 🔦 🕯️ 🪔 🧯 🛠️ 🔧 🔨 ⚙️ 🧰 🪛 🔩 ⚖️ 💎 🔮 🪄 🎁 🎈 🎉 🎊 🪅 🏮 🪩 📱 💻 🖥️ ⌨️ 🖱️ 🖨️ 📷 📸 🎥 📺 📻 🎙️ ⏰ ⌚ 📚 📖 ✏️ 🖊️ 📝 📌 📎 ✂️ 🔒 🔑 🔨 💰 💳 🧸 🪆 🪞 🛏️ 🚪 🪑'.split(' ')}
+  ];
+  let activeEmojiCategory='recent';
+  function getRecentEmojis(){try{return JSON.parse(localStorage.getItem(EMOJI_RECENT_KEY)||'[]').filter(x=>typeof x==='string');}catch{return [];}}
+  function rememberEmoji(emoji){
+    const recent=[emoji,...getRecentEmojis().filter(x=>x!==emoji)].slice(0,30);
+    localStorage.setItem(EMOJI_RECENT_KEY,JSON.stringify(recent));
+  }
+  function renderEmojiPicker(){
+    const query=$('emojiSearch').value.trim().toLocaleLowerCase();
+    const categories=$('emojiCategories');
+    categories.innerHTML='';
+    emojiCategories.forEach(category=>{
+      const button=document.createElement('button');button.type='button';button.className='emoji-category'+(activeEmojiCategory===category.id?' active':'');
+      button.textContent=category.icon;button.title=category.label;
+      button.onclick=()=>{activeEmojiCategory=category.id;renderEmojiPicker();};
+      categories.appendChild(button);
+    });
+    let items=[],label='';
+    if(query){
+      items=emojiCategories.filter(c=>c.id!=='recent').flatMap(c=>c.items);
+      label='Результаты поиска';
+    }else{
+      const selected=emojiCategories.find(c=>c.id===activeEmojiCategory)||emojiCategories[0];
+      items=selected.id==='recent'?getRecentEmojis():selected.items;
+      label=selected.label;
+    }
+    $('emojiSectionLabel').textContent=label;
+    const grid=$('emojiPickerGrid');grid.innerHTML='';
+    const unique=[...new Set(items)];
+    const shown=query?unique.filter(x=>x.includes(query)):unique;
+    if(!shown.length){grid.innerHTML='<div class="empty-emoji">Ничего не найдено</div>';return;}
+    shown.forEach(emoji=>{
+      const button=document.createElement('button');button.type='button';button.className='emoji-choice';button.textContent=emoji;button.title=emoji;
+      button.onclick=()=>{
+        const input=$('messageInput');const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+        input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
+        const caret=start+emoji.length;input.focus();input.setSelectionRange(caret,caret);
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        rememberEmoji(emoji);$('emojiModal').classList.add('hidden');
+      };
+      grid.appendChild(button);
+    });
+  }
+  $('emojiBtn').onclick=()=>{$('emojiModal').classList.remove('hidden');$('emojiSearch').value='';activeEmojiCategory='recent';renderEmojiPicker();$('emojiSearch').focus();};
+  $('emojiSearch').addEventListener('input',renderEmojiPicker);
   // Appearance preferences are local to this browser; no database changes needed.
   const THEME_KEY='melli-theme';
   const BG_KEY='melli-chat-backgrounds';
