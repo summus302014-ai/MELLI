@@ -419,8 +419,8 @@
     applyTheme();$('appearanceModal').classList.remove('hidden');
   };
   $('darkThemeToggle').onchange=e=>{localStorage.setItem(THEME_KEY,e.target.checked?'dark':'light');applyTheme();};
-  document.querySelectorAll('[data-chat-bg]').forEach(button=>button.onclick=()=>saveChatBackground(button.dataset.chatBg));
-  $('customChatBg').oninput=e=>saveChatBackground(e.target.value);
+  document.querySelectorAll('[data-chat-bg]').forEach(button=>button.onclick=()=>saveChatBackground(button.dataset.chatBg,''));
+  $('customChatBg').oninput=e=>saveChatBackground(e.target.value,'');
   $('resetChatBg').onclick=()=>saveChatBackground('');
   applyTheme();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
