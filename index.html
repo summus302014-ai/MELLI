@@ -94,8 +94,14 @@
             <button type="button" class="secondary-btn" id="undoEraseBtn">↶ Отменить последнее стирание</button>
           </div>
           <label>Цвет надписи<input type="color" id="artColor" value="#ffffff"></label>
-          <label>Добавить в существующий пак<select id="stickerPackSelect"><option value="">Выбери пак…</option></select></label>
-          <label>Или создать новый пак<input id="packName" maxlength="32" placeholder="Например, Крабс"></label>
+          <div id="stickerPackFields">
+            <label>Добавить в существующий пак<select id="stickerPackSelect"><option value="">Выбери пак…</option></select></label>
+            <label>Или создать новый пак<input id="packName" maxlength="32" placeholder="Например, Крабс"></label>
+          </div>
+          <div id="customEmojiPackFields" class="hidden">
+            <label>Пак эмодзи<select id="customEmojiPackSelect"><option value="">Выбери пак…</option></select></label>
+            <label>Или создай новый пак<input id="customEmojiPackName" maxlength="32" placeholder="Например, Мои реакции"></label>
+          </div>
           <button class="primary-btn" id="saveArtBtn">Сохранить и отправить <span>→</span></button>
           <p class="fine-print">Изображение обрабатывается прямо в браузере. Перетаскивание и обрезка будут доступны в следующем обновлении.</p>
         </div>
@@ -132,7 +138,7 @@
   </div>
   <div class="modal-backdrop hidden" id="emojiModal">
     <section class="modal emoji-modal">
-      <div class="modal-head"><div><p class="eyebrow">MELLI EMOJI</p><h2>Эмодзи</h2></div><button class="icon-btn close-modal" data-close="emojiModal">×</button></div>
+      <div class="modal-head"><div><p class="eyebrow">MELLI EMOJI</p><h2>Эмодзи</h2></div><div class="emoji-modal-actions"><button type="button" class="secondary-btn" id="createCustomEmojiBtn">＋ Создать</button><button class="icon-btn close-modal" data-close="emojiModal">×</button></div></div>
       <input id="emojiSearch" class="emoji-search" type="search" placeholder="Поиск эмодзи…">
       <div class="emoji-categories" id="emojiCategories"></div>
       <div class="emoji-section-label" id="emojiSectionLabel">Недавно использованные</div>
