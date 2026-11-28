@@ -168,7 +168,7 @@
       if(m.kind==='sticker'&&m.media){
         row.innerHTML='<a class="sticker-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer" aria-label="Открыть стикер"><img class="chat-sticker" src="'+esc(m.media)+'" alt="Стикер" loading="lazy"></a><span class="message-time">'+esc(m.time)+'</span>';
       }else{
-        row.innerHTML='<div class="message-bubble">'+(m.kind==='image'&&m.media?'<a class="message-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="message-media" src="'+esc(m.media)+'" alt="Фото из чата" loading="lazy"></a>':esc(m.text))+'</div><span class="message-time">'+esc(m.time)+'</span>';
+        row.innerHTML='<div class="message-bubble">'+(m.kind==='image'&&m.media?'<a class="message-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="message-media" src="'+esc(m.media)+'" alt="Фото из чата" loading="lazy"></a>':renderRichMessage(m.text))+'</div><span class="message-time">'+esc(m.time)+'</span>';
       }
       $('messages').appendChild(row);
     });
@@ -178,7 +178,8 @@
     const c=activeChat(),input=$('messageInput'),content=input.value.trim();
     if(!content)return;if(!c)return toast('Сначала создай чат с собеседником.');
     $('sendBtn').disabled=true;
-    const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content,message_type:'text'});
+    const storedContent=encodeCustomEmojiMessage(content);
+    const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content:storedContent,message_type:'text'});
     $('sendBtn').disabled=false;
     if(error){toast(readableError(error));return;}
     input.value='';input.style.height='auto';await loadChats(c.id);
@@ -323,16 +324,42 @@
     });
   }
   $('stickerBtn').onclick=openStickerPicker;
-  function openStickerEditor(){
-    $('editorTitle').textContent='Создать стикер';$('editorModal').classList.remove('hidden');
+  const CUSTOM_EMOJI_KEY='melli-custom-emojis-v1';
+  function getCustomEmojis(){try{return JSON.parse(localStorage.getItem(CUSTOM_EMOJI_KEY)||'[]').filter(x=>x&&typeof x.url==='string'&&typeof x.id==='string');}catch{return [];}}
+  function refreshCustomEmojiPacks(){
+    const select=$('customEmojiPackSelect');if(!select)return;
+    const previous=select.value;select.innerHTML='<option value="">Выбери пак…</option>';
+    [...new Set(getCustomEmojis().map(x=>x.pack||'Мои эмодзи'))].sort((a,b)=>a.localeCompare(b,'ru')).forEach(name=>{
+      const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option);
+    });
+    if([...select.options].some(o=>o.value===previous))select.value=previous;
+  }
+  function openStickerEditor(mode='sticker'){
+    state.artMode=mode;
+    $('editorTitle').textContent=mode==='emoji'?'Создать свой эмодзи':'Создать стикер';
+    $('artCaption').closest('label').classList.toggle('hidden',mode==='emoji');
+    $('stickerPackFields').classList.toggle('hidden',mode==='emoji');
+    $('customEmojiPackFields').classList.toggle('hidden',mode!=='emoji');
+    $('saveArtBtn').innerHTML=mode==='emoji'?'Сохранить эмодзи <span>→</span>':'Сохранить и отправить <span>→</span>';
+    $('editorModal').classList.remove('hidden');
     $('artInput').value='';$('artCaption').value='';$('artScale').value=85;$('artRotate').value=0;
     $('packName').value='';$('stickerPackSelect').value='';
+    $('customEmojiPackName').value='';$('customEmojiPackSelect').value='';
     state.stickerImage=null;state.erasing=false;state.eraseHistory=[];originalStickerImage=null;
     stickerCtx.clearRect(0,0,600,600);sourceCtx.clearRect(0,0,600,600);
     $('canvasEmpty').classList.remove('hidden');$('eraserToggle').textContent='⌫ Ластик: выкл.';$('eraserToggle').classList.remove('active');
-    refreshStickerPackOptions();
+    refreshStickerPackOptions();refreshCustomEmojiPacks();
   }
-  $('stickerCreateBtn').onclick=()=>{if(!activeChat())return toast('Сначала открой чат.');openStickerEditor();};
+  $('stickerCreateBtn').onclick=()=>{if(!activeChat())return toast('Сначала открой чат.');openStickerEditor('sticker');};
+  $('createCustomEmojiBtn').onclick=()=>openStickerEditor('emoji');
+  document.querySelectorAll('.editor-tabs .tab').forEach(tab=>tab.addEventListener('click',()=>{
+    const mode=tab.dataset.tab==='emoji'?'emoji':'sticker';
+    document.querySelectorAll('.editor-tabs .tab').forEach(x=>x.classList.toggle('active',x===tab));
+    state.artMode=mode;$('editorTitle').textContent=mode==='emoji'?'Создать свой эмодзи':'Создать стикер';
+    $('artCaption').closest('label').classList.toggle('hidden',mode==='emoji');
+    $('stickerPackFields').classList.toggle('hidden',mode==='emoji');$('customEmojiPackFields').classList.toggle('hidden',mode!=='emoji');
+    $('saveArtBtn').innerHTML=mode==='emoji'?'Сохранить эмодзи <span>→</span>':'Сохранить и отправить <span>→</span>';
+  }));
   $('artInput').onchange=e=>loadStickerFile(e.target.files?.[0]);
   $('artScale').oninput=()=>{if(originalStickerImage)paintStickerSource();};
   $('artRotate').oninput=()=>{if(originalStickerImage)paintStickerSource();};
@@ -391,25 +418,39 @@
     const w=maxX-minX+1,h=maxY-minY+1,scale=Math.min(440/w,440/h);
     ctx.drawImage(sourceCanvas,minX,minY,w,h,(512-w*scale)/2,(512-h*scale)/2,w*scale,h*scale);
     const caption=$('artCaption').value.trim();
-    if(caption){ctx.font='bold 38px Manrope, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=7;ctx.strokeStyle='rgba(40,30,55,.75)';ctx.fillStyle=$('artColor').value;ctx.strokeText(caption,256,500,480);ctx.fillText(caption,256,500,480);}
+    const isCustomEmoji=state.artMode==='emoji';
+    if(caption&&!isCustomEmoji){ctx.font='bold 38px Manrope, sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=7;ctx.strokeStyle='rgba(40,30,55,.75)';ctx.fillStyle=$('artColor').value;ctx.strokeText(caption,256,500,480);ctx.fillText(caption,256,500,480);}
     const blob=await new Promise(resolve=>output.toBlob(resolve,'image/png'));
-    if(!blob)return toast('Не удалось подготовить стикер.');
-    const file=new File([blob],'melli-sticker.png',{type:'image/png'});
-    const btn=$('saveArtBtn');btn.disabled=true;btn.textContent='Отправляю…';
+    if(!blob)return toast('Не удалось подготовить изображение.');
+    const file=new File([blob],isCustomEmoji?'melli-emoji.png':'melli-sticker.png',{type:'image/png'});
+    const btn=$('saveArtBtn');btn.disabled=true;btn.textContent=isCustomEmoji?'Сохраняю…':'Отправляю…';
     try{
       const url=await uploadChatImage(file);
-      const packName=$('packName').value.trim(),selectedPack=$('stickerPackSelect').value.trim();
-      if(packName&&selectedPack&&packName!==selectedPack)return toast('Выбери существующий пак ИЛИ укажи название нового.');
-      const pack=packName||selectedPack||'Мои стикеры';
-      const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content:stickerContent(pack,caption),message_type:'sticker',media_path:url});
-      if(error)throw error;
-      $('editorModal').classList.add('hidden');await loadChats(c.id);toast('Стикер отправлен! 💜');
+      if(isCustomEmoji){
+        const packName=$('customEmojiPackName').value.trim(),selectedPack=$('customEmojiPackSelect').value.trim();
+        if(packName&&selectedPack&&packName!==selectedPack)throw new Error('Выбери существующий пак ИЛИ укажи название нового.');
+        const pack=packName||selectedPack||'Мои эмодзи';
+        const list=getCustomEmojis();
+        list.unshift({id:crypto.randomUUID(),url,pack,createdAt:Date.now()});
+        localStorage.setItem(CUSTOM_EMOJI_KEY,JSON.stringify(list.slice(0,300)));
+        $('editorModal').classList.add('hidden');$('emojiModal').classList.remove('hidden');
+        $('emojiSearch').value='';activeEmojiCategory='custom';renderEmojiPicker();
+        toast('Свой эмодзи сохранён! 💜');
+      }else{
+        const packName=$('packName').value.trim(),selectedPack=$('stickerPackSelect').value.trim();
+        if(packName&&selectedPack&&packName!==selectedPack)throw new Error('Выбери существующий пак ИЛИ укажи название нового.');
+        const pack=packName||selectedPack||'Мои стикеры';
+        const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content:stickerContent(pack,caption),message_type:'sticker',media_path:url});
+        if(error)throw error;
+        $('editorModal').classList.add('hidden');await loadChats(c.id);toast('Стикер отправлен! 💜');
+      }
     }catch(err){toast(readableError(err));}
     finally{btn.disabled=false;btn.innerHTML='Сохранить и отправить <span>→</span>';}
   };
   const EMOJI_RECENT_KEY='melli-recent-emojis';
   const emojiCategories=[
     {id:'recent',label:'Недавние',icon:'◷',items:[]},
+    {id:'custom',label:'Мои эмодзи',icon:'✧',items:[]},
     {id:'smileys',label:'Смайлы',icon:'☺',items:'😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👻 👽 👾 🤖'.split(' ')},
     {id:'gestures',label:'Жесты',icon:'✋',items:'👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 🦻 👃'.split(' ')},
     {id:'hearts',label:'Сердца',icon:'♥',items:'❤️ 🧡 💛 💚 💙 💜 🖤 🩶 🤍 🤎 💔 ❤️‍🔥 ❤️‍🩹 ❣️💕 💞 💓 💗 💖 💘 💝 💟'.split(' ')},
@@ -425,6 +466,32 @@
     const recent=[emoji,...getRecentEmojis().filter(x=>x!==emoji)].slice(0,30);
     localStorage.setItem(EMOJI_RECENT_KEY,JSON.stringify(recent));
   }
+  function customEmojiToken(id){return ':melli_'+id+':';}
+  const CUSTOM_EMOJI_MARKER='[[MELLI_CUSTOM_EMOJI|';
+  function encodeCustomEmojiMessage(text){
+    const map=new Map(getCustomEmojis().map(item=>[customEmojiToken(item.id),item.url]));
+    return text.replace(/:melli_[a-zA-Z0-9-]+:/g,token=>{
+      const url=map.get(token);return url?CUSTOM_EMOJI_MARKER+encodeURIComponent(url)+']]':token;
+    });
+  }
+  function renderRichMessage(text){
+    const source=String(text||'');const pattern=/\[\[MELLI_CUSTOM_EMOJI\|([^\]]+)\]\]/g;
+    let html='',last=0,match;
+    while((match=pattern.exec(source))){
+      html+=esc(source.slice(last,match.index)).replace(/\n/g,'<br>');
+      let url='';try{url=decodeURIComponent(match[1]);}catch{}
+      if(/^https:\/\//i.test(url))html+='<img class="inline-custom-emoji" src="'+esc(url)+'" alt="Пользовательский эмодзи" loading="lazy">';
+      last=pattern.lastIndex;
+    }
+    html+=esc(source.slice(last)).replace(/\n/g,'<br>');return html;
+  }
+  function insertCustomEmojiToken(item){
+    const input=$('messageInput'),start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+    const token=customEmojiToken(item.id);input.value=input.value.slice(0,start)+token+input.value.slice(end);
+    const caret=start+token.length;input.focus();input.setSelectionRange(caret,caret);
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    $('emojiModal').classList.add('hidden');
+  }
   function renderEmojiPicker(){
     const query=$('emojiSearch').value.trim().toLocaleLowerCase();
     const categories=$('emojiCategories');
@@ -436,8 +503,25 @@
       categories.appendChild(button);
     });
     let items=[],label='';
+    const grid=$('emojiPickerGrid');grid.innerHTML='';
+    if(!query&&activeEmojiCategory==='custom'){
+      const customs=getCustomEmojis();
+      $('emojiSectionLabel').textContent='Твои эмодзи';
+      if(!customs.length){grid.innerHTML='<div class="empty-emoji">Здесь пока пусто. Нажми «＋ Создать».</div>';return;}
+      const packs=new Map();customs.forEach(item=>{const name=item.pack||'Мои эмодзи';if(!packs.has(name))packs.set(name,[]);packs.get(name).push(item);});
+      packs.forEach((items,name)=>{
+        const title=document.createElement('div');title.className='custom-emoji-pack-title';title.textContent='Пак '+name;grid.appendChild(title);
+        items.forEach(item=>{
+          const button=document.createElement('button');button.type='button';button.className='emoji-choice custom-emoji-choice';button.title=name;
+          button.innerHTML='<img src="'+esc(item.url)+'" alt="Свой эмодзи" loading="lazy">';
+          button.onclick=()=>insertCustomEmojiToken(item);grid.appendChild(button);
+        });
+      });
+      return;
+    }
+    let items=[],label='';
     if(query){
-      items=emojiCategories.filter(c=>c.id!=='recent').flatMap(c=>c.items);
+      items=emojiCategories.filter(c=>c.id!=='recent'&&c.id!=='custom').flatMap(c=>c.items);
       label='Результаты поиска';
     }else{
       const selected=emojiCategories.find(c=>c.id===activeEmojiCategory)||emojiCategories[0];
@@ -445,7 +529,6 @@
       label=selected.label;
     }
     $('emojiSectionLabel').textContent=label;
-    const grid=$('emojiPickerGrid');grid.innerHTML='';
     const unique=[...new Set(items)];
     const shown=query?unique.filter(x=>x.includes(query)):unique;
     if(!shown.length){grid.innerHTML='<div class="empty-emoji">Ничего не найдено</div>';return;}
