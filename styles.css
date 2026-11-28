@@ -93,3 +93,14 @@
 
 /* Images sent in chat */
 .message-image-link{display:block;max-width:100%;line-height:0}.message-media{width:auto;max-width:min(100%,320px);max-height:360px;object-fit:contain;border-radius:12px}.message-bubble:has(.message-image-link){padding:5px;background:#f4f1f8}.mine .message-bubble:has(.message-image-link){background:#8e79d9}
+
+/* Sticker editor and Telegram-like sticker messages */
+.secondary-btn{min-height:38px;padding:8px 11px;border:1px solid #e9e3f2;border-radius:10px;background:#faf8fc;color:#74658e;font-size:11px;font-weight:700}
+.secondary-btn:hover,.secondary-btn.active{background:#eee8fa;color:#735ac0;border-color:#cfc2eb}
+.sticker-tools{display:grid;gap:8px;padding:10px;background:#faf8fc;border-radius:12px}
+.sticker-tools label{display:grid;gap:6px}
+.sticker-message{align-items:flex-end}
+.sticker-image-link{display:block;max-width:220px;line-height:0;background:transparent!important}
+.chat-sticker{display:block;width:auto;height:auto;max-width:min(220px,55vw);max-height:220px;object-fit:contain;filter:drop-shadow(0 3px 5px #34234a12)}
+.sticker-message .message-time{align-self:flex-end;margin-bottom:3px}
+#artCanvas{touch-action:none}
