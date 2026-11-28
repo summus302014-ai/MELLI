@@ -161,11 +161,12 @@
     const c=activeChat();$('messages').innerHTML='';
     if(!c){$('activeName').textContent='Добро пожаловать в MELLI';$('activeAvatar').textContent='m';$('activeStatus').textContent='● выбери или создай чат';$('messages').innerHTML='<p class="empty-emoji">Здесь появятся ваши сообщения 💜</p>';return;}
     $('activeName').textContent=c.name;$('activeAvatar').innerHTML=avatarMarkup(c.avatarUrl,c.avatar);$('activeStatus').textContent=c.username?'@'+c.username:'● чат MELLI';
+    applyChatBackground(c.id);
     c.messages.forEach(m=>{
       const row=document.createElement('div');
       row.className='message-row'+(m.mine?' mine':'')+(m.kind==='sticker'?' sticker-message':'');
       if(m.kind==='sticker'&&m.media){
-        row.innerHTML='<a class="sticker-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="chat-sticker" src="'+esc(m.media)+'" alt="Стикер" loading="lazy"></a><span class="message-time">'+esc(m.time)+'</span>';
+        row.innerHTML='<a class="sticker-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer" aria-label="Открыть стикер"><img class="chat-sticker" src="'+esc(m.media)+'" alt="Стикер" loading="lazy"></a><span class="message-time">'+esc(m.time)+'</span>';
       }else{
         row.innerHTML='<div class="message-bubble">'+(m.kind==='image'&&m.media?'<a class="message-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="message-media" src="'+esc(m.media)+'" alt="Фото из чата" loading="lazy"></a>':esc(m.text))+'</div><span class="message-time">'+esc(m.time)+'</span>';
       }
@@ -259,8 +260,31 @@
     img.onerror=()=>{URL.revokeObjectURL(url);toast('Не удалось открыть эту картинку.');};
     img.src=url;
   }
-  $('stickerBtn').onclick=()=>{
-    if(!activeChat())return toast('Сначала открой чат.');
+  async function openStickerPicker(){
+    const c=activeChat();if(!c)return toast('Сначала открой чат.');
+    $('stickerPickerModal').classList.remove('hidden');
+    const grid=$('stickerPickerGrid');grid.innerHTML='<div class="empty-emoji">Загружаю стикеры…</div>';
+    const {data,error}=await db.from('messages').select('id,content,media_path,created_at').eq('author_id',state.user.id).eq('message_type','sticker').not('media_path','is',null).order('created_at',{ascending:false}).limit(100);
+    if(error){grid.innerHTML='<div class="empty-emoji">Не удалось загрузить коллекцию.</div>';toast(readableError(error));return;}
+    const unique=[...new Map((data||[]).filter(x=>x.media_path).map(x=>[x.media_path,x])).values()];
+    if(!unique.length){grid.innerHTML='<div class="empty-emoji">Пока нет стикеров. Создай первый!</div>';return;}
+    grid.innerHTML='';
+    unique.forEach(item=>{
+      const button=document.createElement('button');button.type='button';button.className='sticker-picker-item';
+      button.innerHTML='<img src="'+esc(item.media_path)+'" alt="Стикер" loading="lazy">';
+      button.onclick=async()=>{
+        const chat=activeChat();if(!chat)return;
+        button.disabled=true;
+        const {error:sendError}=await db.from('messages').insert({chat_id:chat.id,author_id:state.user.id,content:item.content||'Стикер',message_type:'sticker',media_path:item.media_path});
+        if(sendError){button.disabled=false;toast(readableError(sendError));return;}
+        $('stickerPickerModal').classList.add('hidden');await loadChats(chat.id);
+      };
+      grid.appendChild(button);
+    });
+  }
+  $('stickerBtn').onclick=openStickerPicker;
+  $('createStickerFromPicker').onclick=()=>{
+    $('stickerPickerModal').classList.add('hidden');
     $('editorTitle').textContent='Создать стикер';$('editorModal').classList.remove('hidden');
     $('artInput').value='';$('artCaption').value='';$('artScale').value=85;$('artRotate').value=0;
     state.stickerImage=null;state.erasing=false;state.eraseHistory=[];originalStickerImage=null;
@@ -338,8 +362,37 @@
     }catch(err){toast(readableError(err));}
     finally{btn.disabled=false;btn.innerHTML='Сохранить и отправить <span>→</span>';}
   };
-  $('emojiBtn').onclick=()=>toast('Наборы эмодзи добавим отдельно — сначала доведём стикеры 💜');
-  $('emojiBtn').onclick=()=>toast('Свои наборы эмодзи подключим следующим этапом 💜');
+  $('emojiBtn').onclick=()=>toast('Наборы эмодзи подключим отдельным обновлением 💜');
+  // Appearance preferences are local to this browser; no database changes needed.
+  const THEME_KEY='melli-theme';
+  const BG_KEY='melli-chat-backgrounds';
+  function readChatBackgrounds(){try{return JSON.parse(localStorage.getItem(BG_KEY)||'{}');}catch{return {};}}
+  function applyTheme(){
+    const dark=localStorage.getItem(THEME_KEY)==='dark';
+    document.body.dataset.theme=dark?'dark':'light';
+    if($('darkThemeToggle'))$('darkThemeToggle').checked=dark;
+  }
+  function applyChatBackground(chatId){
+    if(!chatId)return;
+    const backgrounds=readChatBackgrounds();
+    const color=backgrounds[chatId]||'';
+    $('messagesArea').style.background=color||'';
+  }
+  function saveChatBackground(color){
+    const c=activeChat();if(!c)return toast('Сначала открой чат.');
+    const backgrounds=readChatBackgrounds();
+    if(color)backgrounds[c.id]=color;else delete backgrounds[c.id];
+    localStorage.setItem(BG_KEY,JSON.stringify(backgrounds));applyChatBackground(c.id);
+  }
+  $('appearanceBtn').onclick=()=>{
+    if(!activeChat())return toast('Сначала открой чат.');
+    applyTheme();$('appearanceModal').classList.remove('hidden');
+  };
+  $('darkThemeToggle').onchange=e=>{localStorage.setItem(THEME_KEY,e.target.checked?'dark':'light');applyTheme();};
+  document.querySelectorAll('[data-chat-bg]').forEach(button=>button.onclick=()=>saveChatBackground(button.dataset.chatBg));
+  $('customChatBg').oninput=e=>saveChatBackground(e.target.value);
+  $('resetChatBg').onclick=()=>saveChatBackground('');
+  applyTheme();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
   document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.add('hidden');}));
   db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')return;if(session?.user&&!state.user)setTimeout(()=>{if(!state.user)openMessenger(session.user).catch(err=>toast(readableError(err)));},0);});
