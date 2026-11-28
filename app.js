@@ -99,7 +99,7 @@
     const visible=state.chats.filter(c=>(c.name+' '+c.username).toLowerCase().includes(filter.toLowerCase()));
     $('chatCount').textContent=state.chats.length;
     if(!visible.length){list.innerHTML='<p class="empty-emoji">'+(state.chats.length?'Ничего не найдено':'Пока нет чатов. Нажми ＋ и найди собеседника по нику.')+'</p>';return;}
-    visible.forEach(c=>{const el=document.createElement('div');el.className='chat-item'+(c.id===state.activeId?' active':'');el.innerHTML='<div class="avatar">'+esc(c.avatar)+'</div><div class="chat-meta"><div class="chat-meta-top"><strong>'+esc(c.name)+'</strong><span class="chat-time">'+esc(c.time)+'</span></div><div class="chat-preview">'+esc(c.preview)+'</div></div>';el.onclick=()=>{state.activeId=c.id;renderChats($('searchInput').value);renderActive();};list.appendChild(el);});
+    visible.forEach(c=>{const el=document.createElement('div');el.className='chat-item'+(c.id===state.activeId?' active':'');el.innerHTML='<div class="avatar">'+esc(c.avatar)+'</div><div class="chat-meta"><div class="chat-meta-top"><strong>'+esc(c.name)+'</strong><span class="chat-time">'+esc(c.time)+'</span></div><div class="chat-preview">'+esc(c.preview)+'</div></div>';el.onclick=()=>{state.activeId=c.id;renderChats($('searchInput').value);renderActive();$('messenger').classList.add('chat-open');};list.appendChild(el);});
   }
   function renderActive(){
     const c=activeChat();$('messages').innerHTML='';
@@ -117,6 +117,7 @@
     if(error){toast(readableError(error));return;}
     input.value='';input.style.height='auto';await loadChats(c.id);
   }
+  $('mobileBackBtn').onclick=()=>{$('messenger').classList.remove('chat-open');};
   $('sendBtn').onclick=sendText;
   $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText();}});
   $('messageInput').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';});
