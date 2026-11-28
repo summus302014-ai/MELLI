@@ -94,7 +94,8 @@
             <button type="button" class="secondary-btn" id="undoEraseBtn">↶ Отменить последнее стирание</button>
           </div>
           <label>Цвет надписи<input type="color" id="artColor" value="#ffffff"></label>
-          <label>Название набора<input id="packName" placeholder="Мои эмодзи"></label>
+          <label>Добавить в существующий пак<select id="stickerPackSelect"><option value="">Выбери пак…</option></select></label>
+          <label>Или создать новый пак<input id="packName" maxlength="32" placeholder="Например, Крабс"></label>
           <button class="primary-btn" id="saveArtBtn">Сохранить и отправить <span>→</span></button>
           <p class="fine-print">Изображение обрабатывается прямо в браузере. Перетаскивание и обрезка будут доступны в следующем обновлении.</p>
         </div>
@@ -105,9 +106,8 @@
   <div class="modal-backdrop hidden" id="stickerPickerModal">
     <section class="modal sticker-picker-modal">
       <div class="modal-head"><div><p class="eyebrow">YOUR STICKERS</p><h2>Мои стикеры</h2></div><button class="icon-btn close-modal" data-close="stickerPickerModal">×</button></div>
-      <p class="modal-subtitle">Выбирай стикер, который уже отправляла раньше, или создай новый.</p>
-      <div class="sticker-picker-grid" id="stickerPickerGrid"><div class="empty-emoji">Пока нет стикеров. Создай первый!</div></div>
-      <button class="primary-btn" id="createStickerFromPicker">＋ Создать новый стикер</button>
+      <p class="modal-subtitle">Твои наборы и стикеры. Нажми на стикер, чтобы отправить его.</p>
+      <div class="sticker-packs-list" id="stickerPickerGrid"><div class="empty-emoji">Пока нет стикеров. Нажми «＋ Создать».</div></div>
     </section>
   </div>
   <div class="modal-backdrop hidden" id="appearanceModal">
