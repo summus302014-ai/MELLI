@@ -243,3 +243,19 @@ body[data-theme="dark"] .messages-area{
   background-color:#211e2b!important;
   background-blend-mode:normal;
 }
+
+/* Native emoji picker */
+.emoji-modal{width:min(100%,440px);padding:22px}
+.emoji-search{width:100%;height:42px;border:1px solid var(--line);border-radius:11px;padding:0 13px;background:var(--bg);color:var(--ink);outline:0;margin:6px 0 12px}
+.emoji-categories{display:flex;gap:5px;overflow-x:auto;padding:2px 0 9px;border-bottom:1px solid var(--line)}
+.emoji-category{flex:0 0 34px;height:34px;border-radius:9px;background:transparent;color:var(--muted);font-size:18px}
+.emoji-category.active{background:#eee9fa;color:var(--purple-dark)}
+.emoji-section-label{font-size:11px;font-weight:700;color:var(--muted);margin:12px 0 8px}
+.emoji-picker-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;max-height:270px;overflow:auto}
+.emoji-choice{aspect-ratio:1;border-radius:8px;background:transparent;font-size:23px;display:grid;place-items:center;padding:0}
+.emoji-choice:hover{background:#eee9fa}
+body[data-theme="dark"] .emoji-search{background:#211e2b;color:#f3efff;border-color:#393447}
+body[data-theme="dark"] .emoji-categories{border-color:#393447}
+body[data-theme="dark"] .emoji-category{color:#aaa4b8}
+body[data-theme="dark"] .emoji-category.active,body[data-theme="dark"] .emoji-choice:hover{background:#393149;color:#eee8ff}
+@media(max-width:420px){.emoji-picker-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
