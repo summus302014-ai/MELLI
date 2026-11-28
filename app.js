@@ -416,6 +416,8 @@
     const dark=localStorage.getItem(THEME_KEY)==='dark';
     document.body.dataset.theme=dark?'dark':'light';
     if($('darkThemeToggle'))$('darkThemeToggle').checked=dark;
+    const chat=activeChat();
+    if(chat)applyChatBackground(chat.id);
   }
   function applyChatBackground(chatId){
     if(!chatId)return;
@@ -423,10 +425,15 @@
     const color=typeof saved==='string'?saved:(saved?.color||'');
     const image=typeof saved==='object'&&saved?saved.image||'':'';
     const area=$('messagesArea');
+    const dark=document.body.dataset.theme==='dark';
     area.style.backgroundColor=color||'';
-    area.style.backgroundImage=image?'linear-gradient(#ffffff08,#ffffff08),url("'+image+'")':'';
+    area.style.backgroundImage=image
+      ? (dark
+        ? 'linear-gradient(rgba(23,21,32,.78),rgba(23,21,32,.78)),url("'+image+'")'
+        : 'linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62)),url("'+image+'")')
+      : '';
     area.style.backgroundSize=image?'cover':'';
-    area.style.backgroundPosition=image?'center':'';
+    area.style.backgroundPosition=image?'center center':'';
     area.style.backgroundRepeat=image?'no-repeat':'';
   }
   function saveChatBackground(color,image){
