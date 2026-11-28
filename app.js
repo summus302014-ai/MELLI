@@ -3,11 +3,70 @@
   const SUPABASE_KEY = 'sb_publishable_wwHUEh7xr1ukNHL10aSDzQ_4FeShe9O';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = id => document.getElementById(id);
-  const state = { user:null, profile:null, chats:[], activeId:null, channel:null, authMode:'signup', busy:false };
+  const state = { user:null, profile:null, chats:[], activeId:null, channel:null, authMode:'signup', busy:false, avatarFile:null };
   const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const time = value => new Date(value).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   const toast = msg => { const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800); };
   const activeChat = () => state.chats.find(c=>c.id===state.activeId);
+  function avatarMarkup(url, fallback){return url?'<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer">':esc(fallback||'M');}
+  function renderMyProfile(){
+    if(!state.profile)return;
+    const fallback=(state.profile.display_name||'M').trim()[0]?.toUpperCase()||'M';
+    $('myName').textContent=state.profile.display_name;$('myHandle').textContent='@'+state.profile.username;
+    $('rightName').textContent=state.profile.display_name;$('rightHandle').textContent='@'+state.profile.username;
+    $('myAvatar').innerHTML=avatarMarkup(state.profile.avatar_url,fallback);
+    $('rightAvatar').innerHTML=avatarMarkup(state.profile.avatar_url,fallback);
+    $('editAvatarPreview').innerHTML=avatarMarkup(state.profile.avatar_url,fallback);
+  }
+  function showProfileEditor(){
+    if(!state.profile)return;
+    $('editDisplayName').value=state.profile.display_name||'';
+    $('editUsername').value=state.profile.username||'';
+    $('editAvatarPreview').innerHTML=avatarMarkup(state.profile.avatar_url,(state.profile.display_name||'M')[0].toUpperCase());
+    state.avatarFile=null;$('avatarFile').value='';
+    $('profileModal').classList.remove('hidden');
+  }
+  async function uploadAvatar(file){
+    if(!file)return null;
+    if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))throw new Error('Подойдут JPG, PNG, WebP или GIF.');
+    if(file.size>5*1024*1024)throw new Error('Аватарка должна быть не больше 5 МБ.');
+    const form=new FormData();form.append('file',file);
+    const {data,error}=await db.functions.invoke('upload-avatar',{body:form});
+    if(error)throw error;
+    if(!data?.url)throw new Error(data?.error||'Не удалось получить ссылку на изображение.');
+    return data.url;
+  }
+  $('myAvatar').title='Открыть настройки профиля';
+  $('myAvatar').style.cursor='pointer';
+  $('myAvatar').onclick=showProfileEditor;
+  $('myName').style.cursor='pointer';$('myName').onclick=showProfileEditor;
+  $('rightAvatar').style.cursor='pointer';$('rightAvatar').onclick=showProfileEditor;
+  $('rightName').style.cursor='pointer';$('rightName').onclick=showProfileEditor;
+  $('closeProfileModal').onclick=()=>$('profileModal').classList.add('hidden');
+  $('avatarFile').onchange=e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    if(file.size>5*1024*1024){toast('Аватарка должна быть не больше 5 МБ.');e.target.value='';return;}
+    state.avatarFile=file;
+    const reader=new FileReader();reader.onload=()=>{$('editAvatarPreview').innerHTML='<img src="'+reader.result+'" alt="">';};reader.readAsDataURL(file);
+  };
+  $('saveProfileBtn').onclick=async()=>{
+    if(!state.user||!state.profile)return;
+    const display_name=$('editDisplayName').value.trim(),username=$('editUsername').value.trim().toLowerCase();
+    if(!display_name)return toast('Напиши имя для профиля.');
+    if(!/^[a-z0-9_]{3,20}$/.test(username))return toast('Ник: 3–20 символов, латиница, цифры и _.');
+    const btn=$('saveProfileBtn');btn.disabled=true;btn.textContent='Сохраняю…';
+    try{
+      let avatar_url=state.profile.avatar_url||null;
+      if(state.avatarFile)avatar_url=await uploadAvatar(state.avatarFile);
+      const {data,error}=await db.from('profiles').update({display_name,username,avatar_url}).eq('id',state.user.id).select('id,username,display_name,avatar_url').single();
+      if(error)throw error;
+      state.profile=data;renderMyProfile();$('profileModal').classList.add('hidden');await loadChats(state.activeId);toast('Профиль обновлён! 💜');
+    }catch(err){
+      const message=String(err?.message||err);
+      if(/duplicate key|unique constraint|profiles_username_key/i.test(message))toast('Этот ник уже занят. Придумай другой.');
+      else toast(message);
+    }finally{btn.disabled=false;btn.textContent='Сохранить изменения →';}
+  };
   function setBusy(v){state.busy=v;$('authSubmit').disabled=v;$('authSubmit').textContent=v?'Подожди…':(state.authMode==='signup'?'Создать аккаунт →':'Войти в MELLI →');}
   function renderAuthMode(){
     const signup=state.authMode==='signup';
@@ -58,10 +117,7 @@
     if(!profile){toast('Профиль ещё создаётся. Если включено подтверждение email, подтверди адрес и войди снова.');return;}
     state.profile=profile;
     $('welcomeScreen').classList.add('hidden');$('messenger').classList.remove('hidden');
-    $('myName').textContent=profile.display_name;$('myHandle').textContent='@'+profile.username;
-    $('rightName').textContent=profile.display_name;$('rightHandle').textContent='@'+profile.username;
-    $('myAvatar').textContent=(profile.display_name||'M')[0].toUpperCase();
-    $('rightAvatar').textContent=(profile.display_name||'M')[0].toUpperCase();
+    renderMyProfile();
     await loadChats();
     if(state.channel)await db.removeChannel(state.channel);
     state.channel=db.channel('melli-messages-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{
@@ -80,7 +136,7 @@
     if(amErr)throw amErr;
     const otherIds=[...new Set((allMembers||[]).filter(x=>x.user_id!==state.user.id).map(x=>x.user_id))];
     let profiles=[];
-    if(otherIds.length){const p=await db.from('profiles').select('id,username,display_name').in('id',otherIds);if(p.error)throw p.error;profiles=p.data||[];}
+    if(otherIds.length){const p=await db.from('profiles').select('id,username,display_name,avatar_url').in('id',otherIds);if(p.error)throw p.error;profiles=p.data||[];}
     const {data:messages,error:mgsErr}=await db.from('messages').select('id,chat_id,author_id,content,message_type,created_at').in('chat_id',ids).order('created_at',{ascending:true}).limit(500);
     if(mgsErr)throw mgsErr;
     state.chats=(chats||[]).map(c=>{
@@ -88,7 +144,7 @@
       const person=profiles.find(p=>p.id===other?.user_id);
       const msgs=(messages||[]).filter(m=>m.chat_id===c.id).map(m=>({id:m.id,mine:m.author_id===state.user.id,text:m.content,time:time(m.created_at),kind:m.message_type}));
       const last=msgs[msgs.length-1];
-      return {id:c.id,name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),messages:msgs,preview:last?.text||'Пока нет сообщений',time:last?.time||''};
+      return {id:c.id,name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),avatarUrl:person?.avatar_url||null,messages:msgs,preview:last?.text||'Пока нет сообщений',time:last?.time||''};
     });
     if(preferredId&&state.chats.some(c=>c.id===preferredId))state.activeId=preferredId;
     else if(!state.chats.some(c=>c.id===state.activeId))state.activeId=state.chats[0]?.id||null;
@@ -104,7 +160,7 @@
   function renderActive(){
     const c=activeChat();$('messages').innerHTML='';
     if(!c){$('activeName').textContent='Добро пожаловать в MELLI';$('activeAvatar').textContent='m';$('activeStatus').textContent='● выбери или создай чат';$('messages').innerHTML='<p class="empty-emoji">Здесь появятся ваши сообщения 💜</p>';return;}
-    $('activeName').textContent=c.name;$('activeAvatar').textContent=c.avatar;$('activeStatus').textContent=c.username?'@'+c.username:'● чат MELLI';
+    $('activeName').textContent=c.name;$('activeAvatar').innerHTML=avatarMarkup(c.avatarUrl,c.avatar);$('activeStatus').textContent=c.username?'@'+c.username:'● чат MELLI';
     c.messages.forEach(m=>{const row=document.createElement('div');row.className='message-row'+(m.mine?' mine':'');row.innerHTML='<div class="message-bubble">'+esc(m.text)+'</div><span class="message-time">'+esc(m.time)+'</span>';$('messages').appendChild(row);});
     $('messagesArea').scrollTop=$('messagesArea').scrollHeight;
   }
