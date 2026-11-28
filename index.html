@@ -86,6 +86,12 @@
           <label>Надпись<input id="artCaption" placeholder="Добавь свой текст..."></label>
           <label>Размер изображения<input type="range" id="artScale" min="40" max="100" value="85"></label>
           <label>Повернуть<input type="range" id="artRotate" min="-30" max="30" value="0"></label>
+          <div class="sticker-tools">
+            <button type="button" class="secondary-btn" id="eraserToggle">⌫ Ластик: выкл.</button>
+            <label>Размер ластика<input type="range" id="eraserSize" min="8" max="100" value="34"></label>
+            <button type="button" class="secondary-btn" id="autoCropBtn">✂ Автоматический Crop</button>
+            <button type="button" class="secondary-btn" id="undoEraseBtn">↶ Отменить последнее стирание</button>
+          </div>
           <label>Цвет надписи<input type="color" id="artColor" value="#ffffff"></label>
           <label>Название набора<input id="packName" placeholder="Мои эмодзи"></label>
           <button class="primary-btn" id="saveArtBtn">Сохранить и отправить <span>→</span></button>
