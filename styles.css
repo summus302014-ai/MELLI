@@ -79,3 +79,14 @@
   .header-actions .icon-btn:first-child{display:none}
   .chat-header{padding:0 7px}
 }
+
+
+.profile-edit-modal{gap:15px}
+.profile-edit-modal>label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#5e5a69}
+.profile-edit-modal input:not([type=file]){width:100%;height:44px;border:1px solid #ece9f1;border-radius:12px;padding:0 13px;background:#fdfcfe;outline:0}
+.profile-edit-modal small{font-size:10px;font-weight:400;color:#aaa5b1}
+.profile-edit-avatar{display:grid;justify-items:center;gap:8px;padding:8px}
+.profile-edit-avatar .profile-avatar{width:76px;height:76px;margin:0;font-size:27px}
+.profile-edit-avatar .upload-link{font-weight:700}
+.profile-edit-modal>.primary-btn{width:100%}
+.avatar img,.mini-avatar img,.profile-avatar img,.avatar-preview img{display:block;width:100%;height:100%;object-fit:cover}
