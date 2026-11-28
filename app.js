@@ -271,7 +271,7 @@
     grid.innerHTML='';
     unique.forEach(item=>{
       const button=document.createElement('button');button.type='button';button.className='sticker-picker-item';
-      button.innerHTML='<img src="'+esc(item.media_path)+'" alt="Стикер" loading="lazy">';
+      button.innerHTML='<img src="'+esc(item.media_path)+'" alt="Стикер" loading="lazy">';button.title=item.content||'Стикер';
       button.onclick=async()=>{
         const chat=activeChat();if(!chat)return;
         button.disabled=true;
@@ -374,16 +374,46 @@
   }
   function applyChatBackground(chatId){
     if(!chatId)return;
-    const backgrounds=readChatBackgrounds();
-    const color=backgrounds[chatId]||'';
-    $('messagesArea').style.background=color||'';
+    const saved=readChatBackgrounds()[chatId];
+    const color=typeof saved==='string'?saved:(saved?.color||'');
+    const image=typeof saved==='object'&&saved?saved.image||'':'';
+    const area=$('messagesArea');
+    area.style.backgroundColor=color||'';
+    area.style.backgroundImage=image?'linear-gradient(#ffffff08,#ffffff08),url("'+image+'")':'';
+    area.style.backgroundSize=image?'cover':'';
+    area.style.backgroundPosition=image?'center':'';
+    area.style.backgroundRepeat=image?'no-repeat':'';
   }
-  function saveChatBackground(color){
+  function saveChatBackground(color,image){
     const c=activeChat();if(!c)return toast('Сначала открой чат.');
     const backgrounds=readChatBackgrounds();
-    if(color)backgrounds[c.id]=color;else delete backgrounds[c.id];
-    localStorage.setItem(BG_KEY,JSON.stringify(backgrounds));applyChatBackground(c.id);
+    const previous=backgrounds[c.id];
+    const oldImage=typeof previous==='object'&&previous?previous.image||'':'';
+    const next={color:color??(typeof previous==='string'?previous:previous?.color||''),image:image===undefined?oldImage:image};
+    if(!next.color&&!next.image)delete backgrounds[c.id];else backgrounds[c.id]=next;
+    try{localStorage.setItem(BG_KEY,JSON.stringify(backgrounds));applyChatBackground(c.id);}
+    catch{toast('Не удалось сохранить фон: изображение слишком большое. Попробуй другое.');}
   }
+  $('chatBgImageInput').onchange=e=>{
+    const file=e.target.files?.[0];e.target.value='';if(!file)return;
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type))return toast('Выбери PNG, JPG или WebP.');
+    if(file.size>8*1024*1024)return toast('Фон должен быть не больше 8 МБ.');
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const scale=Math.min(1,1400/Math.max(img.width,img.height));
+        const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        saveChatBackground('',canvas.toDataURL('image/jpeg',0.78));
+        toast('Фон чата обновлён! 💜');
+      };
+      img.onerror=()=>toast('Не удалось открыть это изображение.');
+      img.src=reader.result;
+    };
+    reader.onerror=()=>toast('Не удалось прочитать файл.');
+    reader.readAsDataURL(file);
+  };
   $('appearanceBtn').onclick=()=>{
     if(!activeChat())return toast('Сначала открой чат.');
     applyTheme();$('appearanceModal').classList.remove('hidden');
