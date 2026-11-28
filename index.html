@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f5fb">
+  <title>MELLI — общайся по-своему</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <section class="welcome-screen" id="welcomeScreen">
+      <div class="welcome-card">
+        <div class="brand-mark">m<span>·</span></div>
+        <p class="eyebrow">YOUR SPACE TO TALK</p>
+        <h1>Привет! Это <span>MELLI</span></h1>
+        <p class="welcome-copy">Место для разговоров, голосовых, кружочков и твоих собственных стикеров.</p>
+        <form id="signupForm" class="signup-form">
+          <label>Как тебя зовут?<input id="displayName" maxlength="32" placeholder="Например, Аня" required></label>
+          <label>Придумай ник<input id="username" maxlength="20" placeholder="your_nickname" pattern="[A-Za-z0-9_]{3,20}" required><small>От 3 до 20 символов: латиница, цифры и _</small></label>
+          <div class="avatar-picker">
+            <div class="avatar-preview" id="avatarPreview">✿</div>
+            <div><strong>Выбери аватарку</strong><p>Можно загрузить своё фото</p><label class="upload-link" for="avatarInput">Загрузить изображение</label><input id="avatarInput" type="file" accept="image/*" hidden></div>
+          </div>
+          <button class="primary-btn" type="submit">Войти в MELLI <span>→</span></button>
+        </form>
+        <p class="fine-print">Это локальный прототип: аккаунт пока хранится только в этом браузере.</p>
+      </div>
+      <div class="welcome-decoration deco-one"></div><div class="welcome-decoration deco-two"></div>
+    </section>
+
+    <main class="messenger hidden" id="messenger">
+      <aside class="sidebar">
+        <div class="sidebar-top"><a class="brand" href="#"><span class="brand-symbol">m</span> melli</a><button class="icon-btn" id="newChatBtn" title="Новый чат">＋</button></div>
+        <div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Поиск чатов"></div>
+        <div class="section-caption">СООБЩЕНИЯ <span id="chatCount">3</span></div>
+        <div class="chat-list" id="chatList"></div>
+        <div class="sidebar-bottom">
+          <div class="profile-mini"><div class="mini-avatar" id="myAvatar">✿</div><div class="profile-copy"><strong id="myName">Мой профиль</strong><span id="myHandle">@nickname</span></div><button class="icon-btn" id="settingsBtn" title="Настройки">⚙</button></div>
+        </div>
+      </aside>
+
+      <section class="chat-panel">
+        <header class="chat-header">
+          <div class="header-person"><div class="avatar" id="activeAvatar">Л</div><div><strong id="activeName">Лера</strong><span class="online-status" id="activeStatus">● была недавно</span></div></div>
+          <div class="header-actions"><button class="icon-btn" title="Поиск в чате">⌕</button><button class="icon-btn" title="Информация">•••</button></div>
+        </header>
+        <div class="messages-area" id="messagesArea"><div class="date-divider"><span>сегодня</span></div><div id="messages"></div></div>
+        <div class="composer-area">
+          <div class="composer-tools">
+            <button class="tool-btn" id="stickerBtn" title="Создать стикер">▧ <span>Стикер</span></button>
+            <button class="tool-btn" id="emojiBtn" title="Мои эмодзи">☺ <span>Эмодзи</span></button>
+            <button class="tool-btn" id="attachBtn" title="Прикрепить файл">＋ <span>Файл</span></button>
+            <input id="attachmentInput" type="file" hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx">
+          </div>
+          <div class="composer">
+            <textarea id="messageInput" rows="1" placeholder="Написать сообщение..."></textarea>
+            <div class="composer-actions"><button class="round-tool" id="voiceBtn" title="Записать голосовое">🎙</button><button class="round-tool" id="videoBtn" title="Записать видеокружок">◉</button><button class="send-btn" id="sendBtn" title="Отправить">➤</button></div>
+          </div>
+          <div class="composer-hint">Enter — отправить · Shift + Enter — новая строка</div>
+        </div>
+      </section>
+      <aside class="right-panel">
+        <div class="right-top"><span class="tiny-dot"></span> MELLI SPACE</div>
+        <div class="profile-card"><div class="profile-cover"></div><div class="profile-avatar" id="rightAvatar">✿</div><h2 id="rightName">Твой профиль</h2><p id="rightHandle">@nickname</p><div class="profile-stats"><div><strong>0</strong><span>стикеров</span></div><div><strong>0</strong><span>эмодзи</span></div></div></div>
+        <div class="side-note"><div class="note-icon">✦</div><strong>Твоя переписка — твои правила</strong><p>Создавай свои стикеры и собирай наборы эмодзи. Всё самое интересное впереди.</p></div>
+        <div class="right-footer">MELLI · FIRST BUILD</div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="editorModal">
+    <section class="modal editor-modal">
+      <div class="modal-head"><div><p class="eyebrow">CREATIVE STUDIO</p><h2 id="editorTitle">Создать стикер</h2></div><button class="icon-btn close-modal" data-close="editorModal">×</button></div>
+      <div class="editor-tabs"><button class="tab active" data-tab="sticker">Стикер</button><button class="tab" data-tab="emoji">Пак эмодзи</button></div>
+      <div class="editor-layout">
+        <div class="canvas-wrap"><canvas id="artCanvas" width="600" height="600"></canvas><div class="canvas-empty" id="canvasEmpty"><span>✧</span><strong>Добавь изображение</strong><small>PNG, JPG или WebP</small></div></div>
+        <div class="editor-controls">
+          <label class="file-drop">＋ Загрузить изображение<input type="file" id="artInput" accept="image/*" hidden></label>
+          <label>Надпись<input id="artCaption" placeholder="Добавь свой текст..."></label>
+          <label>Размер изображения<input type="range" id="artScale" min="40" max="100" value="85"></label>
+          <label>Повернуть<input type="range" id="artRotate" min="-30" max="30" value="0"></label>
+          <label>Цвет надписи<input type="color" id="artColor" value="#ffffff"></label>
+          <label>Название набора<input id="packName" placeholder="Мои эмодзи"></label>
+          <button class="primary-btn" id="saveArtBtn">Сохранить и отправить <span>→</span></button>
+          <p class="fine-print">Изображение обрабатывается прямо в браузере. Перетаскивание и обрезка будут доступны в следующем обновлении.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="emojiModal">
+    <section class="modal emoji-modal"><div class="modal-head"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Мои эмодзи</h2></div><button class="icon-btn close-modal" data-close="emojiModal">×</button></div><p class="modal-subtitle">Твои собственные наборы — добавляй их в сообщения.</p><div class="emoji-grid" id="emojiGrid"><div class="empty-emoji">Пока здесь пусто. Создай первый набор!</div></div><button class="primary-btn" id="createEmojiBtn">＋ Создать эмодзи или стикер</button></section>
+  </div>
+  <div class="modal-backdrop hidden" id="newChatModal"><section class="modal small-modal"><div class="modal-head"><h2>Новый чат</h2><button class="icon-btn close-modal" data-close="newChatModal">×</button></div><label>Имя собеседника<input id="newContactName" placeholder="Например, Маша"></label><button class="primary-btn" id="createChatBtn">Создать чат →</button></section></div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
