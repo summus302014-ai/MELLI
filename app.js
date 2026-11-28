@@ -264,7 +264,7 @@
     const c=activeChat();if(!c)return toast('Сначала открой чат.');
     $('stickerPickerModal').classList.remove('hidden');
     const grid=$('stickerPickerGrid');grid.innerHTML='<div class="empty-emoji">Загружаю стикеры…</div>';
-    const {data,error}=await db.from('messages').select('id,content,media_path,created_at').eq('author_id',state.user.id).eq('message_type','sticker').not('media_path','is',null).order('created_at',{ascending:false}).limit(100);
+    const {data,error}=await db.from('messages').select('id,content,media_path,created_at').eq('message_type','sticker').not('media_path','is',null).order('created_at',{ascending:false}).limit(100);
     if(error){grid.innerHTML='<div class="empty-emoji">Не удалось загрузить коллекцию.</div>';toast(readableError(error));return;}
     const unique=[...new Map((data||[]).filter(x=>x.media_path).map(x=>[x.media_path,x])).values()];
     if(!unique.length){grid.innerHTML='<div class="empty-emoji">Пока нет стикеров. Создай первый!</div>';return;}
