@@ -260,38 +260,79 @@
     img.onerror=()=>{URL.revokeObjectURL(url);toast('Не удалось открыть эту картинку.');};
     img.src=url;
   }
+  const STICKER_META_PREFIX='__MELLI_STICKER_V1__';
+  function parseStickerMeta(item){
+    const raw=String(item.content||'');
+    if(raw.startsWith(STICKER_META_PREFIX)){
+      try{return JSON.parse(raw.slice(STICKER_META_PREFIX.length));}catch{}
+    }
+    return {pack:'Мои стикеры',caption:raw==='Стикер'?'':raw};
+  }
+  function stickerContent(pack,caption){
+    return STICKER_META_PREFIX+JSON.stringify({pack,caption});
+  }
+  async function fetchStickerLibrary(){
+    const {data,error}=await db.from('messages').select('id,content,media_path,created_at').eq('message_type','sticker').not('media_path','is',null).order('created_at',{ascending:false}).limit(500);
+    if(error)throw error;
+    return [...new Map((data||[]).filter(x=>x.media_path).map(x=>[x.media_path,x])).values()];
+  }
+  async function refreshStickerPackOptions(){
+    const select=$('stickerPackSelect');if(!select)return;
+    const previous=select.value;
+    select.innerHTML='<option value="">Выбери пак…</option>';
+    try{
+      const items=await fetchStickerLibrary();
+      const names=[...new Set(items.map(item=>parseStickerMeta(item).pack||'Мои стикеры'))].sort((a,b)=>a.localeCompare(b,'ru'));
+      names.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option);});
+      if(names.includes(previous))select.value=previous;
+    }catch(err){toast(readableError(err));}
+  }
   async function openStickerPicker(){
     const c=activeChat();if(!c)return toast('Сначала открой чат.');
     $('stickerPickerModal').classList.remove('hidden');
-    const grid=$('stickerPickerGrid');grid.innerHTML='<div class="empty-emoji">Загружаю стикеры…</div>';
-    const {data,error}=await db.from('messages').select('id,content,media_path,created_at').eq('message_type','sticker').not('media_path','is',null).order('created_at',{ascending:false}).limit(100);
-    if(error){grid.innerHTML='<div class="empty-emoji">Не удалось загрузить коллекцию.</div>';toast(readableError(error));return;}
-    const unique=[...new Map((data||[]).filter(x=>x.media_path).map(x=>[x.media_path,x])).values()];
-    if(!unique.length){grid.innerHTML='<div class="empty-emoji">Пока нет стикеров. Создай первый!</div>';return;}
-    grid.innerHTML='';
+    const grid=$('stickerPickerGrid');grid.innerHTML='<div class="empty-emoji">Загружаю наборы…</div>';
+    let unique;
+    try{unique=await fetchStickerLibrary();}
+    catch(error){grid.innerHTML='<div class="empty-emoji">Не удалось загрузить коллекцию.</div>';toast(readableError(error));return;}
+    if(!unique.length){grid.innerHTML='<div class="empty-emoji">Пока нет стикеров. Нажми «＋ Создать».</div>';return;}
+    const packs=new Map();
     unique.forEach(item=>{
-      const button=document.createElement('button');button.type='button';button.className='sticker-picker-item';
-      button.innerHTML='<img src="'+esc(item.media_path)+'" alt="Стикер" loading="lazy">';button.title=item.content||'Стикер';
-      button.onclick=async()=>{
-        const chat=activeChat();if(!chat)return;
-        button.disabled=true;
-        const {error:sendError}=await db.from('messages').insert({chat_id:chat.id,author_id:state.user.id,content:item.content||'Стикер',message_type:'sticker',media_path:item.media_path});
-        if(sendError){button.disabled=false;toast(readableError(sendError));return;}
-        $('stickerPickerModal').classList.add('hidden');await loadChats(chat.id);
-      };
-      grid.appendChild(button);
+      const meta=parseStickerMeta(item),name=(meta.pack||'Мои стикеры').trim()||'Мои стикеры';
+      if(!packs.has(name))packs.set(name,[]);
+      packs.get(name).push({...item,stickerMeta:meta});
+    });
+    grid.innerHTML='';
+    [...packs.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ru')).forEach(([name,items])=>{
+      const section=document.createElement('section');section.className='sticker-pack-section';
+      const heading=document.createElement('h3');heading.textContent='Пак '+name;
+      const stickers=document.createElement('div');stickers.className='sticker-pack-items';
+      items.forEach(item=>{
+        const button=document.createElement('button');button.type='button';button.className='sticker-picker-item';
+        button.innerHTML='<img src="'+esc(item.media_path)+'" alt="Стикер" loading="lazy">';
+        button.title=item.stickerMeta.caption||name;
+        button.onclick=async()=>{
+          const chat=activeChat();if(!chat)return;
+          button.disabled=true;
+          const {error:sendError}=await db.from('messages').insert({chat_id:chat.id,author_id:state.user.id,content:stickerContent(name,item.stickerMeta.caption||''),message_type:'sticker',media_path:item.media_path});
+          if(sendError){button.disabled=false;toast(readableError(sendError));return;}
+          $('stickerPickerModal').classList.add('hidden');await loadChats(chat.id);
+        };
+        stickers.appendChild(button);
+      });
+      section.append(heading,stickers);grid.appendChild(section);
     });
   }
   $('stickerBtn').onclick=openStickerPicker;
   function openStickerEditor(){
     $('editorTitle').textContent='Создать стикер';$('editorModal').classList.remove('hidden');
     $('artInput').value='';$('artCaption').value='';$('artScale').value=85;$('artRotate').value=0;
+    $('packName').value='';$('stickerPackSelect').value='';
     state.stickerImage=null;state.erasing=false;state.eraseHistory=[];originalStickerImage=null;
     stickerCtx.clearRect(0,0,600,600);sourceCtx.clearRect(0,0,600,600);
     $('canvasEmpty').classList.remove('hidden');$('eraserToggle').textContent='⌫ Ластик: выкл.';$('eraserToggle').classList.remove('active');
+    refreshStickerPackOptions();
   }
   $('stickerCreateBtn').onclick=()=>{if(!activeChat())return toast('Сначала открой чат.');openStickerEditor();};
-  $('createStickerFromPicker').onclick=()=>{$('stickerPickerModal').classList.add('hidden');openStickerEditor();};
   $('artInput').onchange=e=>loadStickerFile(e.target.files?.[0]);
   $('artScale').oninput=()=>{if(originalStickerImage)paintStickerSource();};
   $('artRotate').oninput=()=>{if(originalStickerImage)paintStickerSource();};
@@ -357,7 +398,10 @@
     const btn=$('saveArtBtn');btn.disabled=true;btn.textContent='Отправляю…';
     try{
       const url=await uploadChatImage(file);
-      const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content:caption||'Стикер',message_type:'sticker',media_path:url});
+      const packName=$('packName').value.trim(),selectedPack=$('stickerPackSelect').value.trim();
+      if(packName&&selectedPack&&packName!==selectedPack)return toast('Выбери существующий пак ИЛИ укажи название нового.');
+      const pack=packName||selectedPack||'Мои стикеры';
+      const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content:stickerContent(pack,caption),message_type:'sticker',media_path:url});
       if(error)throw error;
       $('editorModal').classList.add('hidden');await loadChats(c.id);toast('Стикер отправлен! 💜');
     }catch(err){toast(readableError(err));}
