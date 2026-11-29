@@ -337,6 +337,7 @@
     if([...select.options].some(o=>o.value===previous))select.value=previous;
   }
   function openStickerEditor(mode='sticker'){
+    $('stickerPickerModal').classList.add('hidden');
     state.artMode=mode;
     document.querySelectorAll('.editor-tabs .tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===mode));
     $('editorTitle').textContent=mode==='emoji'?'Создать свой эмодзи':'Создать стикер';
@@ -535,10 +536,6 @@
       const button=document.createElement('button');button.type='button';button.className='emoji-category'+(activeEmojiCategory===category.id?' active':'');
       button.textContent=category.icon;button.title=category.label;button.onclick=()=>{activeEmojiCategory=category.id;renderEmojiPicker();};categories.appendChild(button);
     });
-    packs.forEach((items,name)=>{
-      const button=document.createElement('button');button.type='button';button.className='emoji-category custom-pack-category'+(activeEmojiCategory==='pack:'+name?' active':'');
-      button.title='Пак '+name;button.innerHTML='<img src="'+esc(items[0].url)+'" alt="">';button.onclick=()=>{activeEmojiCategory='pack:'+name;renderEmojiPicker();};categories.appendChild(button);
-    });
     let items=[],label='';
     const grid=$('emojiPickerGrid');grid.innerHTML='';
     if(!query&&activeEmojiCategory.startsWith('pack:')){
@@ -555,9 +552,15 @@
       label=selected.label;
     }
     $('emojiSectionLabel').textContent=label;
+    if(!query&&activeEmojiCategory==='all'&&customs.length){
+      [...packs.entries()].forEach(([name,packItems])=>{
+        const title=document.createElement('div');title.className='custom-emoji-pack-title';title.textContent='Пак '+name;grid.appendChild(title);
+        packItems.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='emoji-choice custom-emoji-choice';button.title='Пак '+name;button.innerHTML='<img src="'+esc(item.url)+'" alt="Свой эмодзи" loading="lazy">';button.onclick=()=>insertCustomEmojiToken(item);grid.appendChild(button);});
+      });
+    }
     const unique=[...new Set(items)];
     const shown=query?unique.filter(x=>x.includes(query)):unique;
-    if(!shown.length){grid.innerHTML='<div class="empty-emoji">Ничего не найдено</div>';return;}
+    if(!shown.length&&!customs.length){grid.innerHTML='<div class="empty-emoji">Ничего не найдено</div>';return;}
     shown.forEach(emoji=>{
       const button=document.createElement('button');button.type='button';button.className='emoji-choice';button.textContent=emoji;button.title=emoji;
       button.onclick=()=>{
