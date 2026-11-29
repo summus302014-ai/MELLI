@@ -291,7 +291,7 @@
     }catch(err){toast(readableError(err));}
   }
   async function openStickerPicker(){
-    const c=activeChat();if(!c)return toast('Сначала открой чат.');
+    const c=activeChat();
     $('stickerPickerModal').classList.remove('hidden');
     const grid=$('stickerPickerGrid');grid.innerHTML='<div class="empty-emoji">Загружаю наборы…</div>';
     let unique;
@@ -436,8 +436,7 @@
         const list=getCustomEmojis();
         list.unshift({id:crypto.randomUUID(),url,pack,createdAt:Date.now()});
         localStorage.setItem(CUSTOM_EMOJI_KEY,JSON.stringify(list.slice(0,300)));
-        $('editorModal').classList.add('hidden');$('emojiModal').classList.remove('hidden');
-        $('emojiSearch').value='';activeEmojiCategory='custom';renderEmojiPicker();
+        $('editorModal').classList.add('hidden');openCollection('emoji');activeEmojiCategory='recent';renderEmojiPicker();
         toast('Свой эмодзи сохранён! 💜');
       }else{
         const packName=$('packName').value.trim(),selectedPack=$('stickerPackSelect').value.trim();
@@ -529,28 +528,22 @@
     const query=$('emojiSearch').value.trim().toLocaleLowerCase();
     const categories=$('emojiCategories');
     categories.innerHTML='';
-    emojiCategories.forEach(category=>{
+    const customs=getCustomEmojis(),packs=new Map();
+    customs.forEach(item=>{const name=item.pack||'Мои эмодзи';if(!packs.has(name))packs.set(name,[]);packs.get(name).push(item);});
+    emojiCategories.filter(c=>c.id!=='custom').forEach(category=>{
       const button=document.createElement('button');button.type='button';button.className='emoji-category'+(activeEmojiCategory===category.id?' active':'');
-      button.textContent=category.icon;button.title=category.label;
-      button.onclick=()=>{activeEmojiCategory=category.id;renderEmojiPicker();};
-      categories.appendChild(button);
+      button.textContent=category.icon;button.title=category.label;button.onclick=()=>{activeEmojiCategory=category.id;renderEmojiPicker();};categories.appendChild(button);
+    });
+    packs.forEach((items,name)=>{
+      const button=document.createElement('button');button.type='button';button.className='emoji-category custom-pack-category'+(activeEmojiCategory==='pack:'+name?' active':'');
+      button.title='Пак '+name;button.innerHTML='<img src="'+esc(items[0].url)+'" alt="">';button.onclick=()=>{activeEmojiCategory='pack:'+name;renderEmojiPicker();};categories.appendChild(button);
     });
     let items=[],label='';
     const grid=$('emojiPickerGrid');grid.innerHTML='';
-    if(!query&&activeEmojiCategory==='custom'){
-      const customs=getCustomEmojis();
-      $('emojiSectionLabel').textContent='Твои эмодзи';
-      if(!customs.length){grid.innerHTML='<div class="empty-emoji">Здесь пока пусто. Нажми «＋ Создать».</div>';return;}
-      const packs=new Map();customs.forEach(item=>{const name=item.pack||'Мои эмодзи';if(!packs.has(name))packs.set(name,[]);packs.get(name).push(item);});
-      packs.forEach((items,name)=>{
-        const title=document.createElement('div');title.className='custom-emoji-pack-title';title.textContent='Пак '+name;grid.appendChild(title);
-        items.forEach(item=>{
-          const button=document.createElement('button');button.type='button';button.className='emoji-choice custom-emoji-choice';button.title=name;
-          button.innerHTML='<img src="'+esc(item.url)+'" alt="Свой эмодзи" loading="lazy">';
-          button.onclick=()=>insertCustomEmojiToken(item);grid.appendChild(button);
-        });
-      });
-      return;
+    if(!query&&activeEmojiCategory.startsWith('pack:')){
+      const name=activeEmojiCategory.slice(5),packItems=packs.get(name)||[];$('emojiSectionLabel').textContent='Пак '+name;
+      if(!packItems.length){grid.innerHTML='<div class="empty-emoji">В этом паке пока нет эмодзи.</div>';return;}
+      packItems.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='emoji-choice custom-emoji-choice';button.title=name;button.innerHTML='<img src="'+esc(item.url)+'" alt="Свой эмодзи" loading="lazy">';button.onclick=()=>insertCustomEmojiToken(item);grid.appendChild(button);});return;
     }
     if(query){
       items=emojiCategories.filter(c=>c.id!=='recent'&&c.id!=='custom').flatMap(c=>c.items);
