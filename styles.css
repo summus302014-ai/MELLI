@@ -357,3 +357,8 @@ body[data-theme="dark"] .composer-actions .picker-trigger{background:#393149;col
 body[data-theme="dark"] .rgb-picker-button{background:#302b3d;border-color:#514665;color:#f5f0ff!important}
 .emoji-picker-grid .custom-emoji-pack-title{grid-column:1/-1}
 .custom-emoji-choice img{width:30px;height:30px;object-fit:contain}
+
+/* Keep personal emoji packs visually separate from the standard emoji grid */
+.emoji-picker-grid .custom-emoji-pack-title{grid-column:1/-1;width:100%;display:block;box-sizing:border-box;margin-top:8px;padding:10px 0 7px;border-bottom:1px solid var(--line);font-size:12px}
+.emoji-picker-grid .custom-emoji-pack-title:first-child{margin-top:0}
+.emoji-picker-grid .ordinary-emoji-title{margin-top:14px}
