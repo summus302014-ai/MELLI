@@ -467,28 +467,39 @@
     const recent=[emoji,...getRecentEmojis().filter(x=>x!==emoji)].slice(0,30);
     localStorage.setItem(EMOJI_RECENT_KEY,JSON.stringify(recent));
   }
-  function customEmojiToken(id){return ':melli_'+id+':';}
+  function customEmojiToken(item){return ':melli_'+item.id+'_'+btoa(unescape(encodeURIComponent(item.url))).replace(/=/g,'')+':';}
   const CUSTOM_EMOJI_MARKER='[[MELLI_CUSTOM_EMOJI|';
+  function decodeCustomEmojiToken(token){
+    const match=token.match(/^:melli_[a-zA-Z0-9-]+_([A-Za-z0-9+/]+):$/);
+    if(!match)return null;
+    try{return decodeURIComponent(escape(atob(match[1])));}catch{return null;}
+  }
   function encodeCustomEmojiMessage(text){
-    const map=new Map(getCustomEmojis().map(item=>[customEmojiToken(item.id),item.url]));
-    return text.replace(/:melli_[a-zA-Z0-9-]+:/g,token=>{
-      const url=map.get(token);return url?CUSTOM_EMOJI_MARKER+encodeURIComponent(url)+']]':token;
+    return text.replace(/:melli_[a-zA-Z0-9-]+_[A-Za-z0-9+/]+:/g,token=>{
+      const url=decodeCustomEmojiToken(token);
+      return url&&/^https:\/\//i.test(url)?CUSTOM_EMOJI_MARKER+encodeURIComponent(url)+']]':token;
     });
   }
   function renderRichMessage(text){
-    const source=String(text||'');const pattern=/\[\[MELLI_CUSTOM_EMOJI\|([^\]]+)\]\]/g;
+    const source=String(text||'');const marker=/\[\[MELLI_CUSTOM_EMOJI\|([^\]]+)\]\]/g;
+    const token=/\:melli_[a-zA-Z0-9-]+_[A-Za-z0-9+/]+\:/g;
     let html='',last=0,match;
-    while((match=pattern.exec(source))){
-      html+=esc(source.slice(last,match.index)).replace(/\n/g,'<br>');
-      let url='';try{url=decodeURIComponent(match[1]);}catch{}
-      if(/^https:\/\//i.test(url))html+='<img class="inline-custom-emoji" src="'+esc(url)+'" alt="Пользовательский эмодзи" loading="lazy">';
-      last=pattern.lastIndex;
+    const parts=[];
+    while((match=marker.exec(source)))parts.push({index:match.index,end:marker.lastIndex,url:(()=>{try{return decodeURIComponent(match[1]);}catch{return '';}})()});
+    while((match=token.exec(source)))parts.push({index:match.index,end:token.lastIndex,url:decodeCustomEmojiToken(match[0])||''});
+    parts.sort((a,b)=>a.index-b.index);
+    for(const part of parts){
+      if(part.index<last)continue;
+      html+=esc(source.slice(last,part.index)).replace(/\n/g,'<br>');
+      if(/^https:\/\//i.test(part.url))html+='<img class="inline-custom-emoji" src="'+esc(part.url)+'" alt="Пользовательский эмодзи" loading="lazy">';
+      else html+=esc(source.slice(part.index,part.end));
+      last=part.end;
     }
     html+=esc(source.slice(last)).replace(/\n/g,'<br>');return html;
   }
   function insertCustomEmojiToken(item){
     const input=$('messageInput'),start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
-    const token=customEmojiToken(item.id);input.value=input.value.slice(0,start)+token+input.value.slice(end);
+    const token=customEmojiToken(item);input.value=input.value.slice(0,start)+token+input.value.slice(end);
     const caret=start+token.length;input.focus();input.setSelectionRange(caret,caret);
     input.dispatchEvent(new Event('input',{bubbles:true}));
     $('emojiModal').classList.add('hidden');
