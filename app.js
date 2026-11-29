@@ -8,7 +8,7 @@
   const time = value => new Date(value).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   const toast = msg => { const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800); };
   const activeChat = () => state.chats.find(c=>c.id===state.activeId);
-  function avatarMarkup(url, fallback){return url?'<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer">':esc(fallback||'M');}
+  function avatarMarkup(url, fallback){return url?'<img src="'+esc(url)+'" alt="">':esc(fallback||'M');}
   function renderMyProfile(){
     if(!state.profile)return;
     const fallback=(state.profile.display_name||'M').trim()[0]?.toUpperCase()||'M';
