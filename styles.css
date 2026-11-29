@@ -281,3 +281,8 @@ html,body{min-height:100%;height:auto}
 @media(max-height:760px){
   .welcome-screen{align-content:start;padding-top:24px;padding-bottom:24px}
 }
+
+/* Rich composer: render custom emoji inline while typing */
+.composer .message-editor{flex:1;min-width:0;min-height:34px;max-height:120px;overflow-y:auto;outline:0;border:0!important;box-shadow:none!important;padding:7px 0;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.composer .message-editor:empty:before{content:attr(data-placeholder);color:#9994a5;pointer-events:none}
+.composer .message-editor .composer-custom-emoji{width:24px;height:24px;object-fit:contain;vertical-align:middle;display:inline-block;margin:0 2px}
