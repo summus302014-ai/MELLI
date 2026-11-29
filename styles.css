@@ -378,3 +378,18 @@ body[data-theme="dark"] .rgb-picker-button{background:#302b3d;border-color:#5146
 @media(max-width:650px){.search-clear{width:30px;height:30px;flex-basis:30px}.search-chat-result strong,.search-result-top strong{font-size:13px}.search-result-excerpt{font-size:12px}}
 
 .search-result-excerpt mark{background:#eee5ff;color:#6046a7;border-radius:3px;padding:0 1px}
+
+/* MELLI voice messages and round video notes */
+.media-record-btn{transition:background .15s,transform .15s}.media-record-btn:hover{background:#f1eafb;color:#765bc4;transform:translateY(-1px)}
+.voice-message-card{display:flex;align-items:center;gap:8px;min-width:220px}.voice-message-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:#e8defa;color:#7154bd;font-size:16px}
+.message-audio{width:100%;max-width:245px;height:38px}.message-video-circle{display:block;width:220px;height:220px;max-width:min(58vw,220px);aspect-ratio:1;object-fit:cover;border-radius:50%;background:#17131f}
+.media-unavailable{font-size:11px;opacity:.7}.recording-modal{width:min(420px,calc(100vw - 28px))}
+.recording-stage{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 10px 24px;text-align:center}
+.recording-live-indicator{display:flex;align-items:center;gap:8px;color:#8e879b;font-size:11px}.recording-live-indicator>span{width:9px;height:9px;border-radius:50%;background:#b8afc8}
+.recording-live-indicator.is-recording>span{background:#ed667c;box-shadow:0 0 0 5px #ed667c22;animation:melli-record-pulse 1.2s infinite}.recording-live-indicator.is-recording{color:#d34d69}
+@keyframes melli-record-pulse{50%{box-shadow:0 0 0 9px #ed667c08}}
+.recording-timer{font-size:32px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.recording-video-preview{width:220px;height:220px;max-width:65vw;aspect-ratio:1;object-fit:cover;border-radius:50%;background:#211b2c}.recording-audio-preview{width:min(290px,100%)}
+.recording-help{max-width:300px;margin:0;color:#96909f;font-size:11px;line-height:1.55}.recording-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.recording-actions .primary-btn,.recording-actions .secondary-btn{min-height:40px}
+body[data-theme="dark"] .recording-video-preview{background:#100d17}body[data-theme="dark"] .voice-message-icon{background:#403451;color:#e3d6ff}
