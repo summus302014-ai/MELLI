@@ -59,7 +59,7 @@
           </div>
           <div class="composer">
             <div id="messageInput" class="message-editor" contenteditable="true" role="textbox" aria-label="Написать сообщение" data-placeholder="Написать сообщение..."></div>
-            <div class="composer-actions"><button class="round-tool picker-trigger" id="pickerBtn" title="Открыть эмодзи и стикеры" aria-label="Открыть эмодзи и стикеры" type="button"><span>☺</span><small>Эмодзи</small></button><button class="round-tool" id="voiceBtn" title="Записать голосовое">🎙</button><button class="round-tool" id="videoBtn" title="Записать видеокружок">◉</button><button class="send-btn" id="sendBtn" title="Отправить">➤</button></div>
+            <div class="composer-actions"><button class="round-tool picker-trigger" id="pickerBtn" title="Открыть эмодзи и стикеры" aria-label="Открыть эмодзи и стикеры" type="button"><span>☺</span><small>Эмодзи</small></button><button class="round-tool media-record-btn" id="voiceBtn" title="Записать голосовое" aria-label="Записать голосовое" type="button">🎙</button><button class="round-tool media-record-btn" id="videoBtn" title="Записать видеокружок" aria-label="Записать видеокружок" type="button">◉</button><button class="send-btn" id="sendBtn" title="Отправить">➤</button></div>
           </div>
           <div class="composer-hint">Enter — отправить · Shift + Enter — новая строка</div>
         </div>
@@ -136,6 +136,14 @@
       <label>Имя<input id="editDisplayName" maxlength="32" required></label>
       <label>Ник<input id="editUsername" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><small>3–20 символов: латиница, цифры и _</small></label>
       <button class="primary-btn" id="saveProfileBtn" type="button">Сохранить изменения →</button>
+    </section>
+  </div>
+  <div class="modal-backdrop hidden" id="recordingModal">
+    <section class="modal small-modal recording-modal" role="dialog" aria-modal="true" aria-labelledby="recordingTitle">
+      <div class="modal-head"><div><p class="eyebrow">MELLI MEDIA</p><h2 id="recordingTitle">Голосовое сообщение</h2></div><button class="icon-btn" id="closeRecordingBtn" type="button" aria-label="Закрыть">×</button></div>
+      <div class="recording-stage"><div class="recording-live-indicator" id="recordingLiveIndicator"><span></span><strong id="recordingStatus">Подготовка записи…</strong></div><div class="recording-timer" id="recordingTimer">00:00</div>
+        <video id="recordingVideoPreview" class="recording-video-preview hidden" autoplay muted playsinline></video><audio id="recordingAudioPreview" class="recording-audio-preview hidden" controls></audio><p class="recording-help" id="recordingHelp">Запись начнётся после разрешения доступа к микрофону.</p></div>
+      <div class="recording-actions"><button class="secondary-btn" id="cancelRecordingBtn" type="button">Отмена</button><button class="secondary-btn hidden" id="stopRecordingBtn" type="button">■ Завершить</button><button class="primary-btn hidden" id="sendRecordingBtn" type="button">Отправить →</button></div>
     </section>
   </div>
   <div class="toast" id="toast"></div>
