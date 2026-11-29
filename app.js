@@ -549,14 +549,15 @@
     }else{
       const selected=emojiCategories.find(c=>c.id===activeEmojiCategory)||emojiCategories[0];
       items=selected.id==='recent'?getRecentEmojis():selected.id==='all'?emojiCategories.filter(c=>!['recent','custom','all'].includes(c.id)).flatMap(c=>c.items):selected.items;
-      label=selected.label;
+      label=selected.id==='all'?'Все эмодзи':selected.label;
     }
     $('emojiSectionLabel').textContent=label;
     if(!query&&activeEmojiCategory==='all'&&customs.length){
       [...packs.entries()].forEach(([name,packItems])=>{
         const title=document.createElement('div');title.className='custom-emoji-pack-title';title.textContent='Пак '+name;grid.appendChild(title);
-        packItems.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='emoji-choice custom-emoji-choice';button.title='Пак '+name;button.innerHTML='<img src="'+esc(item.url)+'" alt="Свой эмодзи" loading="lazy">';button.onclick=()=>insertCustomEmojiToken(item);grid.appendChild(button);});
+        packItems.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='emoji-choice custom-emoji-choice';button.title='Пак '+name;button.innerHTML='<img src="'+esc(item.url)+'" alt="Эмодзи из пака '+esc(name)+'" loading="lazy">';button.onclick=()=>insertCustomEmojiToken(item);grid.appendChild(button);});
       });
+      const ordinaryTitle=document.createElement('div');ordinaryTitle.className='custom-emoji-pack-title ordinary-emoji-title';ordinaryTitle.textContent='Обычные эмодзи';grid.appendChild(ordinaryTitle);
     }
     const unique=[...new Set(items)];
     const shown=query?unique.filter(x=>x.includes(query)):unique;
