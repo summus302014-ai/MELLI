@@ -144,10 +144,17 @@
     if(otherIds.length){const p=await db.from('profiles').select('id,username,display_name,avatar_url').in('id',otherIds);if(p.error)throw p.error;profiles=p.data||[];}
     const {data:messages,error:mgsErr}=await db.from('messages').select('id,chat_id,author_id,content,message_type,media_path,created_at').in('chat_id',ids).order('created_at',{ascending:true}).limit(500);
     if(mgsErr)throw mgsErr;
+    const mediaPaths=[...new Set((messages||[]).filter(m=>['voice','video'].includes(m.message_type)&&m.media_path&&!String(m.media_path).startsWith('http')).map(m=>m.media_path))];
+    const signedMedia=new Map();
+    if(mediaPaths.length){
+      const {data:signedRows,error:signedError}=await db.storage.from('chat-media').createSignedUrls(mediaPaths,3600);
+      if(signedError)console.warn('MELLI media signed URLs:',signedError.message);
+      (signedRows||[]).forEach(item=>{if(item.path&&item.signedUrl)signedMedia.set(item.path,item.signedUrl);});
+    }
     state.chats=(chats||[]).map(c=>{
       const other=(allMembers||[]).find(x=>x.chat_id===c.id&&x.user_id!==state.user.id);
       const person=profiles.find(p=>p.id===other?.user_id);
-      const msgs=(messages||[]).filter(m=>m.chat_id===c.id).map(m=>({id:m.id,mine:m.author_id===state.user.id,text:m.content,media:m.media_path,time:time(m.created_at),createdAt:m.created_at,kind:m.message_type}));
+      const msgs=(messages||[]).filter(m=>m.chat_id===c.id).map(m=>({id:m.id,mine:m.author_id===state.user.id,text:m.content,media:m.media_path,mediaUrl:m.media_path&&String(m.media_path).startsWith('http')?m.media_path:(signedMedia.get(m.media_path)||null),time:time(m.created_at),createdAt:m.created_at,kind:m.message_type}));
       const last=msgs[msgs.length-1];
       return {id:c.id,name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),avatarUrl:person?.avatar_url||null,messages:msgs,preview:last?(last.kind==='image'?'📷 Фото':last.kind==='sticker'?'◇ Стикер':last.text||'Сообщение'):'Пока нет сообщений',time:last?.time||''};
     });
@@ -232,7 +239,12 @@
       if(m.kind==='sticker'&&m.media){
         row.innerHTML='<a class="sticker-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer" aria-label="Открыть стикер"><img class="chat-sticker" src="'+esc(m.media)+'" alt="Стикер" loading="lazy"></a><span class="message-time">'+esc(m.time)+'</span>';
       }else{
-        row.innerHTML='<div class="message-bubble">'+(m.kind==='image'&&m.media?'<a class="message-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="message-media" src="'+esc(m.media)+'" alt="Фото из чата" loading="lazy"></a>':renderRichMessage(m.text))+'</div><span class="message-time">'+esc(m.time)+'</span>';
+        let mediaMarkup=renderRichMessage(m.text);
+        if(m.kind==='image'&&m.media)mediaMarkup='<a class="message-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="message-media" src="'+esc(m.media)+'" alt="Фото из чата" loading="lazy"></a>';
+        else if(m.kind==='voice'&&m.mediaUrl)mediaMarkup='<div class="voice-message-card"><span class="voice-message-icon">♫</span><audio class="message-audio" controls preload="metadata" src="'+esc(m.mediaUrl)+'"></audio></div>';
+        else if(m.kind==='video'&&m.mediaUrl)mediaMarkup='<video class="message-video-circle" controls playsinline preload="metadata" src="'+esc(m.mediaUrl)+'"></video>';
+        else if(['voice','video'].includes(m.kind))mediaMarkup='<span class="media-unavailable">Медиа пока недоступно</span>';
+        row.innerHTML='<div class="message-bubble">'+mediaMarkup+'</div><span class="message-time">'+esc(m.time)+'</span>';
       }
       $('messages').appendChild(row);
     });
@@ -282,8 +294,82 @@
     }catch(err){toast(readableError(err));}
     finally{btn.disabled=false;btn.querySelector('span').textContent='Фото';}
   };
-  $('voiceBtn').onclick=()=>toast('Голосовые сообщения подключим следующим этапом 💜');
-  $('videoBtn').onclick=()=>toast('Видеокружочки подключим следующим этапом 💜');
+  const MEDIA_BUCKET='chat-media';
+  let mediaRecorder=null,mediaStream=null,recordedChunks=[],recordedBlob=null,recordingKind=null,recordingStartedAt=0,recordingInterval=null,recordingObjectUrl=null;
+  const formatDuration=seconds=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+  function stopMediaTracks(){if(mediaStream){mediaStream.getTracks().forEach(track=>track.stop());mediaStream=null;}}
+  function clearRecordingPreview(){
+    if(recordingObjectUrl){URL.revokeObjectURL(recordingObjectUrl);recordingObjectUrl=null;}
+    $('recordingVideoPreview').pause();$('recordingVideoPreview').srcObject=null;$('recordingVideoPreview').removeAttribute('src');$('recordingVideoPreview').load();$('recordingVideoPreview').controls=false;$('recordingVideoPreview').muted=true;
+    $('recordingAudioPreview').pause();$('recordingAudioPreview').removeAttribute('src');$('recordingAudioPreview').load();
+    $('recordingVideoPreview').classList.add('hidden');$('recordingAudioPreview').classList.add('hidden');
+  }
+  function closeRecording(){
+    if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
+    stopMediaTracks();clearInterval(recordingInterval);recordingInterval=null;$('recordingModal').classList.add('hidden');clearRecordingPreview();
+    mediaRecorder=null;recordedChunks=[];recordedBlob=null;recordingKind=null;
+    $('stopRecordingBtn').classList.add('hidden');$('sendRecordingBtn').classList.add('hidden');$('cancelRecordingBtn').textContent='Отмена';
+  }
+  function recordingMime(kind){
+    const choices=kind==='video'?['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+    return choices.find(type=>MediaRecorder.isTypeSupported(type))||'';
+  }
+  async function beginRecording(kind){
+    if(!requireAuth())return;if(!activeChat())return toast('Сначала открой чат.');
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('Запись не поддерживается этим браузером. Открой актуальный Chrome или Edge.');
+    if(!window.isSecureContext)return toast('Для записи нужен защищённый адрес HTTPS.');
+    closeRecording();recordingKind=kind;recordedChunks=[];recordedBlob=null;
+    $('recordingTitle').textContent=kind==='voice'?'Голосовое сообщение':'Видеокружок';
+    $('recordingStatus').textContent='Запрашиваем доступ…';$('recordingHelp').textContent=kind==='voice'?'Говори после начала записи. Максимум — 3 минуты.':'Посмотри в камеру. Максимум — 60 секунд.';
+    $('recordingTimer').textContent='00:00';$('recordingLiveIndicator').classList.remove('is-recording');
+    $('recordingVideoPreview').classList.toggle('hidden',kind!=='video');$('recordingAudioPreview').classList.add('hidden');
+    $('stopRecordingBtn').classList.add('hidden');$('sendRecordingBtn').classList.add('hidden');$('cancelRecordingBtn').textContent='Отмена';$('recordingModal').classList.remove('hidden');
+    try{
+      mediaStream=await navigator.mediaDevices.getUserMedia(kind==='voice'?{audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}:{audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:'user',width:{ideal:720},height:{ideal:720},frameRate:{ideal:24,max:30}}});
+      if(kind==='video'){$('recordingVideoPreview').srcObject=mediaStream;await $('recordingVideoPreview').play().catch(()=>{});}
+      const mime=recordingMime(kind);mediaRecorder=new MediaRecorder(mediaStream,mime?{mimeType:mime}:undefined);
+      mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data);};
+      mediaRecorder.onerror=()=>{toast('Ошибка записи. Попробуй ещё раз.');closeRecording();};
+      mediaRecorder.onstop=()=>{
+        recordedBlob=new Blob(recordedChunks,{type:mediaRecorder?.mimeType||mime||(kind==='voice'?'audio/webm':'video/webm')});
+        stopMediaTracks();clearInterval(recordingInterval);recordingInterval=null;
+        if(!recordedBlob.size){toast('Запись получилась пустой. Попробуй ещё раз.');closeRecording();return;}
+        recordingObjectUrl=URL.createObjectURL(recordedBlob);
+        if(kind==='voice'){$('recordingAudioPreview').src=recordingObjectUrl;$('recordingAudioPreview').classList.remove('hidden');}
+        else{$('recordingVideoPreview').srcObject=null;$('recordingVideoPreview').src=recordingObjectUrl;$('recordingVideoPreview').muted=false;$('recordingVideoPreview').controls=true;$('recordingVideoPreview').classList.remove('hidden');}
+        $('recordingStatus').textContent='Запись готова';$('recordingHelp').textContent='Прослушай или посмотри запись. Если всё хорошо — отправляй!';
+        $('recordingLiveIndicator').classList.remove('is-recording');$('sendRecordingBtn').classList.remove('hidden');$('stopRecordingBtn').classList.add('hidden');$('cancelRecordingBtn').textContent='Удалить';
+      };
+      mediaRecorder.start(250);recordingStartedAt=Date.now();$('recordingStatus').textContent=kind==='voice'?'Идёт запись голоса':'Идёт запись кружка';$('recordingLiveIndicator').classList.add('is-recording');$('stopRecordingBtn').classList.remove('hidden');
+      recordingInterval=setInterval(()=>{const elapsed=Math.floor((Date.now()-recordingStartedAt)/1000);$('recordingTimer').textContent=formatDuration(elapsed);if(elapsed>=(kind==='voice'?180:60)&&mediaRecorder?.state==='recording')mediaRecorder.stop();},250);
+    }catch(err){
+      stopMediaTracks();clearInterval(recordingInterval);recordingInterval=null;$('recordingStatus').textContent='Не удалось начать запись';
+      const reason=err?.name==='NotAllowedError'?'Разреши доступ к микрофону и камере в настройках браузера.':err?.name==='NotFoundError'?'Не найдены микрофон или камера.':(err?.message||'Проверь подключение устройств.');
+      $('recordingHelp').textContent=reason;toast(reason);
+    }
+  }
+  async function uploadRecordedMedia(blob,kind,chatId){
+    const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm',path=chatId+'/'+state.user.id+'/'+crypto.randomUUID()+'.'+ext;
+    if(blob.size>(kind==='voice'?15:50)*1024*1024)throw new Error(kind==='voice'?'Голосовое получилось слишком большим (лимит 15 МБ).':'Видео получилось слишком большим (лимит 50 МБ).');
+    const {error}=await db.storage.from(MEDIA_BUCKET).upload(path,blob,{contentType:blob.type||(kind==='voice'?'audio/webm':'video/webm'),cacheControl:'3600',upsert:false});
+    if(error)throw error;return path;
+  }
+  async function sendRecordedMedia(){
+    const c=activeChat(),blob=recordedBlob,kind=recordingKind;if(!c||!blob)return;
+    $('sendRecordingBtn').disabled=true;$('sendRecordingBtn').textContent='Загружаю…';let path=null;
+    try{
+      path=await uploadRecordedMedia(blob,kind,c.id);
+      const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content:kind==='voice'?'Голосовое сообщение':'Видеокружок',message_type:kind,media_path:path});
+      if(error){await db.storage.from(MEDIA_BUCKET).remove([path]);throw error;}
+      closeRecording();await loadChats(c.id);toast(kind==='voice'?'Голосовое отправлено! 🎙':'Кружок отправлен! ◉');
+    }catch(err){toast(readableError(err));}
+    finally{$('sendRecordingBtn').disabled=false;$('sendRecordingBtn').textContent='Отправить →';}
+  }
+  $('voiceBtn').onclick=()=>beginRecording('voice');$('videoBtn').onclick=()=>beginRecording('video');
+  $('stopRecordingBtn').onclick=()=>{if(mediaRecorder?.state==='recording')mediaRecorder.stop();};
+  $('sendRecordingBtn').onclick=sendRecordedMedia;$('cancelRecordingBtn').onclick=closeRecording;$('closeRecordingBtn').onclick=closeRecording;
+  $('recordingModal').addEventListener('click',e=>{if(e.target===$('recordingModal'))closeRecording();});
+
   // Sticker studio: transparent PNG canvas, manual eraser, auto-trim and send.
   const stickerCanvas=$('artCanvas');
   const stickerCtx=stickerCanvas.getContext('2d',{willReadFrequently:true});
