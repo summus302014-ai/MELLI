@@ -59,7 +59,7 @@
           </div>
           <div class="composer">
             <div id="messageInput" class="message-editor" contenteditable="true" role="textbox" aria-label="Написать сообщение" data-placeholder="Написать сообщение..."></div>
-            <div class="composer-actions"><button class="round-tool picker-trigger" id="pickerBtn" title="Эмодзи и стикеры" type="button">☺</button><button class="round-tool" id="voiceBtn" title="Записать голосовое">🎙</button><button class="round-tool" id="videoBtn" title="Записать видеокружок">◉</button><button class="send-btn" id="sendBtn" title="Отправить">➤</button></div>
+            <div class="composer-actions"><button class="round-tool picker-trigger" id="pickerBtn" title="Открыть эмодзи и стикеры" aria-label="Открыть эмодзи и стикеры" type="button"><span>☺</span><small>Эмодзи</small></button><button class="round-tool" id="voiceBtn" title="Записать голосовое">🎙</button><button class="round-tool" id="videoBtn" title="Записать видеокружок">◉</button><button class="send-btn" id="sendBtn" title="Отправить">➤</button></div>
           </div>
           <div class="composer-hint">Enter — отправить · Shift + Enter — новая строка</div>
         </div>
@@ -90,7 +90,7 @@
             <button type="button" class="secondary-btn" id="autoCropBtn">✂ Автоматический Crop</button>
             <button type="button" class="secondary-btn" id="undoEraseBtn">↶ Отменить последнее стирание</button>
           </div>
-          <label>Цвет надписи<input type="color" id="artColor" value="#ffffff"></label>
+          <label class="rgb-picker-button">🎨 Цвет надписи · RGB<input type="color" id="artColor" value="#ffffff" aria-label="Выбрать RGB цвет надписи"></label>
           <div id="stickerPackFields">
             <label>Добавить в существующий пак<select id="stickerPackSelect"><option value="">Выбери пак…</option></select></label>
             <label>Или создать новый пак<input id="packName" maxlength="32" placeholder="Например, Крабс"></label>
@@ -119,17 +119,10 @@
       <div class="modal-head"><h2>Оформление</h2><button class="icon-btn close-modal" data-close="appearanceModal">×</button></div>
       
       <div class="background-choices">
-        <div class="appearance-section-title"><strong>Фон переписки</strong><span>Выбери настроение чата</span></div>
-        <div class="background-swatches">
-          <button type="button" data-chat-bg="#ffffff" aria-label="Белый фон"></button>
-          <button type="button" data-chat-bg="#f5f0ff" aria-label="Лавандовый фон"></button>
-          <button type="button" data-chat-bg="#fff2f6" aria-label="Розовый фон"></button>
-          <button type="button" data-chat-bg="#eef7f4" aria-label="Мятный фон"></button>
-          <button type="button" data-chat-bg="#f1f3f7" aria-label="Серый фон"></button>
-        </div>
-        <div class="custom-color-row"><label for="customChatBg">Или выбери свой цвет</label><input type="color" id="customChatBg" value="#ffffff"></div>
-        <label class="secondary-btn background-image-upload">▧ Выбрать изображение фона <input type="file" id="chatBgImageInput" accept="image/png,image/jpeg,image/webp" hidden></label>
-        <button type="button" class="secondary-btn" id="resetChatBg">Вернуть стандартный фон</button>
+        <strong>Фон переписки</strong>
+        <label class="rgb-picker-button">🎨 Выбрать цвет RGB<input type="color" id="customChatBg" value="#ffffff" aria-label="Выбрать цвет фона"></label>
+        <label class="secondary-btn background-image-upload">▧ Загрузить изображение фона<input type="file" id="chatBgImageInput" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <button type="button" class="reset-background-btn" id="resetChatBg">↶ Сбросить фон</button>
       </div>
       <p class="fine-print">Настройки сохраняются в этом браузере.</p>
     </section>
