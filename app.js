@@ -147,7 +147,7 @@
     state.chats=(chats||[]).map(c=>{
       const other=(allMembers||[]).find(x=>x.chat_id===c.id&&x.user_id!==state.user.id);
       const person=profiles.find(p=>p.id===other?.user_id);
-      const msgs=(messages||[]).filter(m=>m.chat_id===c.id).map(m=>({id:m.id,mine:m.author_id===state.user.id,text:m.content,media:m.media_path,time:time(m.created_at),kind:m.message_type}));
+      const msgs=(messages||[]).filter(m=>m.chat_id===c.id).map(m=>({id:m.id,mine:m.author_id===state.user.id,text:m.content,media:m.media_path,time:time(m.created_at),createdAt:m.created_at,kind:m.message_type}));
       const last=msgs[msgs.length-1];
       return {id:c.id,name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),avatarUrl:person?.avatar_url||null,messages:msgs,preview:last?(last.kind==='image'?'📷 Фото':last.kind==='sticker'?'◇ Стикер':last.text||'Сообщение'):'Пока нет сообщений',time:last?.time||''};
     });
@@ -162,6 +162,56 @@
     if(!visible.length){list.innerHTML='<p class="empty-emoji">'+(state.chats.length?'Ничего не найдено':'Пока нет чатов. Нажми ＋ и найди собеседника по нику.')+'</p>';return;}
     visible.forEach(c=>{const el=document.createElement('div');el.className='chat-item'+(c.id===state.activeId?' active':'');el.innerHTML='<div class="avatar">'+esc(c.avatar)+'</div><div class="chat-meta"><div class="chat-meta-top"><strong>'+esc(c.name)+'</strong><span class="chat-time">'+esc(c.time)+'</span></div><div class="chat-preview">'+esc(c.preview)+'</div></div>';el.onclick=()=>{state.activeId=c.id;renderChats($('searchInput').value);renderActive();$('messenger').classList.add('chat-open');};list.appendChild(el);});
   }
+  let searchTimer=null,searchSequence=0;
+  function renderSearchResults(query,chatMatches,messageMatches){
+    const list=$('chatList');list.innerHTML='';
+    $('chatCount').textContent=String(chatMatches.length+messageMatches.length);
+    const heading=document.createElement('div');heading.className='search-result-heading';heading.textContent='ЧАТЫ';list.appendChild(heading);
+    chatMatches.forEach(c=>{
+      const item=document.createElement('button');item.type='button';item.className='search-chat-result';
+      const name=document.createElement('strong');name.textContent=c.name;
+      const sub=document.createElement('span');sub.textContent=c.username?'@'+c.username:'Открыть чат';
+      item.append(name,sub);item.onclick=()=>{state.activeId=c.id;renderChats();renderActive();$('messenger').classList.add('chat-open');};
+      list.appendChild(item);
+    });
+    const msgHeading=document.createElement('div');msgHeading.className='search-result-heading';msgHeading.textContent='СООБЩЕНИЯ';list.appendChild(msgHeading);
+    if(!messageMatches.length){const empty=document.createElement('p');empty.className='empty-emoji';empty.textContent='Совпадений в сообщениях не найдено';list.appendChild(empty);}
+    messageMatches.forEach(hit=>{
+      const c=state.chats.find(x=>x.id===hit.chat_id);if(!c)return;
+      const item=document.createElement('button');item.type='button';item.className='search-message-result';
+      const top=document.createElement('span');top.className='search-result-top';
+      const name=document.createElement('strong');name.textContent=c.name;
+      const date=document.createElement('time');date.textContent=new Date(hit.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      top.append(name,date);
+      const excerpt=document.createElement('span');excerpt.className='search-result-excerpt';excerpt.textContent=hit.content||'Медиа-сообщение';
+      item.append(top,excerpt);
+      item.onclick=()=>{
+        state.activeId=c.id;
+        if(!c.messages.some(m=>m.id===hit.id)){
+          c.messages.push({id:hit.id,mine:hit.author_id===state.user.id,text:hit.content,media:hit.media_path,time:time(hit.created_at),createdAt:hit.created_at,kind:hit.message_type});
+          c.messages.sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0));
+        }
+        renderChats();renderActive();$('messenger').classList.add('chat-open');
+        requestAnimationFrame(()=>{const target=$('messages').querySelector('[data-message-id="'+CSS.escape(String(hit.id))+'"]');if(target){target.scrollIntoView({block:'center',behavior:'smooth'});target.classList.add('search-message-focus');setTimeout(()=>target.classList.remove('search-message-focus'),2200);}});
+      };
+      list.appendChild(item);
+    });
+  }
+  async function searchEverywhere(raw){
+    const query=raw.trim();const sequence=++searchSequence;
+    $('searchClearBtn').classList.toggle('hidden',!query);
+    if(!query){renderChats();return;}
+    const normalized=query.toLocaleLowerCase();
+    const chatMatches=state.chats.filter(c=>(c.name+' '+c.username).toLocaleLowerCase().includes(normalized));
+    const ids=state.chats.map(c=>c.id);
+    if(!ids.length){renderSearchResults(query,chatMatches,[]);return;}
+    $('chatList').innerHTML='<p class="empty-emoji">Ищем по перепискам…</p>';
+    const pattern='%'+query.replace(/[\\%_]/g,'\\  function renderActive(){')+'%';
+    const {data,error}=await db.from('messages').select('id,chat_id,author_id,content,message_type,media_path,created_at').in('chat_id',ids).ilike('content',pattern).order('created_at',{ascending:false}).limit(100);
+    if(sequence!==searchSequence)return;
+    if(error){toast('Не удалось выполнить поиск: '+readableError(error));renderChats();return;}
+    renderSearchResults(query,chatMatches,data||[]);
+  }
   function renderActive(){
     const c=activeChat();$('messages').innerHTML='';
     if(!c){$('activeName').textContent='Добро пожаловать в MELLI';$('activeAvatar').textContent='m';$('activeStatus').textContent='● выбери или создай чат';$('messages').innerHTML='<p class="empty-emoji">Здесь появятся ваши сообщения 💜</p>';return;}
@@ -170,6 +220,7 @@
     c.messages.forEach(m=>{
       const row=document.createElement('div');
       row.className='message-row'+(m.mine?' mine':'')+(m.kind==='sticker'?' sticker-message':'');
+      row.dataset.messageId=m.id;
       if(m.kind==='sticker'&&m.media){
         row.innerHTML='<a class="sticker-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer" aria-label="Открыть стикер"><img class="chat-sticker" src="'+esc(m.media)+'" alt="Стикер" loading="lazy"></a><span class="message-time">'+esc(m.time)+'</span>';
       }else{
@@ -193,7 +244,8 @@
   $('sendBtn').onclick=sendText;
   $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText();}});
   $('messageInput').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';});
-  $('searchInput').addEventListener('input',e=>renderChats(e.target.value));
+  $('searchInput').addEventListener('input',e=>{clearTimeout(searchTimer);const value=e.target.value;searchTimer=setTimeout(()=>searchEverywhere(value),220);});
+  $('searchClearBtn').onclick=()=>{$('searchInput').value='';searchSequence++;$('searchClearBtn').classList.add('hidden');renderChats();$('searchInput').focus();};
   let selectedUser=null,registeredUsers=[];
   async function openUserPicker(){if(!requireAuth())return;$('newChatModal').classList.remove('hidden');$('userSearchInput').value='';$('registeredUsersList').innerHTML='<div class="empty-emoji">Загружаем пользователей…</div>';selectedUser=null;$('createChatBtn').disabled=true;$('createChatBtn').textContent='Выбери собеседника';try{const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url').neq('id',state.user.id).order('display_name').limit(200);if(error)throw error;registeredUsers=data||[];renderRegisteredUsers();}catch(err){$('registeredUsersList').innerHTML='<div class="empty-emoji">Не удалось загрузить пользователей.</div>';toast(readableError(err));}}
   function renderRegisteredUsers(){const q=$('userSearchInput').value.trim().toLowerCase(),list=$('registeredUsersList');list.innerHTML='';const rows=registeredUsers.filter(u=>(u.display_name||'').toLowerCase().includes(q)||(u.username||'').toLowerCase().includes(q));if(!rows.length){list.innerHTML='<div class="empty-emoji">Пользователи не найдены.</div>';return;}rows.forEach(user=>{const b=document.createElement('button');b.type='button';b.className='registered-user'+(selectedUser?.id===user.id?' selected':'');b.innerHTML='<span class="registered-user-avatar">'+avatarMarkup(user.avatar_url,(user.display_name||'M')[0])+'</span><span class="registered-user-copy"><strong>'+esc(user.display_name)+'</strong><small>@'+esc(user.username)+'</small></span><span class="registered-user-check">✓</span>';b.onclick=()=>{selectedUser=user;renderRegisteredUsers();$('createChatBtn').disabled=false;$('createChatBtn').textContent='Начать чат с '+user.display_name;};list.appendChild(b);});}
