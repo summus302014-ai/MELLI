@@ -80,7 +80,12 @@
     $('authSwitch').textContent=signup?'Уже есть аккаунт? Войти':'Нет аккаунта? Зарегистрироваться';
     $('authHint').textContent=signup?'После регистрации Supabase может прислать письмо для подтверждения email.':'Войди с email и паролем, которые использовала при регистрации.';
   }
+  function openAuthModal(mode='signup'){$('welcomeScreen').classList.remove('hidden');state.authMode=mode;renderAuthMode();setTimeout(()=>$((mode==='signup'?'displayName':'email')).focus(),30);}
+  function requireAuth(){if(state.user)return true;openAuthModal('signup');return false;}
+  $('authClose').onclick=()=>$('welcomeScreen').classList.add('hidden');$('guestStartBtn').onclick=()=>openAuthModal('signup');
   $('authSwitch').onclick=()=>{state.authMode=state.authMode==='signup'?'login':'signup';renderAuthMode();};
+  document.addEventListener('click',e=>{if(state.user)return;const t=e.target.closest('#newChatBtn,#attachBtn,#pickerBtn,#voiceBtn,#videoBtn,#sendBtn,#appearanceBtn');if(t){e.preventDefault();e.stopImmediatePropagation();openAuthModal('signup');}},true);
+  $('messageInput').addEventListener('focus',()=>{if(!state.user){$('messageInput').blur();openAuthModal('signup');}});
   $('signupForm').addEventListener('submit',async e=>{
     e.preventDefault();if(state.busy)return;
     const email=$('email').value.trim().toLowerCase(),password=$('password').value;
@@ -116,7 +121,7 @@
     if(error)throw error;
     if(!profile){toast('Профиль ещё создаётся. Если включено подтверждение email, подтверди адрес и войди снова.');return;}
     state.profile=profile;
-    $('welcomeScreen').classList.add('hidden');$('messenger').classList.remove('hidden');
+    $('welcomeScreen').classList.add('hidden');$('messenger').classList.remove('hidden');$('guestWelcome').classList.add('hidden');$('messagesArea').classList.remove('guest-empty');
     renderMyProfile();
     await loadChats();
     if(state.channel)await db.removeChannel(state.channel);
@@ -189,15 +194,12 @@
   $('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText();}});
   $('messageInput').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';});
   $('searchInput').addEventListener('input',e=>renderChats(e.target.value));
-  $('newChatBtn').onclick=()=>{$('newChatModal').classList.remove('hidden');$('newContactName').focus();};
-  $('createChatBtn').onclick=async()=>{
-    const username=$('newContactName').value.trim().replace(/^@/,'').toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(username))return toast('Введи корректный ник: 3–20 символов.');
-    $('createChatBtn').disabled=true;
-    try{const {data,error}=await db.rpc('create_direct_chat',{target_username:username});if(error)throw error;await loadChats(data);$('newContactName').value='';$('newChatModal').classList.add('hidden');}
-    catch(err){toast(readableError(err));}
-    finally{$('createChatBtn').disabled=false;}
-  };
-  $('settingsBtn').onclick=async()=>{if(!confirm('Выйти из аккаунта MELLI?'))return;await db.auth.signOut();if(state.channel)await db.removeChannel(state.channel);state.user=null;state.profile=null;state.chats=[];state.activeId=null;$('messenger').classList.add('hidden');$('welcomeScreen').classList.remove('hidden');};
+  let selectedUser=null,registeredUsers=[];
+  async function openUserPicker(){if(!requireAuth())return;$('newChatModal').classList.remove('hidden');$('userSearchInput').value='';$('registeredUsersList').innerHTML='<div class="empty-emoji">Загружаем пользователей…</div>';selectedUser=null;$('createChatBtn').disabled=true;$('createChatBtn').textContent='Выбери собеседника';try{const {data,error}=await db.from('profiles').select('id,username,display_name,avatar_url').neq('id',state.user.id).order('display_name').limit(200);if(error)throw error;registeredUsers=data||[];renderRegisteredUsers();}catch(err){$('registeredUsersList').innerHTML='<div class="empty-emoji">Не удалось загрузить пользователей.</div>';toast(readableError(err));}}
+  function renderRegisteredUsers(){const q=$('userSearchInput').value.trim().toLowerCase(),list=$('registeredUsersList');list.innerHTML='';const rows=registeredUsers.filter(u=>(u.display_name||'').toLowerCase().includes(q)||(u.username||'').toLowerCase().includes(q));if(!rows.length){list.innerHTML='<div class="empty-emoji">Пользователи не найдены.</div>';return;}rows.forEach(user=>{const b=document.createElement('button');b.type='button';b.className='registered-user'+(selectedUser?.id===user.id?' selected':'');b.innerHTML='<span class="registered-user-avatar">'+avatarMarkup(user.avatar_url,(user.display_name||'M')[0])+'</span><span class="registered-user-copy"><strong>'+esc(user.display_name)+'</strong><small>@'+esc(user.username)+'</small></span><span class="registered-user-check">✓</span>';b.onclick=()=>{selectedUser=user;renderRegisteredUsers();$('createChatBtn').disabled=false;$('createChatBtn').textContent='Начать чат с '+user.display_name;};list.appendChild(b);});}
+  $('newChatBtn').onclick=openUserPicker;$('userSearchInput').addEventListener('input',renderRegisteredUsers);
+  $('createChatBtn').onclick=async()=>{if(!requireAuth()||!selectedUser)return;$('createChatBtn').disabled=true;try{const {data,error}=await db.rpc('create_direct_chat',{target_username:selectedUser.username});if(error)throw error;await loadChats(data);$('newChatModal').classList.add('hidden');}catch(err){toast(readableError(err));}finally{$('createChatBtn').disabled=!selectedUser;}};
+  $('settingsBtn').onclick=async()=>{if(!confirm('Выйти из аккаунта MELLI?'))return;await db.auth.signOut();if(state.channel)await db.removeChannel(state.channel);state.user=null;state.profile=null;state.chats=[];state.activeId=null;$('messenger').classList.remove('hidden');$('welcomeScreen').classList.add('hidden');$('guestWelcome').classList.remove('hidden');$('messagesArea').classList.add('guest-empty');};
   async function uploadChatImage(file){
     if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))throw new Error('Подойдут JPG, PNG, WebP или GIF.');
     if(file.size>8*1024*1024)throw new Error('Фото должно быть не больше 8 МБ.');
@@ -295,7 +297,7 @@
     let unique;
     try{unique=await fetchStickerLibrary();}
     catch(error){grid.innerHTML='<div class="empty-emoji">Не удалось загрузить коллекцию.</div>';toast(readableError(error));return;}
-    if(!unique.length){grid.innerHTML='<div class="empty-emoji">Пока нет стикеров. Нажми «＋ Создать».</div>';return;}
+    if(!unique.length){grid.innerHTML='<div class="empty-emoji">Пока нет стикеров. Нажми на плюс, чтобы создать первый.</div>';return;}
     const packs=new Map();
     unique.forEach(item=>{
       const meta=parseStickerMeta(item),name=(meta.pack||'Мои стикеры').trim()||'Мои стикеры';
@@ -312,7 +314,7 @@
         button.innerHTML='<img src="'+esc(item.media_path)+'" alt="Стикер" loading="lazy">';
         button.title=item.stickerMeta.caption||name;
         button.onclick=async()=>{
-          const chat=activeChat();if(!chat)return;
+          const chat=activeChat();if(!chat){toast('Открой чат, чтобы отправить стикер.');return;}
           button.disabled=true;
           const {error:sendError}=await db.from('messages').insert({chat_id:chat.id,author_id:state.user.id,content:stickerContent(name,item.stickerMeta.caption||''),message_type:'sticker',media_path:item.media_path});
           if(sendError){button.disabled=false;toast(readableError(sendError));return;}
@@ -323,7 +325,7 @@
       section.append(heading,stickers);grid.appendChild(section);
     });
   }
-  $('stickerBtn').onclick=openStickerPicker;
+
   const CUSTOM_EMOJI_KEY='melli-custom-emojis-v1';
   function getCustomEmojis(){try{return JSON.parse(localStorage.getItem(CUSTOM_EMOJI_KEY)||'[]').filter(x=>x&&typeof x.url==='string'&&typeof x.id==='string');}catch{return [];}}
   function refreshCustomEmojiPacks(){
@@ -351,8 +353,8 @@
     $('canvasEmpty').classList.remove('hidden');$('eraserToggle').textContent='⌫ Ластик: выкл.';$('eraserToggle').classList.remove('active');
     refreshStickerPackOptions();refreshCustomEmojiPacks();
   }
-  $('stickerCreateBtn').onclick=()=>{if(!activeChat())return toast('Сначала открой чат.');openStickerEditor('sticker');};
-  $('createCustomEmojiBtn').onclick=()=>openStickerEditor('emoji');
+  $('createStickerBtn').onclick=()=>{if(requireAuth())openStickerEditor('sticker');};
+  $('createCustomEmojiBtn').onclick=()=>{if(requireAuth())openStickerEditor('emoji');};
   document.querySelectorAll('.editor-tabs .tab').forEach(tab=>tab.addEventListener('click',()=>{
     const mode=tab.dataset.tab==='emoji'?'emoji':'sticker';
     document.querySelectorAll('.editor-tabs .tab').forEach(x=>x.classList.toggle('active',x===tab));
@@ -521,7 +523,7 @@
   function insertCustomEmojiToken(item){
     const img=document.createElement('img');img.className='composer-custom-emoji';img.src=item.url;
     img.alt='Пользовательский эмодзи';img.contentEditable='false';img.dataset.customEmojiToken=customEmojiToken(item);
-    composerInsertNode(img);$('emojiModal').classList.add('hidden');
+    composerInsertNode(img);$('stickerPickerModal').classList.add('hidden');
   }
   function renderEmojiPicker(){
     const query=$('emojiSearch').value.trim().toLocaleLowerCase();
@@ -566,21 +568,24 @@
       const button=document.createElement('button');button.type='button';button.className='emoji-choice';button.textContent=emoji;button.title=emoji;
       button.onclick=()=>{
         composerInsertNode(document.createTextNode(emoji));
-        rememberEmoji(emoji);$('emojiModal').classList.add('hidden');
+        rememberEmoji(emoji);$('stickerPickerModal').classList.add('hidden');
       };
       grid.appendChild(button);
     });
   }
-  $('emojiBtn').onclick=()=>{$('emojiModal').classList.remove('hidden');$('emojiSearch').value='';activeEmojiCategory='recent';renderEmojiPicker();$('emojiSearch').focus();};
+  $('pickerBtn').onclick=()=>openCollection('emoji');
+  function openCollection(tab='emoji'){if(!requireAuth())return;$('stickerPickerModal').classList.remove('hidden');switchCollectionTab(tab);}
+  function switchCollectionTab(tab){document.querySelectorAll('.picker-tab').forEach(b=>b.classList.toggle('active',b.dataset.pickerTab===tab));$('emojiPane').classList.toggle('hidden',tab!=='emoji');$('stickerPane').classList.toggle('hidden',tab!=='sticker');if(tab==='sticker')openStickerPicker();else{$('emojiSearch').value='';activeEmojiCategory='recent';renderEmojiPicker();}}
+  document.querySelectorAll('.picker-tab').forEach(b=>b.onclick=()=>{if(!b.disabled)switchCollectionTab(b.dataset.pickerTab);});
   $('emojiSearch').addEventListener('input',renderEmojiPicker);
   // Appearance preferences are local to this browser; no database changes needed.
   const THEME_KEY='melli-theme';
   const BG_KEY='melli-chat-backgrounds';
   function readChatBackgrounds(){try{return JSON.parse(localStorage.getItem(BG_KEY)||'{}');}catch{return {};}}
   function applyTheme(){
-    const dark=localStorage.getItem(THEME_KEY)==='dark';
+    const dark=localStorage.getItem(THEME_KEY)!=='light';
     document.body.dataset.theme=dark?'dark':'light';
-    if($('darkThemeToggle'))$('darkThemeToggle').checked=dark;
+    $('themeToggleBtn').textContent=dark?'☀':'☾';$('themeToggleBtn').title=dark?'Включить светлую тему':'Включить тёмную тему';
     const chat=activeChat();
     if(chat)applyChatBackground(chat.id);
   }
@@ -631,11 +636,8 @@
     reader.onerror=()=>toast('Не удалось прочитать файл.');
     reader.readAsDataURL(file);
   };
-  $('appearanceBtn').onclick=()=>{
-    if(!activeChat())return toast('Сначала открой чат.');
-    applyTheme();$('appearanceModal').classList.remove('hidden');
-  };
-  $('darkThemeToggle').onchange=e=>{localStorage.setItem(THEME_KEY,e.target.checked?'dark':'light');applyTheme();};
+  $('themeToggleBtn').onclick=()=>{const next=document.body.dataset.theme==='dark'?'light':'dark';localStorage.setItem(THEME_KEY,next);applyTheme();};
+  $('appearanceBtn').onclick=()=>{if(!requireAuth())return;if(!activeChat())return toast('Сначала открой чат.');applyTheme();$('appearanceModal').classList.remove('hidden');};
   document.querySelectorAll('[data-chat-bg]').forEach(button=>button.onclick=()=>saveChatBackground(button.dataset.chatBg,''));
   $('customChatBg').oninput=e=>saveChatBackground(e.target.value,'');
   $('resetChatBg').onclick=()=>saveChatBackground('');
@@ -643,5 +645,5 @@
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
   document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.add('hidden');}));
   db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')return;if(session?.user&&!state.user)setTimeout(()=>{if(!state.user)openMessenger(session.user).catch(err=>toast(readableError(err)));},0);});
-  (async()=>{renderAuthMode();const {data,error}=await db.auth.getSession();if(error){toast(error.message);return;}if(data.session)try{await openMessenger(data.session.user);}catch(err){toast(readableError(err));}})();
+  (async()=>{renderAuthMode();applyTheme();const {data,error}=await db.auth.getSession();if(error){toast(error.message);return;}if(data.session)try{await openMessenger(data.session.user);}catch(err){toast(readableError(err));}else{$('messenger').classList.remove('hidden');$('welcomeScreen').classList.add('hidden');$('guestWelcome').classList.remove('hidden');$('messagesArea').classList.add('guest-empty');}})();
 })();
