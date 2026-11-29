@@ -286,3 +286,48 @@ html,body{min-height:100%;height:auto}
 .composer .message-editor{flex:1;min-width:0;min-height:34px;max-height:120px;overflow-y:auto;outline:0;border:0!important;box-shadow:none!important;padding:7px 0;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
 .composer .message-editor:empty:before{content:attr(data-placeholder);color:#9994a5;pointer-events:none}
 .composer .message-editor .composer-custom-emoji{width:24px;height:24px;object-fit:contain;vertical-align:middle;display:inline-block;margin:0 2px}
+
+/* Guest-first MELLI, global theme toggle, compact collection and clear appearance controls */
+.sidebar-top-actions{display:flex;align-items:center;gap:6px}
+.auth-overlay{position:fixed;inset:0;z-index:30;background:#171421a8;backdrop-filter:blur(8px);display:grid;place-items:center;overflow:auto;padding:20px}
+.auth-dialog{position:relative}
+.auth-close{position:absolute;right:16px;top:14px;font-size:22px}
+.guest-empty{display:grid;place-items:center}
+.guest-welcome{width:min(440px,90%);text-align:center;padding:35px 24px}
+.guest-logo{font-size:64px;font-weight:800;letter-spacing:-8px;color:var(--purple)}
+.guest-logo span{color:#eaa4c7}
+.guest-welcome h2{font-size:24px;margin:12px 0}
+.guest-welcome p{color:var(--muted);line-height:1.7;margin:0 auto 24px;max-width:360px}
+.guest-welcome .primary-btn{width:auto;padding:0 24px}
+.picker-trigger{font-size:20px}
+.picker-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:18px 0 14px}
+.picker-tab{background:none;color:var(--muted);padding:11px 18px;border-bottom:3px solid transparent;font-weight:700}
+.picker-tab.active{color:var(--purple-dark);border-color:#d58bb7}
+.picker-pane{position:relative;min-height:180px;padding-bottom:48px}
+.picker-add-btn{position:sticky;bottom:8px;float:right;width:48px;height:48px;border-radius:50%;background:var(--purple);color:white;font-size:30px;line-height:1;box-shadow:0 6px 20px #6b548244;margin-top:8px}
+.picker-add-btn:hover{transform:scale(1.05)}
+.user-picker-modal{width:min(100%,520px);display:grid;gap:14px}
+.registered-users-list{max-height:52vh;overflow:auto;display:grid;gap:5px}
+.registered-user{display:flex;align-items:center;gap:12px;text-align:left;background:transparent;padding:10px;border-radius:13px;color:var(--ink)}
+.registered-user:hover,.registered-user.selected{background:#eee9f8}
+.registered-user-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;background:#ece7f6;display:grid;place-items:center}
+.registered-user-avatar img{width:100%;height:100%;object-fit:cover}
+.registered-user-copy{display:grid;gap:3px;flex:1}
+.registered-user-copy small{color:var(--muted)}
+.registered-user-check{opacity:0;color:var(--purple);font-weight:900}
+.registered-user.selected .registered-user-check{opacity:1}
+.appearance-section-title{display:grid;gap:4px}
+.appearance-section-title span{color:var(--muted);font-size:12px}
+.custom-color-row{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted)}
+.custom-color-row input{width:54px;height:40px;padding:3px;border:1px solid var(--line);border-radius:10px;background:transparent}
+body[data-theme="dark"] .guest-welcome{color:#f3eff9}
+body[data-theme="dark"] .guest-welcome p{color:#aaa4b8}
+body[data-theme="dark"] .registered-user:hover,body[data-theme="dark"] .registered-user.selected{background:#302b40}
+body[data-theme="dark"] .registered-user{color:#f1eef8}
+body[data-theme="dark"] .picker-tab.active{color:#d8cbff}
+body[data-theme="dark"] .modal{color:#f1eef8}
+body[data-theme="dark"] .modal h2,body[data-theme="dark"] .modal strong,body[data-theme="dark"] .modal label{color:#f1eef8}
+body[data-theme="dark"] .modal .fine-print,body[data-theme="dark"] .modal-subtitle{color:#aaa4b8}
+body[data-theme="dark"] .modal input:not([type=color]),body[data-theme="dark"] .modal select{color:#f1eef8;background:#2b2737;border-color:#393447}
+body[data-theme="dark"] .emoji-search{color:#f1eef8;background:#2b2737}
+@media(max-width:650px){.auth-overlay{align-items:flex-start}.auth-dialog{padding:28px 22px}.picker-add-btn{position:sticky}}
