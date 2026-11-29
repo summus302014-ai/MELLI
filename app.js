@@ -305,7 +305,7 @@
     $('recordingVideoPreview').classList.add('hidden');$('recordingAudioPreview').classList.add('hidden');
   }
   function closeRecording(){
-    if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
+    if(mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.onstop=null;mediaRecorder.stop();}
     stopMediaTracks();clearInterval(recordingInterval);recordingInterval=null;$('recordingModal').classList.add('hidden');clearRecordingPreview();
     mediaRecorder=null;recordedChunks=[];recordedBlob=null;recordingKind=null;
     $('stopRecordingBtn').classList.add('hidden');$('sendRecordingBtn').classList.add('hidden');$('cancelRecordingBtn').textContent='Отмена';
@@ -351,7 +351,7 @@
   async function uploadRecordedMedia(blob,kind,chatId){
     const ext=blob.type.includes('mp4')?'mp4':blob.type.includes('ogg')?'ogg':'webm',path=chatId+'/'+state.user.id+'/'+crypto.randomUUID()+'.'+ext;
     if(blob.size>(kind==='voice'?15:50)*1024*1024)throw new Error(kind==='voice'?'Голосовое получилось слишком большим (лимит 15 МБ).':'Видео получилось слишком большим (лимит 50 МБ).');
-    const {error}=await db.storage.from(MEDIA_BUCKET).upload(path,blob,{contentType:blob.type||(kind==='voice'?'audio/webm':'video/webm'),cacheControl:'3600',upsert:false});
+    const {error}=await db.storage.from(MEDIA_BUCKET).upload(path,blob,{contentType:(blob.type|| (kind==='voice'?'audio/webm':'video/webm')).split(';')[0],cacheControl:'3600',upsert:false});
     if(error)throw error;return path;
   }
   async function sendRecordedMedia(){
