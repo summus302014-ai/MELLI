@@ -376,3 +376,5 @@ body[data-theme="dark"] .rgb-picker-button{background:#302b3d;border-color:#5146
 .search-result-excerpt{font-size:10px;line-height:1.45;color:#898493;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .search-message-focus .message-bubble{outline:3px solid #c8b8f3;box-shadow:0 0 0 6px #8e79d91c;transition:box-shadow .2s}
 @media(max-width:650px){.search-clear{width:30px;height:30px;flex-basis:30px}.search-chat-result strong,.search-result-top strong{font-size:13px}.search-result-excerpt{font-size:12px}}
+
+.search-result-excerpt mark{background:#eee5ff;color:#6046a7;border-radius:3px;padding:0 1px}
