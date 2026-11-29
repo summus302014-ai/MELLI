@@ -38,7 +38,7 @@
     <main class="messenger" id="messenger">
       <aside class="sidebar">
         <div class="sidebar-top"><a class="brand" href="#"><span class="brand-symbol">m</span> melli</a><div class="sidebar-top-actions"><button class="icon-btn" id="themeToggleBtn" type="button" title="Переключить тему">☀</button><button class="icon-btn" id="newChatBtn" title="Новый чат">＋</button></div></div>
-        <div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Поиск чатов"></div>
+        <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов и сообщений" autocomplete="off"><button class="search-clear hidden" id="searchClearBtn" type="button" aria-label="Очистить поиск" title="Очистить поиск">×</button></div>
         <div class="section-caption">СООБЩЕНИЯ <span id="chatCount">0</span></div>
         <div class="chat-list" id="chatList"></div>
         <div class="sidebar-bottom">
