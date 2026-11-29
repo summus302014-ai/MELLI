@@ -12,8 +12,8 @@
 </head>
 <body>
   <div id="app">
-    <section class="welcome-screen" id="welcomeScreen">
-      <div class="welcome-card">
+    <section class="welcome-screen auth-overlay hidden" id="welcomeScreen">
+      <div class="welcome-card auth-dialog"><button class="auth-close icon-btn" id="authClose" type="button" aria-label="Закрыть">×</button>
         <div class="brand-mark">m<span>·</span></div>
         <p class="eyebrow">YOUR SPACE TO TALK</p>
         <h1>Привет! Это <span>MELLI</span></h1>
@@ -35,9 +35,9 @@
       <div class="welcome-decoration deco-one"></div><div class="welcome-decoration deco-two"></div>
     </section>
 
-    <main class="messenger hidden" id="messenger">
+    <main class="messenger" id="messenger">
       <aside class="sidebar">
-        <div class="sidebar-top"><a class="brand" href="#"><span class="brand-symbol">m</span> melli</a><button class="icon-btn" id="newChatBtn" title="Новый чат">＋</button></div>
+        <div class="sidebar-top"><a class="brand" href="#"><span class="brand-symbol">m</span> melli</a><div class="sidebar-top-actions"><button class="icon-btn" id="themeToggleBtn" type="button" title="Переключить тему">☀</button><button class="icon-btn" id="newChatBtn" title="Новый чат">＋</button></div></div>
         <div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Поиск чатов"></div>
         <div class="section-caption">СООБЩЕНИЯ <span id="chatCount">3</span></div>
         <div class="chat-list" id="chatList"></div>
@@ -51,18 +51,15 @@
           <button class="mobile-back icon-btn" id="mobileBackBtn" type="button" aria-label="Назад к чатам">←</button><div class="header-person"><div class="avatar" id="activeAvatar">Л</div><div><strong id="activeName">Лера</strong><span class="online-status" id="activeStatus">● была недавно</span></div></div>
           <div class="header-actions"><button class="icon-btn" id="appearanceBtn" title="Тема и фон чата">◐</button><button class="icon-btn" title="Поиск в чате">⌕</button><button class="icon-btn" title="Информация">•••</button></div>
         </header>
-        <div class="messages-area" id="messagesArea"><div class="date-divider"><span>сегодня</span></div><div id="messages"></div></div>
+        <div class="messages-area guest-empty" id="messagesArea"><div class="guest-welcome" id="guestWelcome"><div class="guest-logo">m<span>·</span></div><h2>Твой мессенджер. Твои правила.</h2><p>Выбирай собеседников, отправляй сообщения, собирай стикеры и создавай свои эмодзи.</p><button class="primary-btn" id="guestStartBtn" type="button">Начать общение →</button></div><div class="date-divider hidden"><span>сегодня</span></div><div id="messages"></div></div>
         <div class="composer-area">
           <div class="composer-tools">
-            <button class="tool-btn" id="stickerBtn" title="Открыть коллекцию стикеров">▧ <span>Стикеры</span></button>
-            <button class="tool-btn sticker-create-btn" id="stickerCreateBtn" title="Создать новый стикер">＋ <span>Создать</span></button>
-            <button class="tool-btn" id="emojiBtn" title="Мои эмодзи">☺ <span>Эмодзи</span></button>
             <button class="tool-btn" id="attachBtn" title="Отправить фото">＋ <span>Фото</span></button>
             <input id="attachmentInput" type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif">
           </div>
           <div class="composer">
             <div id="messageInput" class="message-editor" contenteditable="true" role="textbox" aria-label="Написать сообщение" data-placeholder="Написать сообщение..."></div>
-            <div class="composer-actions"><button class="round-tool" id="voiceBtn" title="Записать голосовое">🎙</button><button class="round-tool" id="videoBtn" title="Записать видеокружок">◉</button><button class="send-btn" id="sendBtn" title="Отправить">➤</button></div>
+            <div class="composer-actions"><button class="round-tool picker-trigger" id="pickerBtn" title="Эмодзи и стикеры" type="button">☺</button><button class="round-tool" id="voiceBtn" title="Записать голосовое">🎙</button><button class="round-tool" id="videoBtn" title="Записать видеокружок">◉</button><button class="send-btn" id="sendBtn" title="Отправить">➤</button></div>
           </div>
           <div class="composer-hint">Enter — отправить · Shift + Enter — новая строка</div>
         </div>
@@ -111,17 +108,18 @@
 
   <div class="modal-backdrop hidden" id="stickerPickerModal">
     <section class="modal sticker-picker-modal">
-      <div class="modal-head"><div><p class="eyebrow">YOUR STICKERS</p><h2>Мои стикеры</h2></div><button class="icon-btn close-modal" data-close="stickerPickerModal">×</button></div>
-      <p class="modal-subtitle">Твои наборы и стикеры. Нажми на стикер, чтобы отправить его.</p>
-      <div class="sticker-packs-list" id="stickerPickerGrid"><div class="empty-emoji">Пока нет стикеров. Нажми «＋ Создать».</div></div>
+      <div class="modal-head"><div><p class="eyebrow">MELLI COLLECTION</p><h2>Эмодзи и стикеры</h2></div><button class="icon-btn close-modal" data-close="stickerPickerModal">×</button></div>
+      <div class="picker-tabs"><button type="button" class="picker-tab active" data-picker-tab="emoji">Эмодзи</button><button type="button" class="picker-tab" data-picker-tab="sticker">Стикеры</button><button type="button" class="picker-tab" data-picker-tab="gif" disabled>GIFs · скоро</button></div>
+      <section id="emojiPane" class="picker-pane"><input id="emojiSearch" class="emoji-search" type="search" placeholder="Поиск эмодзи…"><div class="emoji-categories" id="emojiCategories"></div><div class="emoji-section-label" id="emojiSectionLabel">Недавно использованные</div><div class="emoji-picker-grid" id="emojiPickerGrid"></div><button type="button" class="picker-add-btn" id="createCustomEmojiBtn" aria-label="Создать эмодзи">＋</button></section>
+      <section id="stickerPane" class="picker-pane hidden"><p class="modal-subtitle">Твои наборы и стикеры. Нажми на стикер, чтобы отправить его.</p><div class="sticker-packs-list" id="stickerPickerGrid"><div class="empty-emoji">Пока нет стикеров.</div></div><button type="button" class="picker-add-btn" id="createStickerBtn" aria-label="Создать стикер">＋</button></section>
     </section>
   </div>
   <div class="modal-backdrop hidden" id="appearanceModal">
     <section class="modal small-modal appearance-modal">
       <div class="modal-head"><h2>Оформление</h2><button class="icon-btn close-modal" data-close="appearanceModal">×</button></div>
-      <label class="theme-switch-row">Тёмная тема <input type="checkbox" id="darkThemeToggle"></label>
+      
       <div class="background-choices">
-        <strong>Фон этого чата</strong>
+        <div class="appearance-section-title"><strong>Фон переписки</strong><span>Выбери настроение чата</span></div>
         <div class="background-swatches">
           <button type="button" data-chat-bg="#ffffff" aria-label="Белый фон"></button>
           <button type="button" data-chat-bg="#f5f0ff" aria-label="Лавандовый фон"></button>
@@ -129,23 +127,14 @@
           <button type="button" data-chat-bg="#eef7f4" aria-label="Мятный фон"></button>
           <button type="button" data-chat-bg="#f1f3f7" aria-label="Серый фон"></button>
         </div>
-        <label>Свой цвет <input type="color" id="customChatBg" value="#ffffff"></label>
-        <label class="secondary-btn background-image-upload">▧ Загрузить фон-картинку <input type="file" id="chatBgImageInput" accept="image/png,image/jpeg,image/webp" hidden></label>
-        <button type="button" class="secondary-btn" id="resetChatBg">Сбросить фон чата</button>
+        <div class="custom-color-row"><label for="customChatBg">Или выбери свой цвет</label><input type="color" id="customChatBg" value="#ffffff"></div>
+        <label class="secondary-btn background-image-upload">▧ Выбрать изображение фона <input type="file" id="chatBgImageInput" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <button type="button" class="secondary-btn" id="resetChatBg">Вернуть стандартный фон</button>
       </div>
       <p class="fine-print">Настройки сохраняются в этом браузере.</p>
     </section>
   </div>
-  <div class="modal-backdrop hidden" id="emojiModal">
-    <section class="modal emoji-modal">
-      <div class="modal-head"><div><p class="eyebrow">MELLI EMOJI</p><h2>Эмодзи</h2></div><div class="emoji-modal-actions"><button type="button" class="secondary-btn" id="createCustomEmojiBtn">＋ Создать</button><button class="icon-btn close-modal" data-close="emojiModal">×</button></div></div>
-      <input id="emojiSearch" class="emoji-search" type="search" placeholder="Поиск эмодзи…">
-      <div class="emoji-categories" id="emojiCategories"></div>
-      <div class="emoji-section-label" id="emojiSectionLabel">Недавно использованные</div>
-      <div class="emoji-picker-grid" id="emojiPickerGrid"></div>
-    </section>
-  </div>
-  <div class="modal-backdrop hidden" id="newChatModal"><section class="modal small-modal"><div class="modal-head"><h2>Новый чат</h2><button class="icon-btn close-modal" data-close="newChatModal">×</button></div><label>Ник собеседника<input id="newContactName" placeholder="Например, masha_123"></label><button class="primary-btn" id="createChatBtn">Создать чат →</button></section></div>
+  <div class="modal-backdrop hidden" id="newChatModal"><section class="modal user-picker-modal"><div class="modal-head"><div><p class="eyebrow">MELLI PEOPLE</p><h2>Новый чат</h2></div><button class="icon-btn close-modal" data-close="newChatModal">×</button></div><input id="userSearchInput" class="emoji-search" type="search" placeholder="Поиск по имени или нику"><div id="registeredUsersList" class="registered-users-list"><div class="empty-emoji">Загружаем пользователей…</div></div><button class="primary-btn" id="createChatBtn" disabled>Выбери собеседника</button></section></div>
 
   <div class="modal-backdrop hidden" id="profileModal">
     <section class="modal small-modal profile-edit-modal">
