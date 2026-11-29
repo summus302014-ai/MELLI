@@ -61,7 +61,7 @@
             <input id="attachmentInput" type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif">
           </div>
           <div class="composer">
-            <textarea id="messageInput" rows="1" placeholder="Написать сообщение..."></textarea>
+            <div id="messageInput" class="message-editor" contenteditable="true" role="textbox" aria-label="Написать сообщение" data-placeholder="Написать сообщение..."></div>
             <div class="composer-actions"><button class="round-tool" id="voiceBtn" title="Записать голосовое">🎙</button><button class="round-tool" id="videoBtn" title="Записать видеокружок">◉</button><button class="send-btn" id="sendBtn" title="Отправить">➤</button></div>
           </div>
           <div class="composer-hint">Enter — отправить · Shift + Enter — новая строка</div>
