@@ -183,7 +183,15 @@
       const name=document.createElement('strong');name.textContent=c.name;
       const date=document.createElement('time');date.textContent=new Date(hit.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
       top.append(name,date);
-      const excerpt=document.createElement('span');excerpt.className='search-result-excerpt';excerpt.textContent=hit.content||'Медиа-сообщение';
+      const excerpt=document.createElement('span');excerpt.className='search-result-excerpt';
+      const excerptText=hit.content||'Медиа-сообщение',needle=query.toLocaleLowerCase();
+      let cursor=0,lowerText=excerptText.toLocaleLowerCase(),foundAt=lowerText.indexOf(needle);
+      while(foundAt!==-1){
+        excerpt.appendChild(document.createTextNode(excerptText.slice(cursor,foundAt)));
+        const mark=document.createElement('mark');mark.textContent=excerptText.slice(foundAt,foundAt+query.length);excerpt.appendChild(mark);
+        cursor=foundAt+query.length;foundAt=lowerText.indexOf(needle,cursor);
+      }
+      excerpt.appendChild(document.createTextNode(excerptText.slice(cursor)));
       item.append(top,excerpt);
       item.onclick=()=>{
         state.activeId=c.id;
