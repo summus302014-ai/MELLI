@@ -241,12 +241,33 @@
       }else{
         let mediaMarkup=renderRichMessage(m.text);
         if(m.kind==='image'&&m.media)mediaMarkup='<a class="message-image-link" href="'+esc(m.media)+'" target="_blank" rel="noopener noreferrer"><img class="message-media" src="'+esc(m.media)+'" alt="Фото из чата" loading="lazy"></a>';
-        else if(m.kind==='voice'&&m.mediaUrl)mediaMarkup='<div class="voice-message-card"><span class="voice-message-icon">♫</span><audio class="message-audio" controls preload="metadata" src="'+esc(m.mediaUrl)+'"></audio></div>';
-        else if(m.kind==='video'&&m.mediaUrl)mediaMarkup='<video class="message-video-circle" controls playsinline preload="metadata" src="'+esc(m.mediaUrl)+'"></video>';
+        else if(m.kind==='voice'&&m.mediaUrl){const bars=Array.from({length:30},(_,i)=>'<i style="--bar:'+((i*17+23)%55+25)+'%"></i>').join('');mediaMarkup='<div class="voice-player"><button class="voice-play-btn" type="button" aria-label="Воспроизвести голосовое">▶</button><div class="voice-player-main"><div class="voice-waveform">'+bars+'</div><div class="voice-player-bottom"><span class="voice-current">0:00</span><input class="voice-seek" type="range" min="0" max="1000" value="0" aria-label="Позиция воспроизведения"><span class="voice-duration">0:00</span></div></div><audio class="voice-audio" preload="metadata" src="'+esc(m.mediaUrl)+'"></audio></div>';}
+        else if(m.kind==='video'&&m.mediaUrl)mediaMarkup='<div class="video-note"><video class="message-video-circle" playsinline preload="metadata" src="'+esc(m.mediaUrl)+'"></video><button class="video-note-play" type="button" aria-label="Воспроизвести видеокружок">▶</button><span class="video-note-duration">ВИДЕО</span></div>';
         else if(['voice','video'].includes(m.kind))mediaMarkup='<span class="media-unavailable">Медиа пока недоступно</span>';
         row.innerHTML='<div class="message-bubble">'+mediaMarkup+'</div><span class="message-time">'+esc(m.time)+'</span>';
       }
       $('messages').appendChild(row);
+      const voicePlayer=row.querySelector('.voice-player');
+      if(voicePlayer){
+        const audio=voicePlayer.querySelector('.voice-audio'),play=voicePlayer.querySelector('.voice-play-btn'),seek=voicePlayer.querySelector('.voice-seek'),current=voicePlayer.querySelector('.voice-current'),duration=voicePlayer.querySelector('.voice-duration');
+        const formatTime=value=>{if(!Number.isFinite(value))return '0:00';const mins=Math.floor(value/60),secs=Math.floor(value%60);return mins+':'+String(secs).padStart(2,'0');};
+        const syncVoice=()=>{const total=audio.duration||0,progress=total?audio.currentTime/total:0;seek.value=String(Math.round(progress*1000));voicePlayer.style.setProperty('--played',(progress*100)+'%');current.textContent=formatTime(audio.currentTime);duration.textContent=formatTime(total);};
+        play.addEventListener('click',async()=>{if(audio.paused){try{await audio.play();}catch(err){toast('Не удалось воспроизвести голосовое.');}}else audio.pause();});
+        audio.addEventListener('play',()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','Поставить на паузу');voicePlayer.classList.add('is-playing');});
+        audio.addEventListener('pause',()=>{play.textContent='▶';play.setAttribute('aria-label','Воспроизвести голосовое');voicePlayer.classList.remove('is-playing');});
+        audio.addEventListener('loadedmetadata',syncVoice);audio.addEventListener('timeupdate',syncVoice);audio.addEventListener('ended',()=>{audio.currentTime=0;syncVoice();});
+        seek.addEventListener('input',()=>{if(audio.duration)audio.currentTime=(Number(seek.value)/1000)*audio.duration;});
+        syncVoice();
+      }
+      const videoNote=row.querySelector('.video-note');
+      if(videoNote){
+        const video=videoNote.querySelector('video'),play=videoNote.querySelector('.video-note-play');
+        const toggleVideo=async()=>{if(video.paused){try{await video.play();}catch(err){toast('Не удалось воспроизвести видеокружок.');}}else video.pause();};
+        play.addEventListener('click',toggleVideo);video.addEventListener('click',toggleVideo);
+        video.addEventListener('play',()=>{videoNote.classList.add('is-playing');play.textContent='Ⅱ';play.setAttribute('aria-label','Поставить на паузу');});
+        video.addEventListener('pause',()=>{videoNote.classList.remove('is-playing');play.textContent='▶';play.setAttribute('aria-label','Воспроизвести видеокружок');});
+        video.addEventListener('ended',()=>{video.currentTime=0;});
+      }
     });
     $('messagesArea').scrollTop=$('messagesArea').scrollHeight;
   }
