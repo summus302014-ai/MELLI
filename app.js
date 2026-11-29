@@ -175,14 +175,14 @@
     $('messagesArea').scrollTop=$('messagesArea').scrollHeight;
   }
   async function sendText(){
-    const c=activeChat(),input=$('messageInput'),content=input.value.trim();
+    const c=activeChat(),input=$('messageInput'),content=composerText().trim();
     if(!content)return;if(!c)return toast('Сначала создай чат с собеседником.');
     $('sendBtn').disabled=true;
     const storedContent=encodeCustomEmojiMessage(content);
     const {error}=await db.from('messages').insert({chat_id:c.id,author_id:state.user.id,content:storedContent,message_type:'text'});
     $('sendBtn').disabled=false;
     if(error){toast(readableError(error));return;}
-    input.value='';input.style.height='auto';await loadChats(c.id);
+    input.innerHTML='';input.style.height='auto';await loadChats(c.id);
   }
   $('mobileBackBtn').onclick=()=>{$('messenger').classList.remove('chat-open');};
   $('sendBtn').onclick=sendText;
@@ -497,12 +497,31 @@
     }
     html+=esc(source.slice(last)).replace(/\n/g,'<br>');return html;
   }
-  function insertCustomEmojiToken(item){
-    const input=$('messageInput'),start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
-    const token=customEmojiToken(item);input.value=input.value.slice(0,start)+token+input.value.slice(end);
-    const caret=start+token.length;input.focus();input.setSelectionRange(caret,caret);
+  function composerInsertNode(node){
+    const input=$('messageInput');input.focus();
+    const selection=window.getSelection();let range;
+    if(selection&&selection.rangeCount&&input.contains(selection.anchorNode))range=selection.getRangeAt(0);
+    else{range=document.createRange();range.selectNodeContents(input);range.collapse(false);}
+    range.deleteContents();range.insertNode(node);range.setStartAfter(node);range.collapse(true);
+    selection.removeAllRanges();selection.addRange(range);
     input.dispatchEvent(new Event('input',{bubbles:true}));
-    $('emojiModal').classList.add('hidden');
+  }
+  function composerText(node=$('messageInput')){
+    let out='';
+    node.childNodes.forEach(child=>{
+      if(child.nodeType===Node.TEXT_NODE)out+=child.nodeValue||'';
+      else if(child.nodeType===Node.ELEMENT_NODE){
+        if(child.matches('img[data-custom-emoji-token]'))out+=child.dataset.customEmojiToken;
+        else if(child.tagName==='BR')out+='\\n';
+        else{out+=composerText(child);if(child.tagName==='DIV'||child.tagName==='P')out+='\\n';}
+      }
+    });
+    return out.replace(/\\n$/,'');
+  }
+  function insertCustomEmojiToken(item){
+    const img=document.createElement('img');img.className='composer-custom-emoji';img.src=item.url;
+    img.alt='Пользовательский эмодзи';img.contentEditable='false';img.dataset.customEmojiToken=customEmojiToken(item);
+    composerInsertNode(img);$('emojiModal').classList.add('hidden');
   }
   function renderEmojiPicker(){
     const query=$('emojiSearch').value.trim().toLocaleLowerCase();
@@ -546,10 +565,7 @@
     shown.forEach(emoji=>{
       const button=document.createElement('button');button.type='button';button.className='emoji-choice';button.textContent=emoji;button.title=emoji;
       button.onclick=()=>{
-        const input=$('messageInput');const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
-        input.value=input.value.slice(0,start)+emoji+input.value.slice(end);
-        const caret=start+emoji.length;input.focus();input.setSelectionRange(caret,caret);
-        input.dispatchEvent(new Event('input',{bubbles:true}));
+        composerInsertNode(document.createTextNode(emoji));
         rememberEmoji(emoji);$('emojiModal').classList.add('hidden');
       };
       grid.appendChild(button);
