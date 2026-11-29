@@ -436,7 +436,7 @@
         const list=getCustomEmojis();
         list.unshift({id:crypto.randomUUID(),url,pack,createdAt:Date.now()});
         localStorage.setItem(CUSTOM_EMOJI_KEY,JSON.stringify(list.slice(0,300)));
-        $('editorModal').classList.add('hidden');openCollection('emoji');activeEmojiCategory='recent';renderEmojiPicker();
+        $('editorModal').classList.add('hidden');openCollection('emoji');activeEmojiCategory='all';renderEmojiPicker();
         toast('Свой эмодзи сохранён! 💜');
       }else{
         const packName=$('packName').value.trim(),selectedPack=$('stickerPackSelect').value.trim();
@@ -451,6 +451,7 @@
   };
   const EMOJI_RECENT_KEY='melli-recent-emojis';
   const emojiCategories=[
+    {id:'all',label:'Обычные эмодзи',icon:'☺',items:[]},
     {id:'recent',label:'Недавние',icon:'◷',items:[]},
     {id:'custom',label:'Мои эмодзи',icon:'✧',items:[]},
     {id:'smileys',label:'Смайлы',icon:'☺',items:'😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👻 👽 👾 🤖'.split(' ')},
@@ -462,7 +463,7 @@
     {id:'travel',label:'Путешествия',icon:'🚗',items:'🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🛵 🏍️ 🚲 🛴 🚏 🛣️ 🚦 🚥 🚧 ⚓ ⛵ 🚤 🛳️ ⛴️ 🚢 ✈️ 🛩️ 🛫 🛬 🚀 🛸 🛰️ 🌍 🌎 🌏 🌕 🌙 ⭐ 🌟 ✨ ☀️ 🌤️ ⛅ 🌈 ☁️ ⚡ ❄️ ☃️ 🔥 💧 🌊'.split(' ')},
     {id:'objects',label:'Предметы',icon:'💡',items:'💡 🔦 🕯️ 🪔 🧯 🛠️ 🔧 🔨 ⚙️ 🧰 🪛 🔩 ⚖️ 💎 🔮 🪄 🎁 🎈 🎉 🎊 🪅 🏮 🪩 📱 💻 🖥️ ⌨️ 🖱️ 🖨️ 📷 📸 🎥 📺 📻 🎙️ ⏰ ⌚ 📚 📖 ✏️ 🖊️ 📝 📌 📎 ✂️ 🔒 🔑 🔨 💰 💳 🧸 🪆 🪞 🛏️ 🚪 🪑'.split(' ')}
   ];
-  let activeEmojiCategory='recent';
+  let activeEmojiCategory='all';
   function getRecentEmojis(){try{return JSON.parse(localStorage.getItem(EMOJI_RECENT_KEY)||'[]').filter(x=>typeof x==='string');}catch{return [];}}
   function rememberEmoji(emoji){
     const recent=[emoji,...getRecentEmojis().filter(x=>x!==emoji)].slice(0,30);
@@ -550,7 +551,7 @@
       label='Результаты поиска';
     }else{
       const selected=emojiCategories.find(c=>c.id===activeEmojiCategory)||emojiCategories[0];
-      items=selected.id==='recent'?getRecentEmojis():selected.items;
+      items=selected.id==='recent'?getRecentEmojis():selected.id==='all'?emojiCategories.filter(c=>!['recent','custom','all'].includes(c.id)).flatMap(c=>c.items):selected.items;
       label=selected.label;
     }
     $('emojiSectionLabel').textContent=label;
@@ -568,7 +569,7 @@
   }
   $('pickerBtn').onclick=()=>openCollection('emoji');
   function openCollection(tab='emoji'){if(!requireAuth())return;$('stickerPickerModal').classList.remove('hidden');switchCollectionTab(tab);}
-  function switchCollectionTab(tab){document.querySelectorAll('.picker-tab').forEach(b=>b.classList.toggle('active',b.dataset.pickerTab===tab));$('emojiPane').classList.toggle('hidden',tab!=='emoji');$('stickerPane').classList.toggle('hidden',tab!=='sticker');if(tab==='sticker')openStickerPicker();else{$('emojiSearch').value='';activeEmojiCategory='recent';renderEmojiPicker();}}
+  function switchCollectionTab(tab){document.querySelectorAll('.picker-tab').forEach(b=>b.classList.toggle('active',b.dataset.pickerTab===tab));$('emojiPane').classList.toggle('hidden',tab!=='emoji');$('stickerPane').classList.toggle('hidden',tab!=='sticker');if(tab==='sticker')openStickerPicker();else{$('emojiSearch').value='';activeEmojiCategory='all';renderEmojiPicker();}}
   document.querySelectorAll('.picker-tab').forEach(b=>b.onclick=()=>{if(!b.disabled)switchCollectionTab(b.dataset.pickerTab);});
   $('emojiSearch').addEventListener('input',renderEmojiPicker);
   // Appearance preferences are local to this browser; no database changes needed.
