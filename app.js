@@ -206,7 +206,7 @@
     const ids=state.chats.map(c=>c.id);
     if(!ids.length){renderSearchResults(query,chatMatches,[]);return;}
     $('chatList').innerHTML='<p class="empty-emoji">Ищем по перепискам…</p>';
-    const pattern='%'+query.replace(/[\\%_]/g,'\\  function renderActive(){')+'%';
+    const pattern='%'+query+'%';
     const {data,error}=await db.from('messages').select('id,chat_id,author_id,content,message_type,media_path,created_at').in('chat_id',ids).ilike('content',pattern).order('created_at',{ascending:false}).limit(100);
     if(sequence!==searchSequence)return;
     if(error){toast('Не удалось выполнить поиск: '+readableError(error));renderChats();return;}
