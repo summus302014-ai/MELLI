@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 let me=null,profile=null,feedMode='following',chosenImage=null,profileUser=null;
 function toast(s){const el=$('socialToast');if(!el)return;el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
 function avatar(p,cls='social-avatar'){const f=(p?.display_name||'M').trim()[0]?.toUpperCase()||'M';return '<div class="'+cls+'">'+(p?.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc(f))+'</div>'}
-function profileUrl(p){return 'profile.html?user='+encodeURIComponent(p.username)}
+function profileUrl(p){return '#profile/'+encodeURIComponent(p.username)}
 function postCard(p,liked=false,comments=[]){
 const author=p.profiles||{},mine=p.author_id===me?.id;
 return '<article class="post-card" data-post="'+p.id+'"><div class="post-author">'+avatar(author)+'<div class="post-author-info"><a href="'+profileUrl(author)+'">'+esc(author.display_name||'Пользователь')+'</a><span>@'+esc(author.username||'unknown')+' · '+new Date(p.created_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></div>'+(mine?'<button class="post-action delete-post" type="button">Удалить</button>':'')+'</div>'+(p.content?'<div class="post-text">'+esc(p.content)+'</div>':'')+(p.image_url?'<img class="post-image" src="'+esc(p.image_url)+'" alt="Фото публикации" loading="lazy">':'')+'<div class="post-actions"><button class="post-action like-post '+(liked?'liked':'')+'" type="button">'+(liked?'♥':'♡')+' <span>'+p.like_count+'</span></button><button class="post-action focus-comments" type="button">💬 '+p.comment_count+' комментариев</button></div><div class="comment-list">'+comments.map(c=>'<div class="comment">'+avatar(c.profiles)+'<div><b>'+esc(c.profiles?.display_name||'Пользователь')+'</b> '+esc(c.content)+'</div></div>').join('')+'</div><form class="comment-form"><input name="comment" maxlength="500" placeholder="Написать комментарий…" required><button>Ответить</button></form></article>';
@@ -31,7 +31,7 @@ try{let image_url=null;if(chosenImage){const ext=chosenImage.type==='image/png'?
 const ins=await db.from('posts').insert({author_id:me.id,content,image_url});if(ins.error)throw ins.error;$('postText').value='';$('postCounter').textContent='0 / 2000';chosenImage=null;$('postImage').value='';$('imagePreview').innerHTML='';await loadPosts(feedMode);toast('Пост опубликован!');}
 catch(e){toast(e.message||'Не удалось опубликовать пост.');}finally{btn.disabled=false;btn.textContent='Опубликовать →';}}
 async function setupFeed(){
-const session=await db.auth.getSession();me=session.data.session?.user||null;if(!me){location.href='index.html';return;}
+const session=await db.auth.getSession();me=session.data.session?.user||null;if(!me)return;
 const r=await db.from('profiles').select('id,username,display_name,avatar_url,bio').eq('id',me.id).single();if(r.error)throw r.error;profile=r.data;
 $('myProfileLink').href=profileUrl(profile);$('myProfileLink').textContent='@'+profile.username;
 $('composerAvatar').innerHTML=avatar(profile);$('composerName').textContent=profile.display_name;
@@ -46,9 +46,9 @@ $('feedPosts').addEventListener('submit',async e=>{if(!e.target.matches('.commen
 $('peopleSearch').addEventListener('input',async e=>{const q=e.target.value.trim();if(q.length<2){$('peopleResults').innerHTML='<p class="social-muted">Введи хотя бы 2 символа</p>';return;}const r=await db.from('profiles').select('id,username,display_name,avatar_url').or('username.ilike.%'+q+'%,display_name.ilike.%'+q+'%').neq('id',me.id).limit(8);if(r.error){$('peopleResults').textContent=r.error.message;return;}$('peopleResults').innerHTML=(r.data||[]).map(p=>'<a class="person-result" href="'+profileUrl(p)+'">'+avatar(p)+'<span>'+esc(p.display_name)+'<small>@'+esc(p.username)+'</small></span></a>').join('')||'<p class="social-muted">Никого не нашли</p>';});
 await loadPosts('following');
 }
-async function setupProfile(){
-const username=new URLSearchParams(location.search).get('user');const session=await db.auth.getSession();me=session.data.session?.user||null;
-let q=db.from('profiles').select('id,username,display_name,avatar_url,bio').eq('username',username||'');if(!username&&me)q=db.from('profiles').select('id,username,display_name,avatar_url,bio').eq('id',me.id);
+async function setupProfile(username=null){
+const session=await db.auth.getSession();me=session.data.session?.user||null;
+let q=db.from('profiles').select('id,username,display_name,avatar_url,bio');if(username)q=q.eq('username',username);else if(me)q=q.eq('id',me.id);else{$('profileRoot').innerHTML='<div class="social-card">Войди, чтобы открыть профиль.</div>';return;}
 const found=await q.maybeSingle();if(found.error)throw found.error;if(!found.data){$('profileRoot').innerHTML='<div class="social-card">Профиль не найден.</div>';return;}profileUser=found.data;const own=me?.id===profileUser.id;
 const [followers,following,followed]=await Promise.all([db.from('follows').select('follower_id',{count:'exact',head:true}).eq('following_id',profileUser.id),db.from('follows').select('following_id',{count:'exact',head:true}).eq('follower_id',profileUser.id),me&&!own?db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle():Promise.resolve({data:null})]);
 const count=await db.from('posts').select('id',{count:'exact',head:true}).eq('author_id',profileUser.id);
