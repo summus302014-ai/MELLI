@@ -66,6 +66,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   if(!sprite||!art||!status||!carry)return;
   const storageKey='melli-cat-barrier:'+ownerProfile.id;
   let barrierOn=barrierColumnReady?ownerProfile.pet_barrier_enabled===true:(own?localStorage.getItem(storageKey)==='1':true);
+  let patrolActive=false;
   if(barrier){barrier.checked=barrierOn;barrier.addEventListener('change',async()=>{
     const next=barrier.checked;barrier.disabled=true;
     if(barrierColumnReady){
@@ -78,7 +79,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     }
     barrierOn=next;
     status.textContent=barrierOn?'Барьер включён — слова в безопасности.':'Барьер выключен — кошка может шалить.';
-    if(barrierOn)toast('Барьер включён. Кошка пока отдыхает 🐾');
+    if(barrierOn){patrolActive=false;toast('Барьер включён. Кошка пока отдыхает 🐾');}
+    else startPatrol();
   });}
   const frames={sit:'1.png',crouch:'3.png',runRight:['4.png','5.png'],runLeft:['7.png','6.png']};
   const allFrames=[frames.sit,frames.crouch,...frames.runRight,...frames.runLeft];
@@ -123,10 +125,29 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
         const t=Math.min(1,(now-started)/duration),ease=t*t*(3-2*t);
         const x=from.x+(to.x-from.x)*ease,y=from.y+(to.y-from.y)*ease;
         setPosition(x,y);if(carrying)mouth(x,y);
-        if(t<1)requestAnimationFrame(tick);else resolve(true);
+        if(t<1)requestAnimationFrame(tick);else{if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);profileCatFrameTimer=null;resolve(true);}
       }
       requestAnimationFrame(tick);
     });
+  }
+  function patrolPoints(){
+    const r=profileView.getBoundingClientRect();
+    const left=Math.max(r.left+12,12),right=Math.min(r.right-132,innerWidth-132);
+    const y=Math.max(r.top+90,Math.min(r.bottom-125,innerHeight*.62));
+    return [pagePoint(left,y),pagePoint(Math.max(left,right),y)];
+  }
+  async function startPatrol(){
+    if(barrierOn||patrolActive||profileCatBusy||generation!==profileCatGeneration)return;
+    patrolActive=true;
+    const token=generation;
+    let direction=0;
+    while(patrolActive&&!barrierOn&&token===profileCatGeneration&&!profileCatBusy){
+      const points=patrolPoints();
+      if(!await travel(points[direction++%2],false,token))break;
+      if(!patrolActive||barrierOn||profileCatBusy)break;
+      await new Promise(resolve=>setTimeout(resolve,180));
+    }
+    patrolActive=false;
   }
   function visibleRect(el){
     if(!el?.isConnected)return null;
@@ -176,6 +197,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   }
   async function runPrank(token,force=false){
     if(token!==profileCatGeneration||profileCatBusy)return;
+    patrolActive=false;
     if((barrierOn&&!force)||$('profileView')?.classList.contains('hidden')||document.visibilityState==='hidden'){
       scheduleNext(60000);return;
     }
@@ -216,7 +238,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(!await travel(homeAgain,false,token))return;
     if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
     profileCatFrameTimer=null;setFrame(frames.sit);
-    profileCatCurrentWord=null;profileCatBusy=false;scheduleNext(60000);
+    profileCatCurrentWord=null;profileCatBusy=false;scheduleNext(60000);if(!barrierOn)startPatrol();
   }
   setFrame(frames.sit);
   const home=homePoint();
@@ -227,6 +249,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     status.textContent=barrierOn?'Барьер владельца включён.':'Кошка отдыхает между шалостями.';
   }
   scheduleNext(60000);
+  if(!barrierOn)startPatrol();
   const testButton=$('melliCatTestPrank');
   if(testButton)testButton.addEventListener('click',()=>{
     if(profileCatBusy){toast('Кошка уже занята своей шалостью 😺');return;}
