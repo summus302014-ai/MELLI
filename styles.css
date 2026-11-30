@@ -536,3 +536,22 @@ body[data-theme="dark"] .public-profile-content>p,body[data-theme="dark"] .publi
   .messenger .right-panel{display:none!important}
   #app:has(.app-rail:not(.hidden)) .messenger{margin-left:0;width:100%;grid-template-columns:1fr}
 }
+
+/* MELLI: fixed three-column desktop shell (navigation / chat list / workspace) */
+@media(min-width:761px){
+  #app:has(.app-rail:not(.hidden)){min-height:100vh}
+  #app:has(.app-rail:not(.hidden)) .app-rail{display:flex!important;width:150px}
+  #app:has(.app-rail:not(.hidden)) .messenger{position:relative;margin:0 0 0 150px!important;width:calc(100% - 150px)!important;max-width:none!important;height:100vh;min-height:0;grid-template-columns:290px minmax(0,1fr)!important;grid-template-rows:1fr;box-shadow:none}
+  #app:has(.app-rail:not(.hidden)) .messenger .sidebar{grid-column:1;grid-row:1;min-width:0}
+  #app:has(.app-rail:not(.hidden)) .messenger .chat-panel{grid-column:2;grid-row:1;min-width:0}
+  #app:has(.app-rail:not(.hidden)) .messenger .right-panel{display:none!important}
+  #app:has(.app-rail:not(.hidden)) .social-view{position:fixed;inset:0 0 0 150px!important;padding:32px 30px!important;overflow:auto;z-index:10}
+  #app:has(.app-rail:not(.hidden)) .social-view-inner{width:min(850px,100%)}
+}
+@media(max-width:760px){
+  #app:has(.app-rail:not(.hidden)) .app-rail{display:flex!important}
+  #app:has(.app-rail:not(.hidden)) .messenger{margin:0!important;width:100%!important;height:calc(100dvh - 78px)!important;min-height:0;grid-template-columns: minmax(0,1fr)!important}
+  #app:has(.app-rail:not(.hidden)) .messenger .sidebar{display:none}
+  #app:has(.app-rail:not(.hidden)) .messenger .right-panel{display:none!important}
+  #app:has(.app-rail:not(.hidden)) .social-view{inset:0 0 78px 0!important}
+}
