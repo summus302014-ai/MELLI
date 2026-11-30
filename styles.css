@@ -517,3 +517,22 @@ body[data-theme="dark"] .public-profile-content>p,body[data-theme="dark"] .publi
 }
 @media(max-width:650px){.messenger{grid-template-columns:72px minmax(0,1fr)}}
 @media(max-width:380px){.messenger{grid-template-columns:60px minmax(0,1fr)}}
+
+/* MELLI desktop shell: left app menu | chat list | active workspace */
+@media(min-width:761px){
+  .app-rail{width:150px;padding:22px 14px 18px;align-items:stretch;gap:8px}
+  .rail-brand{margin:0 auto 10px;width:48px;height:48px}
+  .app-rail .rail-divider{width:100%;margin:2px 0 8px}
+  .app-rail button{width:100%;min-height:52px;flex-direction:row;justify-content:flex-start;gap:14px;padding:0 17px;border-radius:13px;font-size:13px}
+  .rail-icon{width:25px;text-align:center;font-size:21px}
+  .rail-caption{writing-mode:initial;transform:none;margin:0 12px 8px;font-size:8px}
+  #app:has(.app-rail:not(.hidden)) .messenger{margin:0 0 0 150px;width:calc(100% - 150px);max-width:none;grid-template-columns:290px minmax(0,1fr);height:100vh}
+  .messenger .right-panel{display:none!important}
+  .messenger .sidebar{grid-column:1;grid-row:1}
+  .messenger .chat-panel{grid-column:2;grid-row:1}
+  .social-view{inset:0 0 0 150px;padding:34px 28px}
+}
+@media(max-width:760px){
+  .messenger .right-panel{display:none!important}
+  #app:has(.app-rail:not(.hidden)) .messenger{margin-left:0;width:100%;grid-template-columns:1fr}
+}
