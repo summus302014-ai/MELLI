@@ -43,7 +43,7 @@ $('feedPosts').addEventListener('click',async e=>{const card=e.target.closest('[
 if(e.target.closest('.delete-post')){if(!confirm('Удалить эту публикацию?'))return;const r=await db.from('posts').delete().eq('id',id).eq('author_id',me.id);if(r.error)toast(r.error.message);else loadPosts(feedMode).catch(x=>toast(x.message));}
 if(e.target.closest('.focus-comments'))card.querySelector('input[name=comment]')?.focus();});
 $('feedPosts').addEventListener('submit',async e=>{if(!e.target.matches('.comment-form'))return;e.preventDefault();const card=e.target.closest('[data-post]'),content=e.target.comment.value.trim();if(!content)return;const r=await db.from('post_comments').insert({post_id:card.dataset.post,author_id:me.id,content});if(r.error)toast(r.error.message);else loadPosts(feedMode).catch(x=>toast(x.message));});
-$('peopleSearch').addEventListener('input',async e=>{const q=e.target.value.trim();if(q.length<2){$('peopleResults').innerHTML='<p class="social-muted">Введи хотя бы 2 символа</p>';return;}const r=await db.from('profiles').select('id,username,display_name,avatar_url').or('username.ilike.%'+q+'%,display_name.ilike.%'+q+'%').neq('id',me.id).limit(8);if(r.error){$('peopleResults').textContent=r.error.message;return;}$('peopleResults').innerHTML=(r.data||[]).map(p=>'<a class="person-result" href="'+profileUrl(p)+'">'+avatar(p)+'<span>'+esc(p.display_name)+'<small>@'+esc(p.username)+'</small></span></a>').join('')||'<p class="social-muted">Никого не нашли</p>';});
+if($('peopleSearch'))$('peopleSearch').addEventListener('input',async e=>{const q=e.target.value.trim();if(q.length<2){$('peopleResults').innerHTML='<p class="social-muted">Введи хотя бы 2 символа</p>';return;}const r=await db.from('profiles').select('id,username,display_name,avatar_url').or('username.ilike.%'+q+'%,display_name.ilike.%'+q+'%').neq('id',me.id).limit(8);if(r.error){$('peopleResults').textContent=r.error.message;return;}$('peopleResults').innerHTML=(r.data||[]).map(p=>'<a class="person-result" href="'+profileUrl(p)+'">'+avatar(p)+'<span>'+esc(p.display_name)+'<small>@'+esc(p.username)+'</small></span></a>').join('')||'<p class="social-muted">Никого не нашли</p>';});
 await loadPosts('following');
 }
 async function setupProfile(username=null){
@@ -58,6 +58,31 @@ if(own){$('editBioBtn').onclick=()=>$('bioEditor').classList.toggle('hidden');$(
 else if(me){$('followBtn').onclick=async()=>{const exists=await db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle();if(exists.error)return toast(exists.error.message);const r=exists.data?await db.from('follows').delete().eq('follower_id',me.id).eq('following_id',profileUser.id):await db.from('follows').insert({follower_id:me.id,following_id:profileUser.id});if(r.error)toast(r.error.message);else setupProfile().catch(x=>toast(x.message));};}
 await loadPosts('latest',profileUser.id);
 }
-const isProfile=document.body.dataset.page==='profile';
-(isProfile?setupProfile():setupFeed()).catch(e=>{console.error(e);toast(e.message||'Ошибка загрузки MELLI');});
+let initialized=false,activeView='messenger';
+async function start(){
+  if(!initialized){await setupFeed();initialized=true;}
+  const nav=$('bottomAppNav');if(nav)nav.classList.remove('hidden');
+  setView('messenger');
+}
+function setView(view){
+  activeView=view;
+  $('messenger').classList.toggle('social-hidden',view!=='messenger');
+  $('feedView').classList.toggle('hidden',view!=='feed');
+  $('profileView').classList.toggle('hidden',view!=='profile');
+  $('bottomAppNav').querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  if(view==='feed')loadPosts(feedMode).catch(e=>toast(e.message));
+  if(view==='profile')setupProfile().catch(e=>toast(e.message||'Не удалось загрузить профиль'));
+}
+async function openProfile(username){
+  if(!initialized)await start();
+  $('messenger').classList.add('social-hidden');$('feedView').classList.add('hidden');$('profileView').classList.remove('hidden');
+  $('bottomAppNav').querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='profile'));
+  activeView='profile';await setupProfile(username);
+}
+$('bottomAppNav').querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#profile/"]');if(!link)return;
+  e.preventDefault();openProfile(decodeURIComponent(link.getAttribute('href').slice(9))).catch(x=>toast(x.message));
+});
+window.MelliSocial={start,setView,openProfile};
 })();
