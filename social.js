@@ -82,8 +82,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   });}
   const frames={sit:'1.png',crouch:'3.png',runRight:['4.png','5.png'],runLeft:['7.png','6.png']};
   const allFrames=[frames.sit,frames.crouch,...frames.runRight,...frames.runLeft];
-  allFrames.forEach(file=>{const img=new Image();img.src=new URL(file,document.baseURI).href;});
-  function setFrame(file){sprite.src=new URL(file,document.baseURI).href;}
+  allFrames.forEach(file=>{const img=new Image();img.src=new window.URL(file,document.baseURI).href;});
+  function setFrame(file){sprite.src=new window.URL(file,document.baseURI).href;}
   function animate(files){
     if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
     let i=0;setFrame(files[0]);
@@ -236,22 +236,39 @@ async function start(){
   const nav=$('bottomAppNav');if(nav)nav.classList.remove('hidden');
   setView('messenger');
 }
-function setView(view){
-  if(view!=='profile')stopProfileCat();
-  activeView=view;
-  $('messenger').classList.toggle('social-hidden',view!=='messenger');
-  $('feedView').classList.toggle('hidden',view!=='feed');
-  $('profileView').classList.toggle('hidden',view!=='profile');
-  if($('marketView'))$('marketView').classList.toggle('hidden',view!=='market');
+function revealSection(view){
+  const messenger=$('messenger'),feed=$('feedView'),profileView=$('profileView'),market=$('marketView');
+  messenger.classList.toggle('social-hidden',view!=='messenger');
+  feed.classList.toggle('hidden',view!=='feed');
+  profileView.classList.toggle('hidden',view!=='profile');
+  if(market)market.classList.toggle('hidden',view!=='market');
+  if(view==='profile'){
+    profileView.style.setProperty('display','block','important');
+    profileView.style.setProperty('visibility','visible','important');
+    profileView.style.setProperty('z-index','99990','important');
+    profileView.style.setProperty('position','fixed','important');
+    profileView.style.setProperty('inset','0 0 54px 0','important');
+    profileView.style.setProperty('overflow-y','auto','important');
+  }else{
+    profileView.style.removeProperty('display');
+    profileView.style.removeProperty('visibility');
+    profileView.style.removeProperty('z-index');
+    profileView.style.removeProperty('position');
+    profileView.style.removeProperty('inset');
+    profileView.style.removeProperty('overflow-y');
+  }
   $('bottomAppNav').querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+}
+function setView(view){
+  if(view==='profile'){openProfile().catch(e=>toast(e.message||'Не удалось загрузить профиль'));return;}
+  stopProfileCat();activeView=view;revealSection(view);
   if(view==='feed')loadPosts(feedMode).catch(e=>toast(e.message));
-  if(view==='profile')setupProfile().catch(e=>toast(e.message||'Не удалось загрузить профиль'));
 }
 async function openProfile(username){
   if(!initialized)await start();
-  $('messenger').classList.add('social-hidden');$('feedView').classList.add('hidden');$('profileView').classList.remove('hidden');if($('marketView'))$('marketView').classList.add('hidden');
-  $('bottomAppNav').querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='profile'));
-  activeView='profile';await setupProfile(username);
+  stopProfileCat();activeView='profile';revealSection('profile');
+  try{await setupProfile(username);}
+  catch(error){$('profileRoot').innerHTML='<div class="social-card">Не удалось загрузить профиль. '+esc(error.message||'Попробуй ещё раз.')+'</div>';throw error;}
 }
 $('bottomAppNav').querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 document.addEventListener('click',e=>{
