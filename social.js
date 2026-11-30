@@ -132,22 +132,34 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   }
   function patrolPoints(){
     const r=profileView.getBoundingClientRect();
-    const left=Math.max(r.left+12,12),right=Math.min(r.right-132,innerWidth-132);
     const y=Math.max(r.top+90,Math.min(r.bottom-125,innerHeight*.62));
+    const left=Math.max(r.left+24,24),right=Math.min(r.right-142,innerWidth-142);
     return [pagePoint(left,y),pagePoint(Math.max(left,right),y)];
   }
+  const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
   async function startPatrol(){
     if(barrierOn||patrolActive||profileCatBusy||generation!==profileCatGeneration)return;
     patrolActive=true;
     const token=generation;
     let direction=0;
     while(patrolActive&&!barrierOn&&token===profileCatGeneration&&!profileCatBusy){
+      await wait(5000);
+      if(!patrolActive||barrierOn||token!==profileCatGeneration||profileCatBusy)break;
       const points=patrolPoints();
-      if(!await travel(points[direction++%2],false,token))break;
-      if(!patrolActive||barrierOn||profileCatBusy)break;
-      await new Promise(resolve=>setTimeout(resolve,180));
+      const destination=points[direction++%2];
+      if(!await travel(destination,false,token))break;
+      if(token!==profileCatGeneration)break;
+      if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+      profileCatFrameTimer=null;
+      setFrame(frames.sit);
+      await wait(5000);
     }
     patrolActive=false;
+    if(token===profileCatGeneration&&!profileCatBusy&&!barrierOn){
+      if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+      profileCatFrameTimer=null;
+      setFrame(frames.sit);
+    }
   }
   function visibleRect(el){
     if(!el?.isConnected)return null;
