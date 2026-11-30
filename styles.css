@@ -489,3 +489,5 @@ body[data-theme="dark"] .public-profile-content>p,body[data-theme="dark"] .publi
   .composer-actions .picker-trigger{width:38px;min-width:38px}
   .composer-actions .media-record-btn{width:30px;min-width:30px}
 }
+
+.social-shortcuts{display:grid;gap:5px;padding:10px 12px}.social-shortcuts a{display:block;padding:9px 11px;border-radius:10px;background:#f0ebfa;color:#7057b5;text-decoration:none;font-size:11px;font-weight:800}.social-shortcuts a:hover{background:#e8e0f7}body[data-theme="dark"] .social-shortcuts a{background:#302b40;color:#d9ccff}
