@@ -48,7 +48,7 @@
 
       <section class="chat-panel">
         <header class="chat-header">
-          <button class="mobile-back icon-btn" id="mobileBackBtn" type="button" aria-label="Назад к чатам">←</button><div class="header-person"><div class="avatar" id="activeAvatar">Л</div><div><strong id="activeName">Выбери чат</strong><span class="online-status" id="activeStatus">MELLI</span></div></div>
+          <button class="mobile-back icon-btn" id="mobileBackBtn" type="button" aria-label="Назад к чатам">←</button><div class="header-person profile-open-trigger" id="headerPerson" role="button" tabindex="0" title="Открыть профиль собеседника"><div class="avatar" id="activeAvatar">Л</div><div><strong id="activeName">Выбери чат</strong><span class="online-status" id="activeStatus">MELLI</span></div></div>
           <div class="header-actions"><button class="icon-btn" id="appearanceBtn" title="Тема и фон чата">◐</button><button class="icon-btn" title="Поиск в чате">⌕</button><button class="icon-btn" title="Информация">•••</button></div>
         </header>
         <div class="messages-area guest-empty" id="messagesArea"><div class="guest-welcome" id="guestWelcome"><div class="guest-logo">m<span>·</span></div><h2>Твой мессенджер. Твои правила.</h2><p>Выбирай собеседников, отправляй сообщения, собирай стикеры и создавай свои эмодзи.</p><button class="primary-btn" id="guestStartBtn" type="button">Начать общение →</button></div><div class="date-divider hidden"><span>сегодня</span></div><div id="messages"></div></div>
@@ -138,6 +138,8 @@
       <button class="primary-btn" id="saveProfileBtn" type="button">Сохранить изменения →</button>
     </section>
   </div>
+
+  <div class="modal-backdrop hidden" id="publicProfileModal"><section class="modal public-profile-modal" role="dialog" aria-modal="true" aria-labelledby="publicProfileName"><div class="modal-head"><div><p class="eyebrow">MELLI PEOPLE</p><h2>Профиль</h2></div><button class="icon-btn" id="publicProfileClose" type="button" aria-label="Закрыть">×</button></div><div class="public-profile-cover"></div><div class="public-profile-content"><div class="public-profile-avatar" id="publicProfileAvatar">M</div><h2 id="publicProfileName">Пользователь</h2><p id="publicProfileHandle">@username</p><span id="publicProfileStatus" class="public-profile-status">● Не в сети</span><button class="primary-btn" id="publicProfileMessageBtn" type="button">Написать сообщение →</button></div></section></div>
   <div class="modal-backdrop hidden" id="recordingModal">
     <section class="modal small-modal recording-modal" role="dialog" aria-modal="true" aria-labelledby="recordingTitle">
       <div class="modal-head"><div><p class="eyebrow">MELLI MEDIA</p><h2 id="recordingTitle">Голосовое сообщение</h2></div><button class="icon-btn" id="closeRecordingBtn" type="button" aria-label="Закрыть">×</button></div>
