@@ -237,6 +237,7 @@ async function start(){
   setView('messenger');
 }
 function setView(view){
+  if(view!=='profile')stopProfileCat();
   activeView=view;
   $('messenger').classList.toggle('social-hidden',view!=='messenger');
   $('feedView').classList.toggle('hidden',view!=='feed');
