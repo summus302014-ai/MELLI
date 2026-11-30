@@ -435,3 +435,57 @@ body[data-theme="dark"] .voice-seek{background:linear-gradient(to right,#a48ae5 
 .video-note.is-playing .video-note-play{opacity:0!important;pointer-events:none!important}
 .video-note.is-playing:hover .video-note-play{opacity:0!important}
 .video-note:not(.is-playing) .video-note-play{opacity:1;pointer-events:auto}
+
+
+/* MELLI profile cards, live presence and mobile polish */
+.profile-open-trigger{cursor:pointer;border-radius:14px;padding:6px 9px;margin:-6px -9px;transition:background .18s}
+.profile-open-trigger:hover{background:#f6f2fb}
+.profile-open-trigger:focus-visible{outline:2px solid #9879db;outline-offset:3px}
+.online-status.is-online{color:#49b887;font-weight:700}
+.online-status.is-typing{color:#a27bdc;font-weight:700}
+.public-profile-modal{width:min(420px,calc(100vw - 28px));overflow:hidden;padding-bottom:24px}
+.public-profile-cover{height:112px;margin:0 -24px;background:linear-gradient(120deg,#7960b9,#a18bd5 55%,#e0b5d1);border-radius:0 0 18px 18px}
+.public-profile-content{display:flex;align-items:center;flex-direction:column;text-align:center;margin-top:-48px;position:relative}
+.public-profile-avatar{width:96px;height:96px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e8e0f6;border:5px solid var(--white);box-shadow:0 5px 20px #21132b20;font-size:32px;font-weight:800;color:#7659bb}
+.public-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.public-profile-content h2{margin:12px 0 3px;font-size:21px;color:var(--ink)}
+.public-profile-content>p{margin:0;color:var(--muted);font-size:13px}
+.public-profile-status{margin:13px 0 18px;font-size:11px;color:var(--muted)}
+.public-profile-content .primary-btn{width:min(100%,260px)}
+body[data-theme="dark"] .profile-open-trigger:hover{background:#302b40}
+body[data-theme="dark"] .public-profile-avatar{border-color:#211e2b;background:#393149;color:#e3d6ff}
+body[data-theme="dark"] .public-profile-content h2{color:#f3eff9}
+body[data-theme="dark"] .public-profile-content>p,body[data-theme="dark"] .public-profile-status{color:#aaa4b8}
+@media(max-width:900px){
+  .messenger{grid-template-columns:250px minmax(0,1fr)}
+  .right-panel{display:none}
+}
+@media(max-width:650px){
+  .messenger{height:100dvh;min-height:0;grid-template-columns:72px minmax(0,1fr);overflow:hidden}
+  .sidebar{min-height:0}
+  .chat-panel{min-width:0}
+  .chat-header{flex:0 0 62px}
+  .header-person{max-width:calc(100% - 112px)}
+  .header-person>div:last-child{min-width:0}
+  .header-person strong{max-width:42vw}
+  .header-actions{flex:0 0 auto}
+  .messages-area{min-height:0;overflow-y:auto}
+  .composer-area{flex:0 0 auto;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .composer{min-width:0}
+  .composer .message-editor{min-width:0}
+  .composer-actions{gap:4px}
+  .composer-actions .picker-trigger{width:44px;min-width:44px}
+  .composer-actions .media-record-btn{width:34px;min-width:34px}
+  .composer-actions .send-btn{width:38px;min-width:38px}
+  .message-bubble{overflow-wrap:anywhere}
+  .public-profile-modal{max-height:calc(100dvh - 30px);overflow-y:auto}
+}
+@media(max-width:380px){
+  .messenger{grid-template-columns:60px minmax(0,1fr)}
+  .sidebar-bottom{padding:10px 11px}
+  .chat-item .avatar{width:38px;height:38px}
+  .header-actions .icon-btn{width:29px}
+  .header-person strong{max-width:36vw}
+  .composer-actions .picker-trigger{width:38px;min-width:38px}
+  .composer-actions .media-record-btn{width:30px;min-width:30px}
+}
