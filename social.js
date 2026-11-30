@@ -47,10 +47,12 @@ if($('peopleSearch'))$('peopleSearch').addEventListener('input',async e=>{const 
 await loadPosts('following');
 }
 let profileCatTimer=null,profileCatFrameTimer=null,profileCatGeneration=0,profileCatBusy=false,profileCatCurrentWord=null;
+let profileCatTravelCancel=null;
 function stopProfileCat(){
   profileCatGeneration++;
   if(profileCatTimer)clearTimeout(profileCatTimer);
   if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+  if(profileCatTravelCancel){profileCatTravelCancel();profileCatTravelCancel=null;}
   profileCatTimer=null;profileCatFrameTimer=null;profileCatBusy=false;
   if(profileCatCurrentWord?.isConnected)profileCatCurrentWord.style.visibility='';
   profileCatCurrentWord=null;
@@ -118,20 +120,45 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     carry.style.position='absolute';carry.style.left=(x+72)+'px';carry.style.top=(y+42)+'px';
   }
   function travel(destination,carrying,token){
+    if(profileCatTravelCancel)profileCatTravelCancel();
     return new Promise(resolve=>{
-      const from={x:parseFloat(sprite.style.left)||homePoint().x,y:parseFloat(sprite.style.top)||homePoint().y};
+      const currentX=parseFloat(sprite.style.left),currentY=parseFloat(sprite.style.top);
+      const from={
+        x:Number.isFinite(currentX)?currentX:homePoint().x,
+        y:Number.isFinite(currentY)?currentY:homePoint().y
+      };
       const to=typeof destination==='function'?destination():destination;
       const run=to.x>=from.x?frames.runRight:frames.runLeft;
+      let cancelled=false,raf=0,settled=false;
+      const finish=(result)=>{
+        if(settled)return;
+        settled=true;
+        if(raf)cancelAnimationFrame(raf);
+        if(profileCatTravelCancel===cancel)profileCatTravelCancel=null;
+        resolve(result);
+      };
+      const cancel=()=>{
+        cancelled=true;
+        if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+        profileCatFrameTimer=null;
+        finish(false);
+      };
+      profileCatTravelCancel=cancel;
       animate(run);
       const started=performance.now(),duration=1900;
       function tick(now){
-        if(token!==profileCatGeneration){resolve(false);return;}
+        if(cancelled||token!==profileCatGeneration){finish(false);return;}
         const t=Math.min(1,(now-started)/duration),ease=t*t*(3-2*t);
         const x=from.x+(to.x-from.x)*ease,y=from.y+(to.y-from.y)*ease;
         setPosition(x,y);if(carrying)mouth(x,y);
-        if(t<1)requestAnimationFrame(tick);else{if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);profileCatFrameTimer=null;resolve(true);}
+        if(t<1)raf=requestAnimationFrame(tick);
+        else{
+          if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+          profileCatFrameTimer=null;
+          finish(true);
+        }
       }
-      requestAnimationFrame(tick);
+      raf=requestAnimationFrame(tick);
     });
   }
   function patrolPoints(){
@@ -223,8 +250,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     const word=wrapWord(candidate),targetRect=word.getBoundingClientRect();
     if(targetRect.width<1||targetRect.height<1){word.remove();scheduleNext(60000);return;}
     profileCatBusy=true;profileCatCurrentWord=word;
-    const startHome=homePoint();
-    setPosition(startHome.x,startHome.y);setFrame(frames.sit);
+    // Start the theft from the cat's exact current patrol position; do not teleport home.
+    setFrame(frames.sit);
     status.textContent='Кошка заметила слово и крадётся за добычей…';
     const targetPoint=pointForElement(targetRect,-60,-28);
     if(!await travel(targetPoint,false,token))return;
