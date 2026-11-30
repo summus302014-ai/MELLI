@@ -46,18 +46,181 @@ $('feedPosts').addEventListener('submit',async e=>{if(!e.target.matches('.commen
 if($('peopleSearch'))$('peopleSearch').addEventListener('input',async e=>{const q=e.target.value.trim();if(q.length<2){$('peopleResults').innerHTML='<p class="social-muted">Введи хотя бы 2 символа</p>';return;}const r=await db.from('profiles').select('id,username,display_name,avatar_url').or('username.ilike.%'+q+'%,display_name.ilike.%'+q+'%').neq('id',me.id).limit(8);if(r.error){$('peopleResults').textContent=r.error.message;return;}$('peopleResults').innerHTML=(r.data||[]).map(p=>'<a class="person-result" href="'+profileUrl(p)+'">'+avatar(p)+'<span>'+esc(p.display_name)+'<small>@'+esc(p.username)+'</small></span></a>').join('')||'<p class="social-muted">Никого не нашли</p>';});
 await loadPosts('following');
 }
+let profileCatTimer=null,profileCatFrameTimer=null,profileCatGeneration=0,profileCatBusy=false,profileCatCurrentWord=null;
+function stopProfileCat(){
+  profileCatGeneration++;
+  if(profileCatTimer)clearTimeout(profileCatTimer);
+  if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+  profileCatTimer=null;profileCatFrameTimer=null;profileCatBusy=false;
+  if(profileCatCurrentWord?.isConnected)profileCatCurrentWord.style.visibility='';
+  profileCatCurrentWord=null;
+  const sprite=$('melliCatSprite'),carry=$('melliCatCarry');
+  if(sprite){sprite.style.display='none';sprite.style.position='absolute';}
+  if(carry)carry.style.display='none';
+}
+function initProfileCat(ownerProfile,own){
+  stopProfileCat();
+  const generation=profileCatGeneration,root=$('profileRoot');
+  const sprite=$('melliCatSprite'),art=$('melliPetArt'),carry=$('melliCatCarry');
+  const status=$('melliPetStatus'),prize=$('melliPetPrize'),barrier=$('melliPetBarrier');
+  if(!sprite||!art||!status||!carry)return;
+  const storageKey='melli-cat-barrier:'+ownerProfile.id;
+  let barrierOn=localStorage.getItem(storageKey)==='1';
+  if(barrier){barrier.checked=barrierOn;barrier.addEventListener('change',()=>{
+    barrierOn=barrier.checked;localStorage.setItem(storageKey,barrierOn?'1':'0');
+    status.textContent=barrierOn?'Барьер включён — слова в безопасности.':'Барьер выключен — кошка может шалить.';
+    if(barrierOn)toast('Барьер включён. Кошка пока отдыхает 🐾');
+  });}
+  const frames={sit:'1.png',crouch:'3.png',runRight:['4.png','5.png'],runLeft:['7.png','6.png']};
+  const allFrames=[frames.sit,frames.crouch,...frames.runRight,...frames.runLeft];
+  allFrames.forEach(file=>{const img=new Image();img.src=new URL(file,document.baseURI).href;});
+  function setFrame(file){sprite.src=new URL(file,document.baseURI).href;}
+  function animate(files){
+    if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+    let i=0;setFrame(files[0]);
+    if(files.length>1)profileCatFrameTimer=setInterval(()=>{i=(i+1)%files.length;setFrame(files[i]);},190);
+  }
+  function homePoint(){
+    const r=art.getBoundingClientRect();
+    return {x:r.left+8,y:r.top+42};
+  }
+  function setPosition(x,y){
+    sprite.style.position='fixed';sprite.style.left=x+'px';sprite.style.top=y+'px';
+    sprite.style.display='block';
+  }
+  function mouth(x,y){
+    carry.style.left=(x+72)+'px';carry.style.top=(y+42)+'px';
+  }
+  function travel(destination,carrying,token){
+    return new Promise(resolve=>{
+      const from={x:parseFloat(sprite.style.left)||homePoint().x,y:parseFloat(sprite.style.top)||homePoint().y};
+      const to=typeof destination==='function'?destination():destination;
+      const run=to.x>=from.x?frames.runRight:frames.runLeft;
+      animate(run);
+      const started=performance.now(),duration=1900;
+      function tick(now){
+        if(token!==profileCatGeneration){resolve(false);return;}
+        const t=Math.min(1,(now-started)/duration),ease=t*t*(3-2*t);
+        const x=from.x+(to.x-from.x)*ease,y=from.y+(to.y-from.y)*ease;
+        setPosition(x,y);if(carrying)mouth(x,y);
+        if(t<1)requestAnimationFrame(tick);else resolve(true);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+  function visibleRect(el){
+    if(!el?.isConnected)return null;
+    const cs=getComputedStyle(el),r=el.getBoundingClientRect();
+    if(cs.display==='none'||cs.visibility==='hidden'||Number(cs.opacity)===0)return null;
+    if(r.width<2||r.height<2||r.bottom<=0||r.right<=0||r.top>=innerHeight||r.left>=innerWidth)return null;
+    return r;
+  }
+  function allowedWordCandidates(){
+    const containers=[];
+    const displayName=root.querySelector('.profile-name-row h1');
+    if(displayName)containers.push(displayName);
+    const posts=$('profilePosts');
+    if(posts)containers.push(...posts.querySelectorAll('.post-text'));
+    const found=[];
+    for(const container of containers){
+      if(!visibleRect(container))continue;
+      const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
+      let node;
+      while((node=walker.nextNode())){
+        const value=node.nodeValue||'';
+        const re=/[\p{L}]+(?:[’'-][\p{L}]+)*/gu;
+        let match;
+        while((match=re.exec(value))){
+          const range=document.createRange();
+          range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
+          const rect=range.getBoundingClientRect();
+          if(rect.width>1&&rect.height>1&&rect.bottom>0&&rect.right>0&&rect.top<innerHeight&&rect.left<innerWidth){
+            found.push({node,start:match.index,end:match.index+match[0].length,text:match[0]});
+          }
+        }
+      }
+    }
+    return found;
+  }
+  function wrapWord(candidate){
+    const range=document.createRange();
+    range.setStart(candidate.node,candidate.start);range.setEnd(candidate.node,candidate.end);
+    const word=document.createElement('span');word.className='melli-cat-word';
+    word.appendChild(range.extractContents());range.insertNode(word);
+    return word;
+  }
+  function scheduleNext(delay=60000){
+    if(generation!==profileCatGeneration)return;
+    if(profileCatTimer)clearTimeout(profileCatTimer);
+    profileCatTimer=setTimeout(()=>runPrank(generation),delay);
+  }
+  async function runPrank(token){
+    if(token!==profileCatGeneration||profileCatBusy)return;
+    if(barrierOn||$('profileView')?.classList.contains('hidden')||document.visibilityState==='hidden'){
+      scheduleNext(60000);return;
+    }
+    const candidates=allowedWordCandidates();
+    if(!candidates.length){scheduleNext(60000);return;}
+    const candidate=candidates[Math.floor(Math.random()*candidates.length)];
+    const word=wrapWord(candidate),targetRect=word.getBoundingClientRect();
+    if(targetRect.width<1||targetRect.height<1){word.remove();scheduleNext(60000);return;}
+    profileCatBusy=true;profileCatCurrentWord=word;
+    const startHome=homePoint();
+    setPosition(startHome.x,startHome.y);setFrame(frames.sit);
+    status.textContent='Кошка заметила слово и крадётся за добычей…';
+    const targetPoint={x:Math.max(4,Math.min(innerWidth-118,targetRect.left-60)),y:Math.max(72,Math.min(innerHeight-100,targetRect.top-28))};
+    if(!await travel(targetPoint,false,token))return;
+    setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,420));
+    if(token!==profileCatGeneration)return;
+    word.style.visibility='hidden';carry.textContent=candidate.text;carry.style.display='block';
+    mouth(targetPoint.x,targetPoint.y);
+    status.textContent='Украла «'+candidate.text+'» и несёт домой. Вернёт через минуту!';
+    const home=homePoint();
+    if(!await travel(home,true,token))return;
+    if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+    profileCatFrameTimer=null;setFrame(frames.sit);carry.style.display='none';
+    if(prize){prize.textContent='«'+candidate.text+'»';prize.classList.add('has-prize');}
+    status.textContent='Добыча у кошки! Через минуту она вернёт слово на место.';
+    await new Promise(resolve=>setTimeout(resolve,60000));
+    if(token!==profileCatGeneration)return;
+    if(!word.isConnected){profileCatCurrentWord=null;profileCatBusy=false;scheduleNext();return;}
+    const currentRect=word.getBoundingClientRect();
+    const returnPoint={x:Math.max(4,Math.min(innerWidth-118,currentRect.left-60)),y:Math.max(72,Math.min(innerHeight-100,currentRect.top-28))};
+    if(!await travel(returnPoint,true,token))return;
+    setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,350));
+    if(token!==profileCatGeneration)return;
+    word.style.visibility='';carry.style.display='none';
+    if(prize){prize.textContent='';prize.classList.remove('has-prize');}
+    status.textContent='Вернула слово на место и снова отдыхает 😺';
+    const homeAgain=homePoint();
+    if(!await travel(homeAgain,false,token))return;
+    if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+    profileCatFrameTimer=null;setFrame(frames.sit);
+    profileCatCurrentWord=null;profileCatBusy=false;scheduleNext(60000);
+  }
+  setFrame(frames.sit);
+  if(own){
+    status.textContent=barrierOn?'Барьер включён — слова в безопасности.':'Барьер выключен — кошка может иногда шалить.';
+  }else{
+    status.textContent=barrierOn?'Барьер владельца включён.':'Кошка отдыхает между шалостями.';
+  }
+  scheduleNext(60000);
+}
 async function setupProfile(username=null){
+stopProfileCat();
 const session=await db.auth.getSession();me=session.data.session?.user||null;
 let q=db.from('profiles').select('id,username,display_name,avatar_url,bio');if(username)q=q.eq('username',username);else if(me)q=q.eq('id',me.id);else{$('profileRoot').innerHTML='<div class="social-card">Войди, чтобы открыть профиль.</div>';return;}
 const found=await q.maybeSingle();if(found.error)throw found.error;if(!found.data){$('profileRoot').innerHTML='<div class="social-card">Профиль не найден.</div>';return;}profileUser=found.data;const own=me?.id===profileUser.id;
 const [followers,following,followed]=await Promise.all([db.from('follows').select('follower_id',{count:'exact',head:true}).eq('following_id',profileUser.id),db.from('follows').select('following_id',{count:'exact',head:true}).eq('follower_id',profileUser.id),me&&!own?db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle():Promise.resolve({data:null})]);
 const count=await db.from('posts').select('id',{count:'exact',head:true}).eq('author_id',profileUser.id);
 if($('myProfileLink'))$('myProfileLink').href=me?profileUrl((await db.from('profiles').select('username').eq('id',me.id).single()).data):'index.html';
-$('profileRoot').innerHTML='<div class="profile-main-card"><div class="profile-cover"></div><button class="room-teaser" type="button" aria-label="Комната — скоро откроется"><span class="room-teaser-title">Комната</span><span class="room-teaser-lock">🔒</span><span class="room-teaser-tooltip">Скоро откроется!</span></button><div class="profile-info">'+avatar(profileUser,'profile-avatar-large')+'<div class="profile-name-row"><div><h1>'+esc(profileUser.display_name)+'</h1><div class="profile-handle">@'+esc(profileUser.username)+'</div></div></div><p class="profile-bio">'+esc(profileUser.bio||'')+'</p><div class="profile-stats-row"><span><b>'+(count.count||0)+'</b> публикаций</span><span><b>'+(followers.count||0)+'</b> подписчиков</span><span><b>'+(following.count||0)+'</b> подписок</span></div><div class="profile-buttons">'+(own?'<button class="follow-btn" id="editBioBtn">Изменить описание</button>':'<button class="follow-btn '+(followed.data?'following':'')+'" id="followBtn">'+(followed.data?'Вы подписаны':'Подписаться')+'</button><a class="message-link" href="index.html">Написать</a>')+'</div>'+(own?'<div class="edit-bio hidden" id="bioEditor"><textarea id="bioText" maxlength="240" placeholder="Расскажи о себе…">'+esc(profileUser.bio||'')+'</textarea><button class="follow-btn" id="saveBio">Сохранить</button></div>':'')+'</div></div><h2 class="profile-posts-heading">Публикации</h2><div id="profilePosts" class="post-list"></div>';
+$('profileRoot').innerHTML='<div class="profile-main-card"><div class="profile-cover"><span class="profile-cover-orbit"></span><span class="profile-cover-word">YOUR SPACE</span></div><div class="profile-info">'+avatar(profileUser,'profile-avatar-large')+'<div class="profile-name-row"><div><h1>'+esc(profileUser.display_name)+'</h1><div class="profile-handle">@'+esc(profileUser.username)+'</div></div></div><p class="profile-bio">'+esc(profileUser.bio||'')+'</p><div class="profile-stats-row"><span><b>'+(count.count||0)+'</b> публикаций</span><span><b>'+(followers.count||0)+'</b> подписчиков</span><span><b>'+(following.count||0)+'</b> подписок</span></div><div class="profile-buttons">'+(own?'<button class="follow-btn" id="editBioBtn">Изменить описание</button>':'<button class="follow-btn '+(followed.data?'following':'')+'" id="followBtn">'+(followed.data?'Вы подписаны':'Подписаться')+'</button><a class="message-link" href="index.html">Написать</a>')+'</div>'+(own?'<div class="edit-bio hidden" id="bioEditor"><textarea id="bioText" maxlength="240" placeholder="Расскажи о себе…">'+esc(profileUser.bio||'')+'</textarea><button class="follow-btn" id="saveBio">Сохранить</button></div>':'')+'</div></div><section class="melli-pet-card" aria-label="Кошка-питомец"><div class="melli-pet-copy"><span class="melli-pet-kicker">MELLI PET CLUB</span><h2>Твоя кошка</h2><p>Она любит уют… и иногда ворует слова из публикаций и имени. Потом обязательно возвращает их на место.</p>'+(own?'<label class="melli-pet-barrier"><input id="melliPetBarrier" type="checkbox"><span class="melli-pet-switch"></span><span><b>Барьер от шалостей</b><small>Если включён — кошка не ворует слова.</small></span></label>':'<div class="melli-pet-visitor-note">Настройки барьера доступны только владельцу профиля.</div>')+'</div><div class="melli-pet-art" id="melliPetArt"><span class="melli-pet-room-title">КОШАЧИЙ УГОЛОК</span><span class="melli-pet-bed"></span><img id="melliCatSprite" src="1.png" alt="Кошка MELLI"><span class="melli-pet-prize" id="melliPetPrize"></span></div><div class="melli-pet-status" id="melliPetStatus">Кошка сладко спит…</div><span id="melliCatCarry" class="melli-cat-carry"></span></section><h2 class="profile-posts-heading">Публикации</h2><div id="profilePosts" class="post-list"></div>';
 if(own){$('editBioBtn').onclick=()=>$('bioEditor').classList.toggle('hidden');$('saveBio').onclick=async()=>{const r=await db.from('profiles').update({bio:$('bioText').value.trim()}).eq('id',me.id);if(r.error)toast(r.error.message);else{profileUser.bio=$('bioText').value.trim();$('bioEditor').classList.add('hidden');toast('Описание обновлено');}};}
 else if(me){$('followBtn').onclick=async()=>{const exists=await db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle();if(exists.error)return toast(exists.error.message);const r=exists.data?await db.from('follows').delete().eq('follower_id',me.id).eq('following_id',profileUser.id):await db.from('follows').insert({follower_id:me.id,following_id:profileUser.id});if(r.error)toast(r.error.message);else setupProfile().catch(x=>toast(x.message));};}
 await loadPosts('latest',profileUser.id);
+initProfileCat(profileUser,own);
 }
+
 let initialized=false,activeView='messenger';
 async function start(){
   if(!initialized){await setupFeed();initialized=true;}
