@@ -48,11 +48,14 @@ await loadPosts('following');
 }
 let profileCatTimer=null,profileCatFrameTimer=null,profileCatGeneration=0,profileCatBusy=false,profileCatCurrentWord=null;
 let profileCatTravelCancel=null;
+let profileCatTheftPatrol=false; let profileCatLock=null;
 function stopProfileCat(){
   profileCatGeneration++;
   if(profileCatTimer)clearTimeout(profileCatTimer);
   if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
   if(profileCatTravelCancel){profileCatTravelCancel();profileCatTravelCancel=null;}
+  profileCatTheftPatrol=false;
+  if(profileCatLock){profileCatLock.remove();profileCatLock=null;}
   profileCatTimer=null;profileCatFrameTimer=null;profileCatBusy=false;
   if(profileCatCurrentWord?.isConnected)profileCatCurrentWord.style.visibility='';
   profileCatCurrentWord=null;
@@ -238,6 +241,35 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(profileCatTimer)clearTimeout(profileCatTimer);
     profileCatTimer=setTimeout(()=>runPrank(generation),delay);
   }
+  function showWordLock(rect){
+    if(profileCatLock)profileCatLock.remove();
+    const p=pagePoint(rect.left,rect.top);
+    profileCatLock=document.createElement('span');
+    profileCatLock.className='melli-cat-word-lock';
+    profileCatLock.textContent='🔒';
+    profileCatLock.setAttribute('aria-label','Слово временно украдено кошкой');
+    profileView.appendChild(profileCatLock);
+    profileCatLock.style.left=p.x+'px';
+    profileCatLock.style.top=p.y+'px';
+  }
+  function hideWordLock(){
+    if(profileCatLock)profileCatLock.remove();
+    profileCatLock=null;
+  }
+  async function patrolWhileHoldingWord(token){
+    profileCatTheftPatrol=true;
+    let direction=0;
+    while(profileCatTheftPatrol&&token===profileCatGeneration){
+      await wait(5000);
+      if(!profileCatTheftPatrol||token!==profileCatGeneration)break;
+      const points=patrolPoints();
+      const ok=await travel(points[direction++%2],false,token);
+      if(!ok||!profileCatTheftPatrol)break;
+      if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+      profileCatFrameTimer=null;setFrame(frames.sit);
+      await wait(5000);
+    }
+  }
   async function runPrank(token,force=false){
     if(token!==profileCatGeneration||profileCatBusy)return;
     patrolActive=false;
@@ -264,9 +296,14 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(!await travel(home,true,token))return;
     if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
     profileCatFrameTimer=null;setFrame(frames.sit);carry.style.display='none';
+    showWordLock(targetRect);
     if(prize){prize.textContent='«'+candidate.text+'»';prize.classList.add('has-prize');}
-    status.textContent='Добыча у кошки! Через минуту она вернёт слово на место.';
+    status.textContent='Слово под замком! Кошка гуляет, а через минуту вернётся за ним.';
+    const theftPatrol=patrolWhileHoldingWord(token);
     await new Promise(resolve=>setTimeout(resolve,60000));
+    profileCatTheftPatrol=false;
+    if(profileCatTravelCancel)profileCatTravelCancel();
+    await theftPatrol;
     if(token!==profileCatGeneration)return;
     if(!word.isConnected){profileCatCurrentWord=null;profileCatBusy=false;scheduleNext();return;}
     const currentRect=word.getBoundingClientRect();
@@ -274,7 +311,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(!await travel(returnPoint,true,token))return;
     setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,350));
     if(token!==profileCatGeneration)return;
-    word.style.visibility='';carry.style.display='none';
+    word.style.visibility='';hideWordLock();carry.style.display='none';
     if(prize){prize.textContent='';prize.classList.remove('has-prize');}
     status.textContent='Вернула слово на место и снова отдыхает 😺';
     const homeAgain=homePoint();
