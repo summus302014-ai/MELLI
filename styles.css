@@ -679,3 +679,70 @@ input,textarea,select{color-scheme:dark}
 #profileView .room-teaser-tooltip{position:absolute;right:0;top:calc(100% + 9px);width:max-content;padding:8px 11px;border:1px solid #514164;border-radius:9px;background:#17121f;color:#f4eaff;font-size:11px;opacity:0;visibility:hidden;transform:translateY(-4px);transition:.16s;pointer-events:none;box-shadow:0 8px 22px #0006}
 #profileView .room-teaser:hover .room-teaser-tooltip,#profileView .room-teaser:focus-visible .room-teaser-tooltip{opacity:1;visibility:visible;transform:translateY(0)}
 @media(max-width:600px){#profileView .room-teaser{width:82px;height:82px;top:12px;right:12px}}
+
+
+/* MELLI MESSENGER-ONLY SHELL — isolated from social/profile/market views */
+html,body,#app{width:100%;height:100%;min-height:0;margin:0;overflow:hidden}
+body{background:#17141f}
+.topbar,#bottomAppNav,.app-rail,.social-view{display:none!important}
+.app-layout{display:grid!important;grid-template-columns:310px minmax(0,1fr)!important;width:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;margin:0!important}
+.context-panel{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;overflow:hidden!important;background:#211b2b!important;border-right:1px solid #3a3047!important;color:#f3edf9!important}
+.context-head{height:72px;flex:0 0 72px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #3a3047}
+.context-brand{display:flex;align-items:center;gap:10px;color:#f3edf9;text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.5px}
+.context-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#49365f;color:#eadcfb;font-size:22px}
+.context-tools{display:flex;gap:5px}
+.context-tools .icon-btn{color:#b9abc9}
+.context-panel .search-wrap{display:flex;align-items:center;gap:9px;height:42px;flex:0 0 42px;margin:16px 15px;background:#2c2436;border:1px solid #40354d;border-radius:12px;padding:0 12px;color:#b9abc9}
+.context-panel .search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f3edf9;font-size:12px}
+.context-panel .search-wrap input::placeholder{color:#9588a3}
+.context-panel .section-caption{padding:0 18px 10px;color:#9588a3;font-size:9px;letter-spacing:1.4px}
+.context-panel .section-caption span{float:right;color:#cbb9e1;background:#382d47;border-radius:7px;padding:2px 7px}
+.context-panel .chat-list{flex:1;min-height:0;overflow-y:auto;padding:4px 9px}
+.context-panel .chat-item{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:12px;color:#eee6f6;cursor:pointer}
+.context-panel .chat-item:hover,.context-panel .chat-item.active{background:#382d47}
+.context-panel .chat-meta{flex:1;min-width:0}
+.context-panel .chat-meta-top{display:flex;justify-content:space-between;gap:7px}
+.context-panel .chat-meta strong{font-size:12px;color:#f3edf9}
+.context-panel .chat-time,.context-panel .chat-preview{color:#a99db8;font-size:10px}
+.context-panel .chat-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:5px}
+.context-panel .empty-emoji{margin:8px 4px;padding:18px 12px;background:#2c2436;border-radius:12px;color:#b9abc9;font-size:11px;line-height:1.6}
+.sidebar-bottom{flex:0 0 auto;padding:14px;border-top:1px solid #3a3047;background:#211b2b}
+.profile-mini{display:flex;align-items:center;gap:10px;min-width:0}
+.mini-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#49365f;color:#f3edf9}
+.mini-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-copy{display:grid;gap:3px;flex:1;min-width:0}
+.profile-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3edf9;font-size:11px}
+.profile-copy span{color:#a99db8;font-size:10px}
+.profile-mini .icon-btn{color:#b9abc9}
+.workspace{display:block!important;position:relative!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#17141f!important}
+#messenger{position:relative!important;inset:auto!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;background:#17141f!important}
+#messenger .chat-panel{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;background:#17141f!important}
+#messenger .chat-header{height:72px;flex:0 0 72px;background:#211b2b!important;border-bottom:1px solid #3a3047!important;padding:0 24px!important}
+#messenger .chat-header strong{color:#f3edf9}
+#messenger .chat-header .online-status{color:#aa9cba}
+#messenger .header-actions .icon-btn{color:#b9abc9}
+#messenger .messages-area{flex:1;min-height:0;overflow-y:auto;background:radial-gradient(ellipse at 50% 0,#2b203a66,transparent 55%),#17141f!important;padding:24px clamp(16px,4vw,56px)!important}
+#messenger .composer-area{flex:0 0 auto;background:#211b2b!important;border-top:1px solid #3a3047!important;padding:12px 20px!important}
+#messenger .composer{background:#30263e!important;border:1px solid #4a3c5a!important;border-radius:16px!important}
+#messenger .message-editor{color:#f3edf9!important}
+#messenger .message-editor:empty:before{color:#9588a3!important}
+#messenger .composer-hint{color:#82768f!important}
+#messenger .tool-btn{color:#cbb9e1}
+#messenger .send-btn{background:#8066bd;color:#fff}
+#messenger .right-panel{display:none!important}
+#messenger .guest-welcome{color:#f3edf9}
+#messenger .guest-welcome p{color:#b9abc9}
+.legacy-compat{display:none!important}
+@media(max-width:760px){
+  .app-layout{display:block!important}
+  .context-panel{width:100%;height:100dvh!important;border:0!important}
+  .workspace{display:none!important}
+  .app-layout:has(#messenger.chat-open) .context-panel{display:none!important}
+  .app-layout:has(#messenger.chat-open) .workspace{display:block!important}
+  #messenger{height:100dvh!important}
+  #messenger .chat-header{height:64px;flex-basis:64px;padding:0 12px!important}
+  #messenger .mobile-back{display:inline-grid!important;color:#cbb9e1}
+  #messenger .messages-area{padding:16px 12px!important}
+  #messenger .composer-area{padding:9px!important}
+  #messenger .composer-hint{display:none}
+}
