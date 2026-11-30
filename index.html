@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f5fb">
+  <meta name="theme-color" content="#17141f">
   <title>MELLI — общайся по-своему</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +35,7 @@
       <div class="welcome-decoration deco-one"></div><div class="welcome-decoration deco-two"></div>
     </section>
 
+    <header class="melli-topbar"><a class="melli-wordmark" href="#" aria-label="MELLI"><span class="melli-mark">m</span><span>MELLI</span></a><div class="melli-global-search"><span>⌕</span><input type="search" placeholder="Найти людей, публикации и товары" aria-label="Глобальный поиск"></div><div class="melli-top-actions"><button class="melli-wallet" type="button" title="Внутренняя валюта MELLI"><span class="coin-glyph">✦</span><strong>0</strong><span>MelliX</span></button><button class="melli-top-icon" type="button" aria-label="Уведомления" title="Уведомления">♧</button></div></header>
     <main class="messenger" id="messenger">
       <aside class="sidebar">
         <div class="sidebar-top"><a class="brand" href="#"><span class="brand-symbol">m</span> melli</a><div class="sidebar-top-actions"><button class="icon-btn" id="themeToggleBtn" type="button" title="Переключить тему">☀</button><button class="icon-btn" id="newChatBtn" title="Новый чат">＋</button></div></div>
@@ -77,6 +78,14 @@
         <section class="composer-card" id="postComposer"><div class="composer-user"><div class="social-avatar" id="composerAvatar">M</div><strong id="composerName">Твой профиль</strong></div><textarea id="postText" maxlength="2000" placeholder="Что нового?"></textarea><div class="composer-preview" id="imagePreview"></div><div class="composer-bottom"><label class="attach-post">▧ Фото<input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><span id="postCounter">0 / 2000</span><button class="primary-btn" id="publishPost">Опубликовать →</button></div></section>
         <div id="feedPosts" class="post-list"><div class="social-loading">Загружаем ленту…</div></div></div>
       </section>
+
+      <section class="social-view hidden" id="marketView" aria-label="Маркет">
+        <div class="market-shell">
+          <div class="market-heading"><div><p class="eyebrow">MELLI MARKETPLACE</p><h1>Маркет</h1><p>Находи оформление, которое подходит именно тебе.</p></div><div class="market-balance"><span>✦</span><strong>0 MelliX</strong></div></div>
+          <div class="market-search-row"><label class="market-search"><span>⌕</span><input id="marketSearch" type="search" placeholder="Поиск товаров и авторов"></label><select id="marketSort" aria-label="Сортировка"><option value="popular">Сначала популярное</option><option value="new">Сначала новое</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option></select></div>
+          <div class="market-layout"><aside class="market-filters"><div class="filter-title">Категории</div><label><input type="radio" name="marketCategory" value="all" checked> Всё оформление</label><label><input type="radio" name="marketCategory" value="covers"> Обложки</label><label><input type="radio" name="marketCategory" value="avatars"> Аватары</label><label><input type="radio" name="marketCategory" value="frames"> Рамки</label><label><input type="radio" name="marketCategory" value="backgrounds"> Фоны</label><label><input type="radio" name="marketCategory" value="decor"> Украшения</label><div class="filter-divider"></div><div class="filter-title">Цена в MelliX</div><div class="market-price-fields"><input id="marketMinPrice" type="number" min="0" placeholder="От"><input id="marketMaxPrice" type="number" min="0" placeholder="До"></div><label class="market-check"><input id="marketFreeOnly" type="checkbox"> Бесплатные</label><button id="marketReset" class="market-reset" type="button">Сбросить фильтры</button></aside><div class="market-results"><div class="market-category-chips"><button class="active" data-market-chip="all">Все товары</button><button data-market-chip="covers">Обложки</button><button data-market-chip="avatars">Аватары</button><button data-market-chip="frames">Рамки</button><button data-market-chip="backgrounds">Фоны</button></div><div class="market-empty"><div class="market-empty-icon">✦</div><h2>Твоя следующая находка — впереди</h2><p>Маркет готовится к открытию. Здесь появятся работы авторов MELLI, которые можно будет приобрести за MelliX.</p><span>КАТАЛОГ СКОРО ОТКРОЕТСЯ</span></div></div></div>
+        </div>
+      </section>
       <section class="social-view hidden" id="profileView" aria-label="Профиль"><div class="social-view-inner profile-layout"><section id="profileRoot"><div class="social-loading">Загружаем профиль…</div></section></div></section>
       <aside class="app-rail hidden" id="bottomAppNav" aria-label="Навигация MELLI">
   <a class="rail-brand" href="#" aria-label="MELLI">m<span>·</span></a>
@@ -84,6 +93,7 @@
   <button type="button" data-view="feed" title="Лента"><span class="rail-icon">⌂</span><span>Лента</span></button>
   <button type="button" data-view="messenger" class="active" title="Мессенджер"><span class="rail-icon">▤</span><span>Чаты</span></button>
   <button type="button" data-view="profile" title="Профиль"><span class="rail-icon">◉</span><span>Профиль</span></button>
+  <button type="button" data-view="market" title="Маркет"><span class="rail-icon">◇</span><span>Маркет</span></button>
   <div class="rail-spacer"></div>
   <div class="rail-caption">YOUR SPACE</div>
 </aside>
