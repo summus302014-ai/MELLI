@@ -268,24 +268,9 @@
     $('activeStatus').classList.toggle('is-online',!!online&&!typing);
     $('activeStatus').classList.toggle('is-typing',!!typing);
   }
-  async function showPublicProfile(user){
-    if(!user)return;
-    const own=user.id===state.user?.id;
-    $('publicProfileAvatar').innerHTML=avatarMarkup(user.avatar_url,user.display_name?.[0]||'M');
-    $('publicProfileName').textContent=user.display_name||'Пользователь';
-    $('publicProfileHandle').textContent='@'+(user.username||'unknown');
-    $('publicProfileStatus').textContent=own?'Это твой профиль':(state.onlineUsers.has(user.id)?'● Сейчас в сети':'● Не в сети');
-    $('publicProfileMessageBtn').classList.toggle('hidden',own);
-    $('publicProfileModal').classList.remove('hidden');
-    $('publicProfileMessageBtn').onclick=async()=>{
-      const existing=state.chats.find(c=>c.userId===user.id);
-      if(existing){state.activeId=existing.id;renderChats();renderActive();$('messenger').classList.add('chat-open');}
-      else{
-        try{const {data,error}=await db.rpc('create_direct_chat',{target_username:user.username});if(error)throw error;await loadChats(data);$('messenger').classList.add('chat-open');}
-        catch(err){toast(readableError(err));}
-      }
-      $('publicProfileModal').classList.add('hidden');
-    };
+  function showPublicProfile(user){
+    if(!user?.username)return;
+    location.href='profile.html?user='+encodeURIComponent(user.username);
   }
   $('publicProfileClose').onclick=()=>$('publicProfileModal').classList.add('hidden');
   $('headerPerson').onclick=()=>{
