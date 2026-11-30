@@ -130,6 +130,7 @@
       if(state.chats.some(c=>c.id===msg.chat_id))loadChats(msg.chat_id);
     }).subscribe();
     setupLiveStatus();
+    window.MelliSocial?.start();
   }
   async function loadChats(preferredId){
     const {data:members,error:mErr}=await db.from('chat_members').select('chat_id,user_id').eq('user_id',state.user.id);
@@ -270,7 +271,7 @@
   }
   function showPublicProfile(user){
     if(!user?.username)return;
-    location.href='profile.html?user='+encodeURIComponent(user.username);
+    window.MelliSocial?.openProfile(user.username);
   }
   $('publicProfileClose').onclick=()=>$('publicProfileModal').classList.add('hidden');
   $('headerPerson').onclick=()=>{
