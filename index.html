@@ -78,7 +78,15 @@
         <div id="feedPosts" class="post-list"><div class="social-loading">Загружаем ленту…</div></div></div>
       </section>
       <section class="social-view hidden" id="profileView" aria-label="Профиль"><div class="social-view-inner profile-layout"><section id="profileRoot"><div class="social-loading">Загружаем профиль…</div></section></div></section>
-      <nav class="bottom-app-nav hidden" id="bottomAppNav" aria-label="Главная навигация"><button type="button" data-view="feed"><span class="nav-icon">⌂</span><span>Лента</span></button><button type="button" data-view="messenger" class="active"><span class="nav-icon">▤</span><span>Мессенджер</span></button><button type="button" data-view="profile"><span class="nav-icon">◉</span><span>Профиль</span></button></nav>
+      <aside class="app-rail hidden" id="bottomAppNav" aria-label="Навигация MELLI">
+  <a class="rail-brand" href="#" aria-label="MELLI">m<span>·</span></a>
+  <div class="rail-divider"></div>
+  <button type="button" data-view="feed" title="Лента"><span class="rail-icon">⌂</span><span>Лента</span></button>
+  <button type="button" data-view="messenger" class="active" title="Мессенджер"><span class="rail-icon">▤</span><span>Чаты</span></button>
+  <button type="button" data-view="profile" title="Профиль"><span class="rail-icon">◉</span><span>Профиль</span></button>
+  <div class="rail-spacer"></div>
+  <div class="rail-caption">YOUR SPACE</div>
+</aside>
   </div>
 
   <div class="modal-backdrop hidden" id="editorModal">
