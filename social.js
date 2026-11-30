@@ -250,8 +250,28 @@ await loadPosts('latest',profileUser.id);
 if(own){
   const postButton=$('profileWritePost');
   if(postButton)postButton.onclick=()=>{
-    setView('feed');
-    requestAnimationFrame(()=>{$('postText')?.focus();$('postComposer')?.scrollIntoView({behavior:'smooth',block:'center'});});
+    const existing=$('profileInlineComposer');
+    if(existing){existing.classList.toggle('hidden');if(!existing.classList.contains('hidden'))existing.querySelector('textarea')?.focus();return;}
+    const host=document.createElement('section');
+    host.className='composer-card profile-inline-composer';
+    host.id='profileInlineComposer';
+    host.innerHTML='<textarea id="profileInlinePostText" maxlength="2000" placeholder="Что нового?"></textarea><div class="composer-preview" id="profileInlineImagePreview"></div><div class="composer-bottom"><label class="attach-post">▧ Фото<input id="profileInlinePostImage" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><span id="profileInlinePostCounter">0 / 2000</span><button class="primary-btn" id="profileInlinePublish" type="button">Опубликовать →</button></div>';
+    $('profilePosts').before(host);
+    const textInput=$('profileInlinePostText'),fileInput=$('profileInlinePostImage');
+    textInput.addEventListener('input',()=>{$('profileInlinePostCounter').textContent=textInput.value.length+' / 2000';});
+    fileInput.addEventListener('change',()=>{const file=fileInput.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){fileInput.value='';toast('Выбери JPG, PNG или WebP до 8 МБ.');return;}$('profileInlineImagePreview').innerHTML='<img src="'+URL.createObjectURL(file)+'" alt="Предпросмотр">';});
+    $('profileInlinePublish').onclick=async()=>{
+      const content=textInput.value.trim(),file=fileInput.files?.[0]||null;
+      if(!content&&!file)return toast('Добавь текст или фотографию.');
+      const button=$('profileInlinePublish');button.disabled=true;button.textContent='Публикую…';
+      try{
+        let image_url=null;
+        if(file){const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=me.id+'/'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('melli-posts').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;image_url=db.storage.from('melli-posts').getPublicUrl(path).data.publicUrl;}
+        const ins=await db.from('posts').insert({author_id:me.id,content,image_url});if(ins.error)throw ins.error;
+        host.remove();await loadPosts('latest',profileUser.id);toast('Пост опубликован!');
+      }catch(error){toast(error.message||'Не удалось опубликовать пост.');button.disabled=false;button.textContent='Опубликовать →';}
+    };
+    textInput.focus();
   };
 }
 initProfileCat(profileUser,own,barrierColumnReady);
