@@ -14,12 +14,12 @@ header{max-width:1100px;margin:auto;padding:30px 24px 12px}.eyebrow{color:#987fc
 button{margin-top:11px;width:100%;border:0;border-radius:13px;padding:12px;background:#987bd4;color:white;font-weight:800;cursor:pointer}button:disabled{opacity:.5}.small{font-size:11px;color:#928aa0;line-height:1.45}
 .note{margin-top:18px;background:#f8f2ff;color:#796b91;padding:13px;border-radius:15px;font-size:13px;line-height:1.5}
 #cat{position:fixed;z-index:20;width:140px;height:125px;object-fit:contain;display:none;pointer-events:none;filter:drop-shadow(0 8px 7px #51406a20);will-change:left,top}
-#snatched{position:fixed;z-index:21;display:none;pointer-events:none;white-space:nowrap;padding:5px 9px;border-radius:9px;background:#fff8df;border:1px solid #efd98c;color:#59462a;font-weight:800;font-size:14px;box-shadow:0 4px 14px #4a351c22;will-change:left,top}
+#snatched{position:fixed;z-index:21;display:none;pointer-events:none;white-space:nowrap;padding:0;border:0;border-radius:0;background:transparent;color:#59462a;font-weight:800;font-size:14px;box-shadow:none;will-change:left,top}
 #catRoom{position:fixed;right:18px;bottom:18px;width:300px;height:205px;z-index:10;border:3px solid #c9b3e8;border-radius:24px 24px 18px 18px;background:linear-gradient(180deg,#f8efff 0 58%,#eadcf8 58%);box-shadow:0 12px 35px #49315c22;display:block;overflow:hidden}
 #catRoom:before{content:"";position:absolute;left:18px;right:18px;top:17px;height:5px;border-radius:8px;background:#d7c5ec;box-shadow:0 9px 0 #e7d9f4}
 .room-title{position:absolute;top:35px;left:0;right:0;text-align:center;color:#8d73b6;font-size:12px;font-weight:900;letter-spacing:.08em}
 #roomBed{position:absolute;right:14px;left:auto;bottom:16px;transform:none;width:145px;height:56px;border-radius:28px 28px 18px 18px;background:#d8c6f0;border:2px solid #c5afe4;display:flex;align-items:center;justify-content:center;color:#7a6697;font-size:11px;font-weight:800}
-#roomWord{position:absolute;right:46px;left:auto;bottom:78px;transform:none;z-index:2;white-space:nowrap;padding:6px 10px;border-radius:9px;background:#fff8df;border:1px solid #efd98c;color:#59462a;font-size:13px;font-weight:800;box-shadow:0 4px 14px #4a351c22;display:none}
+#roomWord{position:absolute;right:46px;left:auto;bottom:78px;transform:none;z-index:2;white-space:nowrap;padding:0;border:0;border-radius:0;background:transparent;color:#59462a;font-size:13px;font-weight:800;box-shadow:none;display:none}
 #roomDoor{position:absolute;right:14px;bottom:0;width:48px;height:82px;border:3px solid #b89bd9;border-bottom:0;border-radius:24px 24px 0 0;background:#e8dcf5}
 #toast{position:fixed;z-index:30;bottom:20px;left:50%;transform:translateX(-50%);background:#39334b;color:white;padding:10px 15px;border-radius:30px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}#toast.show{opacity:1}
 @media(max-width:760px){#catRoom{width:245px;height:175px;right:10px;bottom:10px}#roomBed{width:145px;height:48px}#roomWord{bottom:68px;font-size:12px}.layout{grid-template-columns:1fr}.side{position:static;grid-row:1}.pet-card{display:grid;grid-template-columns:95px 1fr;text-align:left;align-items:center}.pet-avatar{width:95px;height:90px;grid-row:span 3}.barrier,button{grid-column:1/-1}.word-grid{grid-template-columns:1fr 1fr}#cat{width:135px;height:120px}}
@@ -79,7 +79,15 @@ function showRestingCat(){
 async function prank(){
  if(busy||barrier.checked)return;
  await framesReady;
- const candidates=[...document.querySelectorAll('.word:not(.placeholder)')];if(!candidates.length)return;
+ function isWordVisible(el){
+ const style=getComputedStyle(el);
+ if(style.visibility==='hidden'||style.display==='none'||Number(style.opacity)===0)return false;
+ const range=document.createRange();
+ range.selectNodeContents(el);
+ const r=range.getBoundingClientRect();
+ return r.width>0&&r.height>0&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth;
+}
+const candidates=[...document.querySelectorAll('.word:not(.placeholder)')].filter(isWordVisible);if(!candidates.length){say('На экране нет слов, которые можно украсть!');return;}
  busy=true;btn.disabled=true;
  const target=candidates[Math.floor(Math.random()*candidates.length)],originalRect=rect(target),phrase=target.textContent;
  const placeholder=document.createElement('div');placeholder.className='word placeholder';placeholder.style.width=originalRect.width+'px';placeholder.style.height=originalRect.height+'px';target.before(placeholder);target.remove();
