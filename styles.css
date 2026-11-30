@@ -1032,3 +1032,10 @@ html body #app #marketView{bottom:54px!important}
    It moves with profile scrolling and leaves the viewport naturally. */
 #profileView #melliCatSprite{position:absolute!important}
 #profileView .melli-cat-carry{position:absolute!important}
+
+
+/* Small, low-key red button for manually previewing the cat's word theft. */
+#profileView .melli-pet-test{justify-self:start;margin-top:-7px;padding:6px 10px;border:1px solid #a84c58;border-radius:8px;background:#6f2933;color:#f2cbd0;font:600 10px/1.2 inherit;letter-spacing:.1px;opacity:.82;cursor:pointer;transition:background .18s,opacity .18s,border-color .18s}
+#profileView .melli-pet-test:hover{background:#873441;border-color:#c66a75;opacity:1}
+#profileView .melli-pet-test:active{transform:translateY(1px)}
+#profileView .melli-pet-test:focus-visible{outline:2px solid #d68a93;outline-offset:2px}
