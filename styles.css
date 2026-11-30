@@ -756,3 +756,21 @@ body{background:#17141f}
   .app-layout{grid-template-columns:minmax(0,1fr)!important}
   #bottomAppNav{display:none!important}
 }
+
+
+/* FINAL OVERRIDE: legacy app-shell rules must not re-enable the global rail
+   or offset the messenger while the dedicated messenger layout is active. */
+#app:has(.app-rail:not(.hidden)) #bottomAppNav,
+#app #bottomAppNav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#app:has(.app-rail:not(.hidden)) .app-layout{display:grid!important;grid-template-columns:310px minmax(0,1fr)!important}
+#app:has(.app-rail:not(.hidden)) .app-layout .workspace{display:block!important;position:relative!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;left:auto!important;right:auto!important}
+#app:has(.app-rail:not(.hidden)) .app-layout .workspace #messenger,
+#app .app-layout .workspace #messenger{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;margin:0!important;transform:none!important}
+@media(max-width:760px){
+  #app:has(.app-rail:not(.hidden)) .app-layout{display:block!important}
+  #app:has(.app-rail:not(.hidden)) .app-layout .context-panel{display:flex!important;width:100%!important;height:100dvh!important}
+  #app:has(.app-rail:not(.hidden)) .app-layout .workspace{display:none!important}
+  #app:has(.app-rail:not(.hidden)) .app-layout:has(#messenger.chat-open) .context-panel{display:none!important}
+  #app:has(.app-rail:not(.hidden)) .app-layout:has(#messenger.chat-open) .workspace{display:block!important}
+  #app:has(.app-rail:not(.hidden)) .app-layout .workspace #messenger{height:100dvh!important}
+}
