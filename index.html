@@ -39,7 +39,7 @@
       <aside class="sidebar">
         <div class="sidebar-top"><a class="brand" href="#"><span class="brand-symbol">m</span> melli</a><div class="sidebar-top-actions"><button class="icon-btn" id="themeToggleBtn" type="button" title="Переключить тему">☀</button><button class="icon-btn" id="newChatBtn" title="Новый чат">＋</button></div></div>
         <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов и сообщений" autocomplete="off"><button class="search-clear hidden" id="searchClearBtn" type="button" aria-label="Очистить поиск" title="Очистить поиск">×</button></div>
-        <div class="social-shortcuts"><a href="feed.html">⌂ Лента MELLI</a><a href="profile.html">◉ Мой профиль</a></div><div class="section-caption">СООБЩЕНИЯ <span id="chatCount">0</span></div>
+        <div class="section-caption">СООБЩЕНИЯ <span id="chatCount">0</span></div>
         <div class="chat-list" id="chatList"></div>
         <div class="sidebar-bottom">
           <div class="profile-mini"><div class="mini-avatar" id="myAvatar">✿</div><div class="profile-copy"><strong id="myName">Мой профиль</strong><span id="myHandle">@nickname</span></div><button class="icon-btn" id="settingsBtn" title="Выйти из аккаунта">↪</button></div>
@@ -71,6 +71,14 @@
         <div class="right-footer">MELLI · FIRST BUILD</div>
       </aside>
     </main>
+
+      <section class="social-view hidden" id="feedView" aria-label="Лента">
+        <div class="social-view-inner"><div class="feed-heading"><div><p class="eyebrow">MELLI SOCIAL</p><h1>Лента</h1></div><div class="feed-tabs"><button class="active" data-feed="following">Подписки</button><button data-feed="latest">Все посты</button></div></div>
+        <section class="composer-card" id="postComposer"><div class="composer-user"><div class="social-avatar" id="composerAvatar">M</div><strong id="composerName">Твой профиль</strong></div><textarea id="postText" maxlength="2000" placeholder="Что нового?"></textarea><div class="composer-preview" id="imagePreview"></div><div class="composer-bottom"><label class="attach-post">▧ Фото<input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><span id="postCounter">0 / 2000</span><button class="primary-btn" id="publishPost">Опубликовать →</button></div></section>
+        <div id="feedPosts" class="post-list"><div class="social-loading">Загружаем ленту…</div></div></div>
+      </section>
+      <section class="social-view hidden" id="profileView" aria-label="Профиль"><div class="social-view-inner profile-layout"><section id="profileRoot"><div class="social-loading">Загружаем профиль…</div></section></div></section>
+      <nav class="bottom-app-nav hidden" id="bottomAppNav" aria-label="Главная навигация"><button type="button" data-view="feed"><span class="nav-icon">⌂</span><span>Лента</span></button><button type="button" data-view="messenger" class="active"><span class="nav-icon">▤</span><span>Мессенджер</span></button><button type="button" data-view="profile"><span class="nav-icon">◉</span><span>Профиль</span></button></nav>
   </div>
 
   <div class="modal-backdrop hidden" id="editorModal">
@@ -150,6 +158,7 @@
   </div>
   <div class="toast" id="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="social.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
