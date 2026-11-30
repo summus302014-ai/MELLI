@@ -1026,3 +1026,9 @@ html body #app #marketView{bottom:54px!important}
 #profileView .profile-posts-head .profile-posts-heading{margin:0!important}
 #profileView .profile-write-post{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 15px;border:1px solid #795da0;border-radius:12px;background:#49365f;color:#fff;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 #profileView .profile-write-post:hover{background:#5a4374}
+
+
+/* The pet is positioned in the profile's scroll-content coordinates.
+   It moves with profile scrolling and leaves the viewport naturally. */
+#profileView #melliCatSprite{position:absolute!important}
+#profileView .melli-cat-carry{position:absolute!important}
