@@ -64,6 +64,10 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   const sprite=$('melliCatSprite'),art=$('melliPetArt'),carry=$('melliCatCarry');
   const status=$('melliPetStatus'),prize=$('melliPetPrize'),barrier=$('melliPetBarrier');
   if(!sprite||!art||!status||!carry)return;
+  // Remove stale duplicate cat sprites left by a previous profile render.
+  document.querySelectorAll('#melliCatSprite').forEach(node=>{if(node!==sprite)node.remove();});
+  sprite.removeAttribute('srcset');
+  sprite.style.display='block';
   const storageKey='melli-cat-barrier:'+ownerProfile.id;
   let barrierOn=barrierColumnReady?ownerProfile.pet_barrier_enabled===true:(own?localStorage.getItem(storageKey)==='1':true);
   let patrolActive=false;
@@ -85,7 +89,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   const frames={sit:'1.png',crouch:'3.png',runRight:['4.png','5.png'],runLeft:['7.png','6.png']};
   const allFrames=[frames.sit,frames.crouch,...frames.runRight,...frames.runLeft];
   allFrames.forEach(file=>{const img=new Image();img.src=new window.URL(file,document.baseURI).href;});
-  function setFrame(file){sprite.src=new window.URL(file,document.baseURI).href;}
+  function setFrame(file){const next=new window.URL(file,document.baseURI).href;if(sprite.src!==next)sprite.src=next;sprite.style.display='block';}
   function animate(files){
     if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
     let i=0;setFrame(files[0]);
