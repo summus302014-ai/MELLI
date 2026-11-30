@@ -69,13 +69,14 @@ function setView(view){
   $('messenger').classList.toggle('social-hidden',view!=='messenger');
   $('feedView').classList.toggle('hidden',view!=='feed');
   $('profileView').classList.toggle('hidden',view!=='profile');
+  if($('marketView'))$('marketView').classList.toggle('hidden',view!=='market');
   $('bottomAppNav').querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   if(view==='feed')loadPosts(feedMode).catch(e=>toast(e.message));
   if(view==='profile')setupProfile().catch(e=>toast(e.message||'Не удалось загрузить профиль'));
 }
 async function openProfile(username){
   if(!initialized)await start();
-  $('messenger').classList.add('social-hidden');$('feedView').classList.add('hidden');$('profileView').classList.remove('hidden');
+  $('messenger').classList.add('social-hidden');$('feedView').classList.add('hidden');$('profileView').classList.remove('hidden');if($('marketView'))$('marketView').classList.add('hidden');
   $('bottomAppNav').querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='profile'));
   activeView='profile';await setupProfile(username);
 }
