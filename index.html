@@ -1,18 +1,7 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17141f">
-  <title>MELLI — общайся по-своему</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div id="app">
-    <section class="welcome-screen auth-overlay hidden" id="welcomeScreen">
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17141f"><title>MELLI — твое пространство</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body><div id="app">    <section class="welcome-screen auth-overlay hidden" id="welcomeScreen">
       <div class="welcome-card auth-dialog"><button class="auth-close icon-btn" id="authClose" type="button" aria-label="Закрыть">×</button>
         <div class="brand-mark">m<span>·</span></div>
         <p class="eyebrow">YOUR SPACE TO TALK</p>
@@ -35,19 +24,11 @@
       <div class="welcome-decoration deco-one"></div><div class="welcome-decoration deco-two"></div>
     </section>
 
-    <header class="melli-topbar"><a class="melli-wordmark" href="#" aria-label="MELLI"><span class="melli-mark">m</span><span>MELLI</span></a><div class="melli-global-search"><span>⌕</span><input type="search" placeholder="Найти людей, публикации и товары" aria-label="Глобальный поиск"></div><div class="melli-top-actions"><button class="melli-wallet" type="button" title="Внутренняя валюта MELLI"><span class="coin-glyph">✦</span><strong>0</strong><span>MelliX</span></button><button class="melli-top-icon" type="button" aria-label="Уведомления" title="Уведомления">♧</button></div></header>
-    <main class="messenger" id="messenger">
-      <aside class="sidebar">
-        <div class="sidebar-top"><a class="brand" href="#"><span class="brand-symbol">m</span> melli</a><div class="sidebar-top-actions"><button class="icon-btn" id="themeToggleBtn" type="button" title="Переключить тему">☀</button><button class="icon-btn" id="newChatBtn" title="Новый чат">＋</button></div></div>
-        <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов и сообщений" autocomplete="off"><button class="search-clear hidden" id="searchClearBtn" type="button" aria-label="Очистить поиск" title="Очистить поиск">×</button></div>
-        <div class="section-caption">СООБЩЕНИЯ <span id="chatCount">0</span></div>
-        <div class="chat-list" id="chatList"></div>
-        <div class="sidebar-bottom">
-          <div class="profile-mini"><div class="mini-avatar" id="myAvatar">✿</div><div class="profile-copy"><strong id="myName">Мой профиль</strong><span id="myHandle">@nickname</span></div><button class="icon-btn" id="settingsBtn" title="Выйти из аккаунта">↪</button></div>
-        </div>
-      </aside>
 
-      <section class="chat-panel">
+<header class="topbar"><a class="wordmark" href="#"><span class="mark">m</span><span>MELLI</span></a><label class="global-search"><span>⌕</span><input type="search" placeholder="Найти людей, публикации и товары" aria-label="Глобальный поиск"></label><div class="top-actions"><button class="wallet" type="button"><span>✦</span><strong>0</strong><small>MelliX</small></button><button class="top-icon" type="button" aria-label="Уведомления">♧</button></div></header>
+<div class="app-layout"><aside class="app-rail" id="bottomAppNav" aria-label="Навигация MELLI"><a class="rail-brand" href="#">m</a><div class="rail-divider"></div><button type="button" data-view="feed"><span class="rail-icon">⌂</span><span>Лента</span></button><button type="button" data-view="messenger" class="active"><span class="rail-icon">▤</span><span>Чаты</span></button><button type="button" data-view="profile"><span class="rail-icon">◉</span><span>Профиль</span></button><button type="button" data-view="market"><span class="rail-icon">◇</span><span>Маркет</span></button><div class="rail-spacer"></div><div class="rail-caption">YOUR SPACE</div></aside>
+<aside class="context-panel" id="contextPanel"><div class="context-head"><a class="context-brand" href="#"><span class="context-mark">m</span><b>melli</b></a><div class="context-tools"><button class="icon-btn" id="themeToggleBtn" type="button" title="Тема">☀</button><button class="icon-btn" id="newChatBtn" type="button" title="Новый чат">＋</button></div></div><div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов и сообщений" autocomplete="off"><button class="search-clear hidden" id="searchClearBtn" type="button">×</button></div><div class="section-caption">СООБЩЕНИЯ <span id="chatCount">0</span></div><div class="chat-list" id="chatList"></div><div class="sidebar-bottom"><div class="profile-mini"><div class="mini-avatar" id="myAvatar">✿</div><div class="profile-copy"><strong id="myName">Мой профиль</strong><span id="myHandle">@nickname</span></div><button class="icon-btn" id="settingsBtn" title="Выйти из аккаунта">↪</button></div></div></aside>
+<main class="workspace"><section class="messenger" id="messenger">      <section class="chat-panel">
         <header class="chat-header">
           <button class="mobile-back icon-btn" id="mobileBackBtn" type="button" aria-label="Назад к чатам">←</button><div class="header-person profile-open-trigger" id="headerPerson" role="button" tabindex="0" title="Открыть профиль собеседника"><div class="avatar" id="activeAvatar">Л</div><div><strong id="activeName">Выбери чат</strong><span class="online-status" id="activeStatus">MELLI</span></div></div>
           <div class="header-actions"><button class="icon-btn" id="appearanceBtn" title="Тема и фон чата">◐</button><button class="icon-btn" title="Поиск в чате">⌕</button><button class="icon-btn" title="Информация">•••</button></div>
@@ -65,15 +46,7 @@
           <div class="composer-hint">Enter — отправить · Shift + Enter — новая строка</div>
         </div>
       </section>
-      <aside class="right-panel" aria-hidden="true">
-        <div class="right-top"><span class="tiny-dot"></span> MELLI SPACE</div>
-        <div class="profile-card"><div class="profile-cover"></div><div class="profile-avatar" id="rightAvatar">✿</div><h2 id="rightName">Твой профиль</h2><p id="rightHandle">@nickname</p><div class="profile-stats"><div><strong>0</strong><span>стикеров</span></div><div><strong>0</strong><span>эмодзи</span></div></div></div>
-        <div class="side-note"><div class="note-icon">✦</div><strong>Твоя переписка — твои правила</strong><p>Создавай свои стикеры и собирай наборы эмодзи. Всё самое интересное впереди.</p></div>
-        <div class="right-footer">MELLI · FIRST BUILD</div>
-      </aside>
-    </main>
-
-      <section class="social-view hidden" id="feedView" aria-label="Лента">
+</section>      <section class="social-view hidden" id="feedView" aria-label="Лента">
         <div class="social-view-inner"><div class="feed-heading"><div><p class="eyebrow">MELLI SOCIAL</p><h1>Лента</h1></div><div class="feed-tabs"><button class="active" data-feed="following">Подписки</button><button data-feed="latest">Все посты</button></div></div>
         <section class="composer-card" id="postComposer"><div class="composer-user"><div class="social-avatar" id="composerAvatar">M</div><strong id="composerName">Твой профиль</strong></div><textarea id="postText" maxlength="2000" placeholder="Что нового?"></textarea><div class="composer-preview" id="imagePreview"></div><div class="composer-bottom"><label class="attach-post">▧ Фото<input id="postImage" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><span id="postCounter">0 / 2000</span><button class="primary-btn" id="publishPost">Опубликовать →</button></div></section>
         <div id="feedPosts" class="post-list"><div class="social-loading">Загружаем ленту…</div></div></div>
@@ -87,18 +60,8 @@
         </div>
       </section>
       <section class="social-view hidden" id="profileView" aria-label="Профиль"><div class="social-view-inner profile-layout"><section id="profileRoot"><div class="social-loading">Загружаем профиль…</div></section></div></section>
-      <aside class="app-rail hidden" id="bottomAppNav" aria-label="Навигация MELLI">
-  <a class="rail-brand" href="#" aria-label="MELLI">m<span>·</span></a>
-  <div class="rail-divider"></div>
-  <button type="button" data-view="feed" title="Лента"><span class="rail-icon">⌂</span><span>Лента</span></button>
-  <button type="button" data-view="messenger" class="active" title="Мессенджер"><span class="rail-icon">▤</span><span>Чаты</span></button>
-  <button type="button" data-view="profile" title="Профиль"><span class="rail-icon">◉</span><span>Профиль</span></button>
-  <button type="button" data-view="market" title="Маркет"><span class="rail-icon">◇</span><span>Маркет</span></button>
-  <div class="rail-spacer"></div>
-  <div class="rail-caption">YOUR SPACE</div>
-</aside>
-  </div>
-
+</main></div>
+<div class="legacy-compat" aria-hidden="true"><div id="rightAvatar"></div><div id="rightName"></div><div id="rightHandle"></div><a id="myProfileLink"></a><div id="socialToast"></div><input id="peopleSearch"><div id="peopleResults"></div><button id="editBioBtn"></button><div id="bioEditor"></div><button id="saveBio"></button><div id="bioText"></div><button id="followBtn"></button><div id="profilePosts"></div></div></div>
   <div class="modal-backdrop hidden" id="editorModal">
     <section class="modal editor-modal">
       <div class="modal-head"><div><p class="eyebrow">CREATIVE STUDIO</p><h2 id="editorTitle">Создать стикер</h2></div><button class="icon-btn close-modal" data-close="editorModal">×</button></div>
@@ -175,8 +138,4 @@
     </section>
   </div>
   <div class="toast" id="toast"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="social.js"></script>
-  <script src="app.js"></script>
-</body>
-</html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="social.js"></script><script src="app.js"></script></body></html>
