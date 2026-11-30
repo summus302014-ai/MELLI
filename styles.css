@@ -1019,3 +1019,10 @@ html body #app #marketView{bottom:54px!important}
   #profileView .melli-pet-copy{grid-row:2}
   #profileView .melli-pet-status{grid-row:3}
 }
+
+
+/* Profile post action row */
+#profileView .profile-posts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 13px}
+#profileView .profile-posts-head .profile-posts-heading{margin:0!important}
+#profileView .profile-write-post{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 15px;border:1px solid #795da0;border-radius:12px;background:#49365f;color:#fff;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+#profileView .profile-write-post:hover{background:#5a4374}
