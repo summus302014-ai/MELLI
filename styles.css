@@ -423,3 +423,15 @@ body[data-theme="dark"] .voice-player.is-playing .voice-waveform i{background:li
 body[data-theme="dark"] .voice-player-bottom{color:#aaa0bb}
 body[data-theme="dark"] .voice-seek{background:linear-gradient(to right,#a48ae5 var(--played),#51465f var(--played))}
 @media(max-width:480px){.voice-player{min-width:0;width:min(290px,66vw);gap:9px;padding:9px 10px}.video-note{width:190px;height:190px}}
+
+
+/* Media messages: let the custom player be the bubble, not a bubble inside a bubble */
+#messages>.message-row:has(.voice-player),
+#messages>.message-row:has(.video-note){align-items:flex-end;gap:8px;max-width:100%}
+#messages>.message-row:has(.voice-player) .message-bubble,
+#messages>.message-row:has(.video-note) .message-bubble{width:auto;max-width:none;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible;line-height:normal}
+#messages>.message-row:has(.voice-player) .message-time,
+#messages>.message-row:has(.video-note) .message-time{flex:0 0 auto;white-space:nowrap;margin:0 2px 3px;color:#aaa}
+.video-note.is-playing .video-note-play{opacity:0!important;pointer-events:none!important}
+.video-note.is-playing:hover .video-note-play{opacity:0!important}
+.video-note:not(.is-playing) .video-note-play{opacity:1;pointer-events:auto}
