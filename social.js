@@ -58,16 +58,25 @@ function stopProfileCat(){
   if(sprite){sprite.style.display='none';sprite.style.position='absolute';}
   if(carry)carry.style.display='none';
 }
-function initProfileCat(ownerProfile,own){
+function initProfileCat(ownerProfile,own,barrierColumnReady){
   stopProfileCat();
   const generation=profileCatGeneration,root=$('profileRoot');
   const sprite=$('melliCatSprite'),art=$('melliPetArt'),carry=$('melliCatCarry');
   const status=$('melliPetStatus'),prize=$('melliPetPrize'),barrier=$('melliPetBarrier');
   if(!sprite||!art||!status||!carry)return;
   const storageKey='melli-cat-barrier:'+ownerProfile.id;
-  let barrierOn=localStorage.getItem(storageKey)==='1';
-  if(barrier){barrier.checked=barrierOn;barrier.addEventListener('change',()=>{
-    barrierOn=barrier.checked;localStorage.setItem(storageKey,barrierOn?'1':'0');
+  let barrierOn=barrierColumnReady?ownerProfile.pet_barrier_enabled===true:(own?localStorage.getItem(storageKey)==='1':true);
+  if(barrier){barrier.checked=barrierOn;barrier.addEventListener('change',async()=>{
+    const next=barrier.checked;barrier.disabled=true;
+    if(barrierColumnReady){
+      const saved=await db.from('profiles').update({pet_barrier_enabled:next}).eq('id',ownerProfile.id);
+      barrier.disabled=false;
+      if(saved.error){barrier.checked=barrierOn;toast('Не удалось сохранить барьер: '+saved.error.message);return;}
+      ownerProfile.pet_barrier_enabled=next;
+    }else{
+      localStorage.setItem(storageKey,next?'1':'0');barrier.disabled=false;
+    }
+    barrierOn=next;
     status.textContent=barrierOn?'Барьер включён — слова в безопасности.':'Барьер выключен — кошка может шалить.';
     if(barrierOn)toast('Барьер включён. Кошка пока отдыхает 🐾');
   });}
@@ -210,7 +219,7 @@ async function setupProfile(username=null){
 stopProfileCat();
 const session=await db.auth.getSession();me=session.data.session?.user||null;
 let q=db.from('profiles').select('id,username,display_name,avatar_url,bio');if(username)q=q.eq('username',username);else if(me)q=q.eq('id',me.id);else{$('profileRoot').innerHTML='<div class="social-card">Войди, чтобы открыть профиль.</div>';return;}
-const found=await q.maybeSingle();if(found.error)throw found.error;if(!found.data){$('profileRoot').innerHTML='<div class="social-card">Профиль не найден.</div>';return;}profileUser=found.data;const own=me?.id===profileUser.id;
+const found=await q.maybeSingle();if(found.error)throw found.error;if(!found.data){$('profileRoot').innerHTML='<div class="social-card">Профиль не найден.</div>';return;}profileUser=found.data;const own=me?.id===profileUser.id;const barrierResult=await db.from('profiles').select('pet_barrier_enabled').eq('id',profileUser.id).maybeSingle();const barrierColumnReady=!barrierResult.error;if(barrierColumnReady)profileUser.pet_barrier_enabled=barrierResult.data?.pet_barrier_enabled===true;else profileUser.pet_barrier_enabled=own&&localStorage.getItem('melli-cat-barrier:'+profileUser.id)==='1';
 const [followers,following,followed]=await Promise.all([db.from('follows').select('follower_id',{count:'exact',head:true}).eq('following_id',profileUser.id),db.from('follows').select('following_id',{count:'exact',head:true}).eq('follower_id',profileUser.id),me&&!own?db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle():Promise.resolve({data:null})]);
 const count=await db.from('posts').select('id',{count:'exact',head:true}).eq('author_id',profileUser.id);
 if($('myProfileLink'))$('myProfileLink').href=me?profileUrl((await db.from('profiles').select('username').eq('id',me.id).single()).data):'index.html';
@@ -218,7 +227,7 @@ $('profileRoot').innerHTML='<div class="profile-main-card"><div class="profile-c
 if(own){$('editBioBtn').onclick=()=>$('bioEditor').classList.toggle('hidden');$('saveBio').onclick=async()=>{const r=await db.from('profiles').update({bio:$('bioText').value.trim()}).eq('id',me.id);if(r.error)toast(r.error.message);else{profileUser.bio=$('bioText').value.trim();$('bioEditor').classList.add('hidden');toast('Описание обновлено');}};}
 else if(me){$('followBtn').onclick=async()=>{const exists=await db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle();if(exists.error)return toast(exists.error.message);const r=exists.data?await db.from('follows').delete().eq('follower_id',me.id).eq('following_id',profileUser.id):await db.from('follows').insert({follower_id:me.id,following_id:profileUser.id});if(r.error)toast(r.error.message);else setupProfile().catch(x=>toast(x.message));};}
 await loadPosts('latest',profileUser.id);
-initProfileCat(profileUser,own);
+initProfileCat(profileUser,own,barrierColumnReady);
 }
 
 let initialized=false,activeView='messenger';
