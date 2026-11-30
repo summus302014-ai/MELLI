@@ -89,16 +89,27 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     let i=0;setFrame(files[0]);
     if(files.length>1)profileCatFrameTimer=setInterval(()=>{i=(i+1)%files.length;setFrame(files[i]);},190);
   }
+  // The cat belongs to the profile's scrollable document, never to the viewport.
+  const profileView=$('profileView');
+  profileView.appendChild(sprite);
+  profileView.appendChild(carry);
+  function pagePoint(clientX,clientY){
+    const r=profileView.getBoundingClientRect();
+    return {x:clientX-r.left+profileView.scrollLeft,y:clientY-r.top+profileView.scrollTop};
+  }
   function homePoint(){
     const r=art.getBoundingClientRect();
-    return {x:r.left+8,y:r.top+42};
+    return pagePoint(r.left+8,r.top+42);
+  }
+  function pointForElement(rect,offsetX=-60,offsetY=-28){
+    return pagePoint(rect.left+offsetX,rect.top+offsetY);
   }
   function setPosition(x,y){
-    sprite.style.position='fixed';sprite.style.left=x+'px';sprite.style.top=y+'px';
+    sprite.style.position='absolute';sprite.style.left=x+'px';sprite.style.top=y+'px';
     sprite.style.display='block';
   }
   function mouth(x,y){
-    carry.style.left=(x+72)+'px';carry.style.top=(y+42)+'px';
+    carry.style.position='absolute';carry.style.left=(x+72)+'px';carry.style.top=(y+42)+'px';
   }
   function travel(destination,carrying,token){
     return new Promise(resolve=>{
@@ -177,7 +188,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     const startHome=homePoint();
     setPosition(startHome.x,startHome.y);setFrame(frames.sit);
     status.textContent='Кошка заметила слово и крадётся за добычей…';
-    const targetPoint={x:Math.max(4,Math.min(innerWidth-118,targetRect.left-60)),y:Math.max(72,Math.min(innerHeight-100,targetRect.top-28))};
+    const targetPoint=pointForElement(targetRect,-60,-28);
     if(!await travel(targetPoint,false,token))return;
     setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,420));
     if(token!==profileCatGeneration)return;
@@ -194,7 +205,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(token!==profileCatGeneration)return;
     if(!word.isConnected){profileCatCurrentWord=null;profileCatBusy=false;scheduleNext();return;}
     const currentRect=word.getBoundingClientRect();
-    const returnPoint={x:Math.max(4,Math.min(innerWidth-118,currentRect.left-60)),y:Math.max(72,Math.min(innerHeight-100,currentRect.top-28))};
+    const returnPoint=pointForElement(currentRect,-60,-28);
     if(!await travel(returnPoint,true,token))return;
     setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,350));
     if(token!==profileCatGeneration)return;
