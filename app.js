@@ -157,7 +157,7 @@
       const person=profiles.find(p=>p.id===other?.user_id);
       const msgs=(messages||[]).filter(m=>m.chat_id===c.id).map(m=>({id:m.id,mine:m.author_id===state.user.id,text:m.content,media:m.media_path,mediaUrl:m.media_path&&String(m.media_path).startsWith('http')?m.media_path:(signedMedia.get(m.media_path)||null),time:time(m.created_at),createdAt:m.created_at,kind:m.message_type}));
       const last=msgs[msgs.length-1];
-      return {id:c.id,userId:other?.user_id||null,name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),avatarUrl:person?.avatar_url||null,messages:msgs,preview:last?(last.kind==='image'?'📷 Фото':last.kind==='sticker'?'◇ Стикер':last.text||'Сообщение'):'Пока нет сообщений',time:last?.time||''};
+      return {id:c.id,userId:c.is_group?null:(other?.user_id||null),name:c.is_group?c.title:(person?.display_name||c.title||'Личный чат'),username:person?.username||'',avatar:(person?.display_name||c.title||'M')[0].toUpperCase(),avatarUrl:person?.avatar_url||null,messages:msgs,preview:last?(last.kind==='image'?'📷 Фото':last.kind==='sticker'?'◇ Стикер':last.text||'Сообщение'):'Пока нет сообщений',time:last?.time||''};
     });
     if(preferredId&&state.chats.some(c=>c.id===preferredId))state.activeId=preferredId;
     else if(!state.chats.some(c=>c.id===state.activeId))state.activeId=state.chats[0]?.id||null;
@@ -289,8 +289,8 @@
   }
   $('publicProfileClose').onclick=()=>$('publicProfileModal').classList.add('hidden');
   $('headerPerson').onclick=()=>{
-    const c=activeChat();if(!c)return;
-    showPublicProfile(c.userId?{id:c.userId,username:c.username,display_name:c.name,avatar_url:c.avatarUrl}:state.profile);
+    const c=activeChat();if(!c?.userId)return;
+    showPublicProfile({id:c.userId,username:c.username,display_name:c.name,avatar_url:c.avatarUrl});
   };
   $('headerPerson').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('headerPerson').click();}};
 
