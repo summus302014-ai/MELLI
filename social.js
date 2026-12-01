@@ -113,7 +113,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     const r=art.getBoundingClientRect();
     return pagePoint(r.left+8,r.top+42);
   }
-  function pointForElement(rect,offsetX=-60,offsetY=-28){
+  function pointForElement(rect,offsetX=-118,offsetY=-56){
     return pagePoint(rect.left+offsetX,rect.top+offsetY);
   }
   let catDragging=false,lastDragX=0;
@@ -165,15 +165,15 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     event.preventDefault();
     const dx=event.clientX-lastDragX;lastDragX=event.clientX;
     const p=pagePoint(event.clientX,event.clientY);
-    setPosition(p.x-59,p.y-54);
+    setPosition(p.x-118,p.y-108);
     sprite.style.setProperty('--melli-cat-tilt',Math.max(-18,Math.min(18,dx*1.8))+'deg');
   },true);
   const releaseCat=(event)=>{
     if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
     const p=pagePoint(event.clientX,event.clientY);
-    setPosition(p.x-59,p.y-54);
-    saveCatPosition(p.x-59,p.y-54);
+    setPosition(p.x-118,p.y-108);
+    saveCatPosition(p.x-118,p.y-108);
     catDragging=false;dragPointerId=null;
     sprite.classList.remove('melli-cat-held','melli-cat-landing');
     void sprite.offsetWidth;sprite.classList.add('melli-cat-landing');
@@ -188,7 +188,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   profileView.addEventListener('pointerup',releaseCat,true);
   profileView.addEventListener('pointercancel',releaseCat,true);
   function mouth(x,y){
-    carry.style.position='absolute';carry.style.left=(x+72)+'px';carry.style.top=(y+42)+'px';
+    carry.style.position='absolute';carry.style.left=(x+144)+'px';carry.style.top=(y+84)+'px';
   }
   function travel(destination,carrying,token){
     if(profileCatTravelCancel)profileCatTravelCancel();
@@ -236,7 +236,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     // Pick a fresh random destination inside the currently visible part of the profile.
     // Keep the whole 118x108 sprite inside both the profile bounds and the viewport.
     const r=profileView.getBoundingClientRect();
-    const margin=12,catWidth=118,catHeight=108;
+    const margin=12,catWidth=236,catHeight=216;
     const left=Math.max(r.left,0)+margin;
     const right=Math.min(r.right,innerWidth)-catWidth-margin;
     const top=Math.max(r.top,0)+margin;
