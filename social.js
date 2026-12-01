@@ -186,8 +186,10 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
     const target=navTargetAt(event.clientX,event.clientY);
+    const overChatList=(()=>{const list=$('chatList'),r=list?.getBoundingClientRect();return !!r&&event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom;})();
+    const overMessenger=(()=>{const panel=$('messenger'),r=panel?.getBoundingClientRect();return !!r&&event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom;})();
     let nextLayer=dragOriginLayer;
-    if(target?.dataset.view==='messenger')nextLayer=messagesArea;
+    if(target?.dataset.view==='messenger'||(dragOriginLayer===messagesArea&&(overChatList||overMessenger)))nextLayer=messagesArea;
     else if(target?.dataset.view==='profile')nextLayer=profileView;
     if(nextLayer===messagesArea){
       messagesArea.appendChild(sprite);messagesArea.appendChild(carry);catLayer=messagesArea;
@@ -211,6 +213,12 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       const home=homePoint();
       dropX=saved?.x??(home.x-118);
       dropY=saved?.y??(home.y-108);
+    }else if(catLayer===messagesArea&&(overChatList||overMessenger)){
+      // A drop on a conversation row still means "keep the cat in Messenger".
+      // The chat list is outside #messagesArea, so never use its coordinates
+      // as offsets inside the message scroller.
+      dropX=Math.max(12,Math.min(messagesArea.clientWidth-248,messagesArea.clientWidth-252));
+      dropY=Math.max(12,Math.min(messagesArea.clientHeight-228,messagesArea.clientHeight-232));
     }else{
       const p=pointInLayer(event.clientX,event.clientY,catLayer);
       dropX=p.x-118;dropY=p.y-108;
