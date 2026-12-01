@@ -102,7 +102,9 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(files.length>1)profileCatFrameTimer=setInterval(()=>{i=(i+1)%files.length;setFrame(files[i]);},190);
   }
   // The cat belongs to the profile's scrollable document, never to the viewport.
-  const profileView=$('profileView'),messagesArea=$('messagesArea'),messenger=$('messenger');
+  const profileView=$('profileView'),messagesArea=$('messagesArea'),messenger=$('messenger'),chatPanel=messenger?.querySelector('.chat-panel');
+  let messengerPillow=chatPanel?.querySelector('.melli-cat-pillow');
+  if(chatPanel&&!messengerPillow){messengerPillow=document.createElement('div');messengerPillow.className='melli-cat-pillow';messengerPillow.setAttribute('aria-hidden','true');messengerPillow.innerHTML='<span>местечко для кошки</span>';chatPanel.appendChild(messengerPillow);}
   let catLayer=profileView;
   profileView.style.position='relative';
   profileView.appendChild(sprite);
@@ -192,7 +194,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(target?.dataset.view==='messenger'||(dragOriginLayer===messagesArea&&(overChatList||overMessenger)))nextLayer=messagesArea;
     else if(target?.dataset.view==='profile')nextLayer=profileView;
     if(nextLayer===messagesArea){
-      messagesArea.appendChild(sprite);messagesArea.appendChild(carry);catLayer=messagesArea;
+      chatPanel.appendChild(sprite);chatPanel.appendChild(carry);catLayer=chatPanel;
       activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
     }else if(nextLayer===profileView){
       profileView.appendChild(sprite);profileView.appendChild(carry);catLayer=profileView;
@@ -202,23 +204,19 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     }
     let dropX,dropY;
     if(target?.dataset.view==='messenger'){
-      // The pointer is over the navigation rail, not the chat canvas.
-      // Place the cat at a visible spot inside the messages area instead
-      // of converting the rail coordinates into negative chat coordinates.
-      dropX=Math.max(12,Math.min(messagesArea.clientWidth-248, messagesArea.clientWidth-252));
-      dropY=Math.max(12,Math.min(messagesArea.clientHeight-228, messagesArea.clientHeight-232));
+      // The cat always lands on her dedicated cushion in the chat panel.
+      dropX=Math.max(12,chatPanel.clientWidth-252);
+      dropY=Math.max(12,chatPanel.clientHeight-322);
     }else if(target?.dataset.view==='profile'){
       // Return the cat to her saved profile spot (or the pet room on first visit).
       const saved=loadCatPosition();
       const home=homePoint();
       dropX=saved?.x??(home.x-118);
       dropY=saved?.y??(home.y-108);
-    }else if(catLayer===messagesArea&&(overChatList||overMessenger)){
-      // A drop on a conversation row still means "keep the cat in Messenger".
-      // The chat list is outside #messagesArea, so never use its coordinates
-      // as offsets inside the message scroller.
-      dropX=Math.max(12,Math.min(messagesArea.clientWidth-248,messagesArea.clientWidth-252));
-      dropY=Math.max(12,Math.min(messagesArea.clientHeight-228,messagesArea.clientHeight-232));
+    }else if(catLayer===chatPanel&&(overChatList||overMessenger)){
+      // Dropping onto a conversation row keeps her on the dedicated cushion.
+      dropX=Math.max(12,chatPanel.clientWidth-252);
+      dropY=Math.max(12,chatPanel.clientHeight-322);
     }else{
       const p=pointInLayer(event.clientX,event.clientY,catLayer);
       dropX=p.x-118;dropY=p.y-108;
