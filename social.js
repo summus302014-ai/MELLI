@@ -121,53 +121,56 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     sprite.style.position='absolute';sprite.style.left=x+'px';sprite.style.top=y+'px';
     sprite.style.display='block';
   }
-  // Pick the cat up by the scruff. Pointer capture keeps dragging smooth
-  // even when the pointer moves outside the sprite itself.
-  sprite.draggable=false;
-  sprite.onpointerdown=(event)=>{
-    if(event.button!==0||catDragging||profileCatBusy||generation!==profileCatGeneration)return;
+  // Use capture-phase handlers on the profile scroll area so grabbing works
+  // even if another decorative layer overlaps part of the cat.
+  let dragPointerId=null;
+  const catRectHit=(x,y)=>{
+    const r=sprite.getBoundingClientRect();
+    return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  };
+  profileView.addEventListener('pointerdown',(event)=>{
+    if(event.button!==0||catDragging||profileCatBusy||generation!==profileCatGeneration||!catRectHit(event.clientX,event.clientY))return;
     event.preventDefault();event.stopPropagation();
-    catDragging=true;patrolActive=false;
+    catDragging=true;dragPointerId=event.pointerId;patrolActive=false;
     if(profileCatTimer)clearTimeout(profileCatTimer);
     profileCatTimer=null;
     if(profileCatTravelCancel)profileCatTravelCancel();
     if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
     profileCatFrameTimer=null;
     lastDragX=event.clientX;
+    sprite.style.setProperty('pointer-events','auto','important');
+    sprite.style.setProperty('z-index','99999','important');
     setFrame(frames.grab);
     sprite.classList.remove('melli-cat-landing');
     sprite.classList.add('melli-cat-held');
-    try{sprite.setPointerCapture(event.pointerId);}catch(_){}
+    try{profileView.setPointerCapture(event.pointerId);}catch(_){}
     status.textContent='Поймала кошку за шкирку! Перетаскивай и отпусти где захочешь 😹';
-  };
-  sprite.onpointermove=(event)=>{
-    if(!catDragging)return;
+  },true);
+  profileView.addEventListener('pointermove',(event)=>{
+    if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
-    const dx=event.clientX-lastDragX;
-    lastDragX=event.clientX;
+    const dx=event.clientX-lastDragX;lastDragX=event.clientX;
     const p=pagePoint(event.clientX,event.clientY);
     setPosition(p.x-59,p.y-54);
     sprite.style.setProperty('--melli-cat-tilt',Math.max(-18,Math.min(18,dx*1.8))+'deg');
-  };
+  },true);
   const releaseCat=(event)=>{
-    if(!catDragging)return;
+    if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
     const p=pagePoint(event.clientX,event.clientY);
     setPosition(p.x-59,p.y-54);
-    catDragging=false;
-    sprite.classList.remove('melli-cat-held');
-    sprite.classList.remove('melli-cat-landing');
-    void sprite.offsetWidth;
-    sprite.classList.add('melli-cat-landing');
+    catDragging=false;dragPointerId=null;
+    sprite.classList.remove('melli-cat-held','melli-cat-landing');
+    void sprite.offsetWidth;sprite.classList.add('melli-cat-landing');
     sprite.style.removeProperty('--melli-cat-tilt');
     setFrame(frames.sit);
     status.textContent='Плюх! Кошка приземлилась прямо здесь 😼';
-    try{if(sprite.hasPointerCapture(event.pointerId))sprite.releasePointerCapture(event.pointerId);}catch(_){}
+    try{if(profileView.hasPointerCapture(event.pointerId))profileView.releasePointerCapture(event.pointerId);}catch(_){}
     if(!barrierOn)setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&!profileCatBusy)startPatrol();},5000);
     else scheduleNext(60000);
   };
-  sprite.onpointerup=releaseCat;
-  sprite.onpointercancel=releaseCat;
+  profileView.addEventListener('pointerup',releaseCat,true);
+  profileView.addEventListener('pointercancel',releaseCat,true);
   function mouth(x,y){
     carry.style.position='absolute';carry.style.left=(x+72)+'px';carry.style.top=(y+42)+'px';
   }
