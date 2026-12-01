@@ -597,7 +597,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     catLayer=profileView;window.MelliCatInMessenger=false;
     setPosition(savedCatPosition?savedCatPosition.x:home.x,savedCatPosition?savedCatPosition.y:home.y);
   }
-  syncFishRoom();
+
   if(own){
     status.textContent=barrierOn?'Барьер включён — слова в безопасности.':'Барьер выключен — кошка может иногда шалить.';
   }else{
