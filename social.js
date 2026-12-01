@@ -60,7 +60,7 @@ function stopProfileCat(){
   if(profileCatCurrentWord?.isConnected)profileCatCurrentWord.style.visibility='';
   profileCatCurrentWord=null;
   const sprite=$('melliCatSprite'),carry=$('melliCatCarry');
-  if(sprite){sprite.style.display='none';sprite.style.position='absolute';}
+  if(sprite&&sprite.parentElement?.id==='profileView'){sprite.style.display='none';sprite.style.position='absolute';}
   if(carry)carry.style.display='none';
 }
 function initProfileCat(ownerProfile,own,barrierColumnReady){
@@ -71,6 +71,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   if(!sprite||!art||!status||!carry)return;
   // Remove stale duplicate cat sprites left by a previous profile render.
   document.querySelectorAll('#melliCatSprite').forEach(node=>{if(node!==sprite)node.remove();});
+  document.querySelectorAll('#melliCatCarry').forEach(node=>{if(node!==carry)node.remove();});
   sprite.removeAttribute('srcset');
   sprite.style.display='block';
   const storageKey='melli-cat-barrier:'+ownerProfile.id;
@@ -101,14 +102,16 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(files.length>1)profileCatFrameTimer=setInterval(()=>{i=(i+1)%files.length;setFrame(files[i]);},190);
   }
   // The cat belongs to the profile's scrollable document, never to the viewport.
-  const profileView=$('profileView');
+  const profileView=$('profileView'),messagesArea=$('messagesArea'),messenger=$('messenger');
+  let catLayer=profileView;
   profileView.style.position='relative';
   profileView.appendChild(sprite);
   profileView.appendChild(carry);
-  function pagePoint(clientX,clientY){
-    const r=profileView.getBoundingClientRect();
-    return {x:clientX-r.left+profileView.scrollLeft,y:clientY-r.top+profileView.scrollTop};
+  function pointInLayer(clientX,clientY,layer=catLayer){
+    const r=layer.getBoundingClientRect();
+    return {x:clientX-r.left+layer.scrollLeft,y:clientY-r.top+layer.scrollTop};
   }
+  function pagePoint(clientX,clientY){return pointInLayer(clientX,clientY,profileView);}
   function homePoint(){
     const r=art.getBoundingClientRect();
     return pagePoint(r.left+8,r.top+42);
@@ -143,7 +146,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     const r=sprite.getBoundingClientRect();
     return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
   };
-  profileView.addEventListener('pointerdown',(event)=>{
+  document.addEventListener('pointerdown',(event)=>{
     if(event.button!==0||catDragging||(profileCatBusy&&!profileCatLock)||generation!==profileCatGeneration||!catRectHit(event.clientX,event.clientY))return;
     event.preventDefault();event.stopPropagation();
     if(profileCatBusy&&profileCatLock)profileCatTheftPatrol=false;
@@ -159,36 +162,44 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     setFrame(frames.grab);
     sprite.classList.remove('melli-cat-landing');
     sprite.classList.add('melli-cat-held');
-    try{profileView.setPointerCapture(event.pointerId);}catch(_){}
-    status.textContent='Поймала кошку за шкирку! Перетаскивай и отпусти где захочешь 😹';
+    try{sprite.setPointerCapture(event.pointerId);}catch(_){}
+    if(status)status.textContent='Поймала кошку за шкирку! Перетаскивай в мессенджер 😹';
   },true);
-  profileView.addEventListener('pointermove',(event)=>{
+  document.addEventListener('pointermove',(event)=>{
     if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
     const dx=event.clientX-lastDragX;lastDragX=event.clientX;
-    const p=pagePoint(event.clientX,event.clientY);
+    const chatRect=messagesArea.getBoundingClientRect();
+    const overChat=event.clientX>=chatRect.left&&event.clientX<=chatRect.right&&event.clientY>=chatRect.top&&event.clientY<=chatRect.bottom;
+    if(overChat&&catLayer!==messagesArea){
+      messagesArea.appendChild(sprite);messagesArea.appendChild(carry);catLayer=messagesArea;
+      activeView='messenger';revealSection('messenger');
+    }
+    const p=pointInLayer(event.clientX,event.clientY,catLayer);
     setPosition(p.x-118,p.y-108);
     sprite.style.setProperty('--melli-cat-tilt',Math.max(-18,Math.min(18,dx*1.8))+'deg');
   },true);
   const releaseCat=(event)=>{
     if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
-    const p=pagePoint(event.clientX,event.clientY);
+    const p=pointInLayer(event.clientX,event.clientY,catLayer);
     setPosition(p.x-118,p.y-108);
-    saveCatPosition(p.x-118,p.y-108);
+    if(catLayer===profileView)saveCatPosition(p.x-118,p.y-108);
     catDragging=false;dragPointerId=null;
     sprite.classList.remove('melli-cat-held','melli-cat-landing');
     void sprite.offsetWidth;sprite.classList.add('melli-cat-landing');
     sprite.style.removeProperty('--melli-cat-tilt');
     setFrame(frames.sit);
-    status.textContent='Плюх! Кошка приземлилась прямо здесь 😼';
-    try{if(profileView.hasPointerCapture(event.pointerId))profileView.releasePointerCapture(event.pointerId);}catch(_){}
-    if(profileCatBusy&&profileCatLock){setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&profileCatBusy&&profileCatLock)patrolWhileHoldingWord(generation);},5000);}
-    else if(!barrierOn)setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&!profileCatBusy)startPatrol();},5000);
-    else scheduleNext(60000);
+    if(catLayer===profileView){
+      status.textContent='Плюх! Кошка приземлилась прямо здесь 😼';
+      if(profileCatBusy&&profileCatLock){setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&profileCatBusy&&profileCatLock)patrolWhileHoldingWord(generation);},5000);}
+      else if(!barrierOn)setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&!profileCatBusy)startPatrol();},5000);
+      else scheduleNext(60000);
+    }
+    try{if(sprite.hasPointerCapture(event.pointerId))sprite.releasePointerCapture(event.pointerId);}catch(_){}
   };
-  profileView.addEventListener('pointerup',releaseCat,true);
-  profileView.addEventListener('pointercancel',releaseCat,true);
+  document.addEventListener('pointerup',releaseCat,true);
+  document.addEventListener('pointercancel',releaseCat,true);
   function mouth(x,y,direction='grab'){
     // Coordinates are measured in the displayed 236x216 sprite box.
     // The running sprites face right (4/5) or left (7/6), so their
