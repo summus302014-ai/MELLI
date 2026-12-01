@@ -117,7 +117,12 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   messagesArea?.querySelector('.melli-cat-pillow')?.remove();
   const catOverlay=document.getElementById('melliCatOverlay')||document.createElement('div');
   catOverlay.id='melliCatOverlay';if(!catOverlay.isConnected)document.body.appendChild(catOverlay);
-  let catLayer=profileView;catOverlay.appendChild(sprite);catOverlay.appendChild(carry);
+  // Keep the live sprite directly under <body>. A fixed child inside the
+  // overlay could remain visually hidden by section stacking contexts until
+  // the first drag moved it to <body>.
+  let catLayer=profileView;
+  if(sprite.parentElement!==document.body)document.body.appendChild(sprite);
+  if(carry.parentElement!==document.body)document.body.appendChild(carry);
   function pointInLayer(clientX,clientY){return {x:clientX,y:clientY};}
   function pagePoint(clientX,clientY){return {x:clientX,y:clientY};}
   function homePoint(){const r=art.getBoundingClientRect();return {x:r.left+8,y:r.top+42};}
@@ -684,7 +689,7 @@ function revealSection(view){
   if(catOverlay){
     const catInMessenger=catOverlay.dataset.room==='messenger'||window.MelliCatInMessenger===true;
     catOverlay.style.display=((catInMessenger&&view==='messenger')||(!catInMessenger&&view==='profile'))?'block':'none';
-    const catSprite=catOverlay.querySelector('#melliCatSprite');
+    const catSprite=document.getElementById('melliCatSprite');
     if(catSprite)catSprite.style.display=catOverlay.style.display==='block'?'block':'none';
   }
   if(view==='profile'){
@@ -699,7 +704,7 @@ function revealSection(view){
     requestAnimationFrame(()=>{
       if(activeView!=='profile')return;
       const overlay=document.getElementById('melliCatOverlay');
-      const cat=overlay?.querySelector('#melliCatSprite');
+      const cat=document.getElementById('melliCatSprite');
       const art=document.getElementById('melliPetArt');
       if(!overlay||!cat||!art||overlay.dataset.waitingForProfileLayout!=='1')return;
       const r=art.getBoundingClientRect();
