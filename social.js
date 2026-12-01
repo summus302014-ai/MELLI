@@ -193,6 +193,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
     const dx=event.clientX-lastDragX;lastDragX=event.clientX;
+    // Keep the scruff-grab pose (frame 9) for the entire drag.
+    setFrame(frames.grab);
     sprite.style.left=(event.clientX-118)+'px';sprite.style.top=(event.clientY-108)+'px';
     positionPetHat(event.clientX-118,event.clientY-108);
     sprite.style.setProperty('--melli-cat-tilt',Math.max(-18,Math.min(18,dx*1.8))+'deg');
@@ -672,7 +674,7 @@ function showPetOnboarding(p){
   if(liveCat)liveCat.style.display='none';if(liveHat)liveHat.style.display='none';
   document.body.classList.add('pet-onboarding-open');
   const overlay=document.createElement('div');overlay.className='pet-onboarding-backdrop';overlay.id='petOnboarding';overlay.style.zIndex='2147483647';overlay.style.pointerEvents='auto';
-  overlay.innerHTML='<section class="pet-onboarding-card"><div class="pet-onboarding-sparkle">✦</div><p class="eyebrow">MELLI PET CLUB</p><h2 id="petOnboardingTitle"></h2><p id="petOnboardingText"></p><div id="petOnboardingContent"></div><div class="pet-onboarding-actions"><button type="button" class="secondary-btn" id="petOnboardingBack">Назад</button><button type="button" class="primary-btn" id="petOnboardingNext">Начать →</button></div><div class="pet-onboarding-progress"><span id="petOnboardingProgress"></span></div></section>';
+  overlay.innerHTML='<section class="pet-onboarding-window"><div class="pet-onboarding-sparkle">✦</div><p class="eyebrow">MELLI PET CLUB</p><h2 id="petOnboardingTitle"></h2><p id="petOnboardingText"></p><div id="petOnboardingContent"></div><div class="pet-onboarding-actions"><button type="button" class="secondary-btn" id="petOnboardingBack">Назад</button><button type="button" class="primary-btn" id="petOnboardingNext">Начать →</button></div><div class="pet-onboarding-progress"><span id="petOnboardingProgress"></span></div></section>';
   document.body.appendChild(overlay);
   const titles=['Знакомься: твой питомец MELLI!','Добро пожаловать в кошачий уголок!','Как назовём котика?','Выбери комнату','Поздоровайся с котиком','Поиграй с рыбкой','Всё готово!'];
   const texts=['Это твой личный виртуальный питомец! Он живёт в комнате твоего профиля. Его можно гладить, перетаскивать, играть с ним и рыбкой, а позже наряжать в маркете. Иногда котик может шалить и воровать слова из публикаций, если выключен барьер. Имя, комната и аксессуары сохраняются за твоим аккаунтом.','Сейчас мы вместе обустроим его комнату: придумаем имя, выберем цвет и попробуем несколько действий.','Придумай имя своему пушистому другу. Его будут видеть посетители твоего профиля.','Выбери любимый цвет комнаты. Его можно будет поменять позже.','Вот он! Попробуй перетащить котика внутри этой маленькой комнаты.','А теперь перетащи рыбку — котик обожает с ней играть!','Ура! Всё готово. Твой котик будет жить в профиле, а имя и комната сохранятся за тобой.'];
