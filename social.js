@@ -103,8 +103,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   }
   // The cat belongs to the profile's scrollable document, never to the viewport.
   const profileView=$('profileView'),messagesArea=$('messagesArea'),messenger=$('messenger'),chatPanel=messenger?.querySelector('.chat-panel');
-  let messengerPillow=chatPanel?.querySelector('.melli-cat-pillow');
-  if(chatPanel&&!messengerPillow){messengerPillow=document.createElement('div');messengerPillow.className='melli-cat-pillow';messengerPillow.setAttribute('aria-hidden','true');messengerPillow.innerHTML='<span>местечко для кошки</span>';chatPanel.appendChild(messengerPillow);}
+  let messengerPillow=messagesArea?.querySelector('.melli-cat-pillow');
+  if(messagesArea&&!messengerPillow){messengerPillow=document.createElement('div');messengerPillow.className='melli-cat-pillow';messengerPillow.setAttribute('aria-hidden','true');messengerPillow.innerHTML='<span>местечко для кошки</span>';messagesArea.appendChild(messengerPillow);}
   let catLayer=profileView;
   profileView.style.position='relative';
   profileView.appendChild(sprite);
@@ -194,7 +194,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(target?.dataset.view==='messenger'||(dragOriginLayer===messagesArea&&(overChatList||overMessenger)))nextLayer=messagesArea;
     else if(target?.dataset.view==='profile')nextLayer=profileView;
     if(nextLayer===messagesArea){
-      chatPanel.appendChild(sprite);chatPanel.appendChild(carry);catLayer=chatPanel;
+      messagesArea.appendChild(sprite);messagesArea.appendChild(carry);catLayer=chatPanel;
       activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
     }else if(nextLayer===profileView){
       profileView.appendChild(sprite);profileView.appendChild(carry);catLayer=profileView;
@@ -205,8 +205,9 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     let dropX,dropY;
     if(target?.dataset.view==='messenger'){
       // The cat always lands on her dedicated cushion in the chat panel.
-      dropX=Math.max(12,chatPanel.clientWidth-252);
-      dropY=Math.max(12,chatPanel.clientHeight-322);
+      const areaRect=messagesArea.getBoundingClientRect(),panelRect=chatPanel.getBoundingClientRect();
+      dropX=areaRect.right-panelRect.left-252;
+      dropY=areaRect.bottom-panelRect.top-238;
     }else if(target?.dataset.view==='profile'){
       // Return the cat to her saved profile spot (or the pet room on first visit).
       const saved=loadCatPosition();
@@ -215,8 +216,9 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       dropY=saved?.y??(home.y-108);
     }else if(catLayer===chatPanel&&(overChatList||overMessenger)){
       // Dropping onto a conversation row keeps her on the dedicated cushion.
-      dropX=Math.max(12,chatPanel.clientWidth-252);
-      dropY=Math.max(12,chatPanel.clientHeight-322);
+      const areaRect=messagesArea.getBoundingClientRect(),panelRect=chatPanel.getBoundingClientRect();
+      dropX=areaRect.right-panelRect.left-252;
+      dropY=areaRect.bottom-panelRect.top-238;
     }else{
       const p=pointInLayer(event.clientX,event.clientY,catLayer);
       dropX=p.x-118;dropY=p.y-108;
@@ -236,11 +238,31 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       if(profileCatBusy&&profileCatLock){setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&profileCatBusy&&profileCatLock)patrolWhileHoldingWord(generation);},5000);}
       else if(!barrierOn)setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&!profileCatBusy)startPatrol();},5000);
       else scheduleNext(60000);
-    }
+    }else if(catLayer===chatPanel){startMessengerWander();}
     try{if(sprite.hasPointerCapture(event.pointerId))sprite.releasePointerCapture(event.pointerId);}catch(_){}
   };
   document.addEventListener('pointerup',releaseCat,true);
   document.addEventListener('pointercancel',releaseCat,true);
+  let messengerWanderTimer=null;
+  function startMessengerWander(){
+    if(messengerWanderTimer)clearInterval(messengerWanderTimer);
+    const wander=()=>{
+      if(catDragging||catLayer!==chatPanel||generation!==profileCatGeneration)return;
+      const area=messagesArea.getBoundingClientRect(),panel=chatPanel.getBoundingClientRect();
+      const laneLeft=area.right-panel.left-250;
+      const laneTop=area.top-panel.top+12;
+      const laneBottom=area.bottom-panel.top-224;
+      const maxY=Math.max(laneTop,laneBottom);
+      const nextX=Math.max(8,laneLeft+Math.random()*18);
+      const nextY=laneTop+Math.random()*Math.max(0,maxY-laneTop);
+      const fromX=parseFloat(sprite.style.left)||nextX,fromY=parseFloat(sprite.style.top)||nextY;
+      animate(fromX<nextX?frames.runRight:frames.runLeft);
+      sprite.style.transition='left 2.2s ease-in-out,top 2.2s ease-in-out';
+      setPosition(nextX,nextY);
+      setTimeout(()=>{if(catLayer===chatPanel&&!catDragging){sprite.style.transition='';setFrame(frames.sit);}},2300);
+    };
+    messengerWanderTimer=setInterval(wander,6500);
+  }
   function mouth(x,y,direction='grab'){
     // Coordinates are measured in the displayed 236x216 sprite box.
     // The running sprites face right (4/5) or left (7/6), so their
