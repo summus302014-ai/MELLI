@@ -712,6 +712,7 @@ function initMarket(){
   let selected=profileUser?.pet_hat||null,owned=profileUser?.pet_owned_hats||[];
   const render=()=>{
     if(!modal)return;
+    if(hatLayer){hatLayer.className='wardrobe-hat-overlay'+(selected?' melli-hat-'+selected:'');}
     const cards=modal.querySelector('#wardrobeHatList');cards.innerHTML=hats.map(h=>'<article class="wardrobe-hat-card '+(selected===h.id?'active':'')+'" data-hat="'+h.id+'"><div class="wardrobe-hat-art melli-hat-'+h.id+'"></div><strong>'+h.name+'</strong><p>'+h.desc+'</p><span>БЕСПЛАТНО</span><button type="button" data-get-hat="'+h.id+'">'+(selected===h.id?'Надето ✓':owned.includes(h.id)?'Надеть':'Забрать бесплатно')+'</button></article>').join('');
     cards.querySelectorAll('[data-get-hat]').forEach(btn=>btn.onclick=async()=>{
       const id=btn.dataset.getHat;btn.disabled=true;btn.textContent='Сохраняю…';
