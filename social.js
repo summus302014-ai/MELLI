@@ -91,7 +91,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(barrierOn){patrolActive=false;toast('Барьер включён. Кошка пока отдыхает 🐾');}
     else startPatrol();
   });}
-  const frames={sit:'1.png',crouch:'3.png',runRight:['4.png','5.png'],runLeft:['7.png','6.png']};
+  const frames={sit:'1.png',crouch:'3.png',grab:'9.png',runRight:['4.png','5.png'],runLeft:['7.png','6.png']};
   const allFrames=[frames.sit,frames.crouch,...frames.runRight,...frames.runLeft];
   allFrames.forEach(file=>{const img=new Image();img.src=new window.URL(file,document.baseURI).href;});
   function setFrame(file){const next=new window.URL(file,document.baseURI).href;if(sprite.src!==next)sprite.src=next;sprite.style.display='block';}
@@ -116,10 +116,58 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   function pointForElement(rect,offsetX=-60,offsetY=-28){
     return pagePoint(rect.left+offsetX,rect.top+offsetY);
   }
+  let catDragging=false,lastDragX=0;
   function setPosition(x,y){
     sprite.style.position='absolute';sprite.style.left=x+'px';sprite.style.top=y+'px';
     sprite.style.display='block';
   }
+  // Pick the cat up by the scruff. Pointer capture keeps dragging smooth
+  // even when the pointer moves outside the sprite itself.
+  sprite.draggable=false;
+  sprite.onpointerdown=(event)=>{
+    if(event.button!==0||catDragging||profileCatBusy||generation!==profileCatGeneration)return;
+    event.preventDefault();event.stopPropagation();
+    catDragging=true;patrolActive=false;
+    if(profileCatTimer)clearTimeout(profileCatTimer);
+    profileCatTimer=null;
+    if(profileCatTravelCancel)profileCatTravelCancel();
+    if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+    profileCatFrameTimer=null;
+    lastDragX=event.clientX;
+    setFrame(frames.grab);
+    sprite.classList.remove('melli-cat-landing');
+    sprite.classList.add('melli-cat-held');
+    try{sprite.setPointerCapture(event.pointerId);}catch(_){}
+    status.textContent='Поймала кошку за шкирку! Перетаскивай и отпусти где захочешь 😹';
+  };
+  sprite.onpointermove=(event)=>{
+    if(!catDragging)return;
+    event.preventDefault();
+    const dx=event.clientX-lastDragX;
+    lastDragX=event.clientX;
+    const p=pagePoint(event.clientX,event.clientY);
+    setPosition(p.x-59,p.y-54);
+    sprite.style.setProperty('--melli-cat-tilt',Math.max(-18,Math.min(18,dx*1.8))+'deg');
+  };
+  const releaseCat=(event)=>{
+    if(!catDragging)return;
+    event.preventDefault();
+    const p=pagePoint(event.clientX,event.clientY);
+    setPosition(p.x-59,p.y-54);
+    catDragging=false;
+    sprite.classList.remove('melli-cat-held');
+    sprite.classList.remove('melli-cat-landing');
+    void sprite.offsetWidth;
+    sprite.classList.add('melli-cat-landing');
+    sprite.style.removeProperty('--melli-cat-tilt');
+    setFrame(frames.sit);
+    status.textContent='Плюх! Кошка приземлилась прямо здесь 😼';
+    try{if(sprite.hasPointerCapture(event.pointerId))sprite.releasePointerCapture(event.pointerId);}catch(_){}
+    if(!barrierOn)setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&!profileCatBusy)startPatrol();},5000);
+    else scheduleNext(60000);
+  };
+  sprite.onpointerup=releaseCat;
+  sprite.onpointercancel=releaseCat;
   function mouth(x,y){
     carry.style.position='absolute';carry.style.left=(x+72)+'px';carry.style.top=(y+42)+'px';
   }
@@ -182,7 +230,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   }
   const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
   async function startPatrol(){
-    if(barrierOn||patrolActive||profileCatBusy||generation!==profileCatGeneration)return;
+    if(barrierOn||patrolActive||profileCatBusy||catDragging||generation!==profileCatGeneration)return;
     patrolActive=true;
     const token=generation;
     while(patrolActive&&!barrierOn&&token===profileCatGeneration&&!profileCatBusy){
@@ -274,7 +322,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     }
   }
   async function runPrank(token,force=false){
-    if(token!==profileCatGeneration||profileCatBusy)return;
+    if(token!==profileCatGeneration||profileCatBusy||catDragging)return;
     patrolActive=false;
     if((barrierOn&&!force)||$('profileView')?.classList.contains('hidden')||document.visibilityState==='hidden'){
       scheduleNext(60000);return;
