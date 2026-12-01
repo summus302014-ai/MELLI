@@ -194,6 +194,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     event.preventDefault();
     const dx=event.clientX-lastDragX;lastDragX=event.clientX;
     sprite.style.left=(event.clientX-118)+'px';sprite.style.top=(event.clientY-108)+'px';
+    positionPetHat(event.clientX-118,event.clientY-108);
     sprite.style.setProperty('--melli-cat-tilt',Math.max(-18,Math.min(18,dx*1.8))+'deg');
   },true);
   const releaseCat=(event)=>{
@@ -690,7 +691,7 @@ function showPetOnboarding(p){
     if(step===1){name=content.querySelector('#petNameInput')?.value.trim()||'';if(!name){toast('Придумай имя котику 💗');return;}}
     if(step===3&&!catTouched){toast('Сначала попробуй нажать на котика 🐾');return;}
     if(step===4&&!fishTouched){toast('Попробуй взять рыбку 🐟');return;}
-    if(step===4){
+    if(step===5){
       next.disabled=true;next.textContent='Сохраняю…';
       try{await savePetSettings({pet_name:name,pet_room_color:color,pet_onboarding_done:true});p.pet_name=name;p.pet_room_color=color;p.pet_onboarding_done=true;applyPetRoom(p);overlay.remove();toast('Кошачий уголок готов! 💗');}
       catch(e){toast('Не удалось сохранить в Supabase: '+e.message);next.disabled=false;paint();}
@@ -835,8 +836,10 @@ function setView(view){
   }
   if(view==='profile'){openProfile().catch(e=>toast(e.message||'Не удалось загрузить профиль'));return;}
   if(view==='messenger'&&window.MelliCatInMessenger){activeView='messenger';revealSection('messenger');return;}
+  if(view==='market'&&!initialized){start().then(()=>{activeView='market';revealSection('market');initMarket();}).catch(e=>toast(e.message||'Не удалось открыть маркет'));return;}
   activeView=view;revealSection(view);
   if(view==='feed')loadPosts(feedMode).catch(e=>toast(e.message));
+  if(view==='market')initMarket();
 }
 async function openProfile(username){
   if(!initialized)await start();
