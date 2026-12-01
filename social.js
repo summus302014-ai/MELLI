@@ -60,7 +60,7 @@ function stopProfileCat(){
   if(profileCatCurrentWord?.isConnected)profileCatCurrentWord.style.visibility='';
   profileCatCurrentWord=null;
   const sprite=$('melliCatSprite'),carry=$('melliCatCarry');
-  if(sprite&&sprite.parentElement?.id==='profileView'){sprite.style.display='none';sprite.style.position='absolute';}
+  if(sprite){sprite.style.display='none';sprite.style.position='fixed';}
   if(carry)carry.style.display='none';
 }
 function initProfileCat(ownerProfile,own,barrierColumnReady){
