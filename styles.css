@@ -1123,3 +1123,8 @@ html body #app #marketView{bottom:54px!important}
   display:none;position:absolute!important;z-index:31!important;pointer-events:none;white-space:nowrap;
   color:#fff0c4;text-shadow:0 1px 4px #261831;font-size:13px;font-weight:900;
 }
+
+/* Drag overlay while the cat is being carried to a navigation destination. */
+body>#melliCatSprite{display:block!important;width:236px!important;height:216px!important;object-fit:contain;position:fixed;z-index:999999!important;pointer-events:auto!important;touch-action:none;cursor:grabbing;filter:drop-shadow(0 7px 7px #100b1b66)}
+body>#melliCatSprite.melli-cat-held{animation:melli-cat-scruff-sway .34s ease-in-out infinite alternate;transform:rotate(var(--melli-cat-tilt,0deg));transform-origin:50% 20%}
+body>.melli-cat-carry{display:block!important;position:fixed!important;z-index:1000000!important;pointer-events:none;white-space:nowrap;color:#fff0c4;text-shadow:0 1px 4px #261831;font-size:13px;font-weight:900}
