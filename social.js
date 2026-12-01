@@ -296,10 +296,11 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       raf=requestAnimationFrame(tick);
     });
   }
-  // Playful fish: drag to spin it; the cat chases, catches it, and brings it home.
+  // Playful fish: smooth RAF chase and visible mouth carry.
   const fish=$('melliPetFish');
   if(fish&&own){
-    let fishHeld=false,fishPointer=null,fishChaseTimer=null,fishSpin=0,fishHome={x:0,y:0},chaseDirection='';
+    let fishHeld=false,fishPointer=null,fishSpin=0,fishHome={x:0,y:0},chaseRaf=0,carryRaf=0,chaseDirection='';
+    let fishTarget={x:0,y:0},lastChaseTime=0;
     const placeFishHome=()=>{
       if(fish.parentElement!==art)art.appendChild(fish);
       fish.classList.remove('melli-fish-carried');
@@ -319,22 +320,24 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       profileCatFrameTimer=null;
       const r=fish.getBoundingClientRect();
       fish.style.position='fixed';fish.style.left=(r.left+r.width/2-48)+'px';fish.style.top=(r.top+r.height/2-34)+'px';
-      fish.style.transform='rotate(0deg)';fishSpin=0;
-      fish.style.zIndex='100002';fish.style.cursor='grabbing';
+      fish.style.transform='rotate(0deg)';fishSpin=0;fish.style.zIndex='100002';fish.style.cursor='grabbing';
+      fishTarget={x:r.left+r.width/2,y:r.top+r.height/2};
       try{fish.setPointerCapture(event.pointerId);}catch(_){}
       if(status)status.textContent='Ой! Кошка заметила рыбку! 😼';
-      fishChaseTimer=setInterval(()=>{
-        if(!fishHeld||generation!==profileCatGeneration)return;
-        const fr=fish.getBoundingClientRect(),sx=parseFloat(sprite.style.left)||homePoint().x,sy=parseFloat(sprite.style.top)||homePoint().y;
-        const tx=fr.left+fr.width/2-118,ty=fr.top+fr.height/2-108;
-        const dx=tx-sx,dy=ty-sy,dist=Math.hypot(dx,dy),step=Math.min(34,dist);
+      const chase=(now)=>{
+        if(!fishHeld||generation!==profileCatGeneration){chaseRaf=0;return;}
+        const dt=Math.min(32,now-(lastChaseTime||now));lastChaseTime=now;
+        const sx=parseFloat(sprite.style.left)||homePoint().x,sy=parseFloat(sprite.style.top)||homePoint().y;
+        const tx=fishTarget.x-118,ty=fishTarget.y-108,dx=tx-sx,dy=ty-sy,dist=Math.hypot(dx,dy);
         if(dist>5){
           const direction=dx>=0?'right':'left';
-          // Do not restart the frame timer on every chase tick: that froze the first frame.
           if(direction!==chaseDirection){chaseDirection=direction;animate(direction==='right'?frames.runRight:frames.runLeft);}
-          setPosition(sx+dx/dist*step,sy+dy/dist*step);
+          const amount=1-Math.exp(-dt/430);
+          setPosition(sx+dx*amount,sy+dy*amount);
         }
-      },180);
+        chaseRaf=requestAnimationFrame(chase);
+      };
+      lastChaseTime=0;chaseRaf=requestAnimationFrame(chase);
     });
     fish.addEventListener('pointermove',event=>{
       if(!fishHeld||event.pointerId!==fishPointer)return;
@@ -342,36 +345,38 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       fishSpin+=(event.movementX||0)*1.5+(event.movementY||0)*.8;
       fish.style.left=(event.clientX-48)+'px';fish.style.top=(event.clientY-34)+'px';
       fish.style.transform='rotate('+fishSpin+'deg)';
+      fishTarget={x:event.clientX,y:event.clientY};
     });
     const releaseFish=async event=>{
       if(!fishHeld||event.pointerId!==fishPointer)return;
       event.preventDefault();fishHeld=false;fishPointer=null;
-      if(fishChaseTimer)clearInterval(fishChaseTimer);fishChaseTimer=null;
+      if(chaseRaf)cancelAnimationFrame(chaseRaf);chaseRaf=0;
       fish.style.cursor='grab';
       const fr=fish.getBoundingClientRect(),catchPoint={x:fr.left+fr.width/2-118,y:fr.top+fr.height/2-108};
       if(status)status.textContent='Кошка поймала рыбку! Несёт домой… 🐈';
       const token=generation;
       await travel(catchPoint,false,token);
       if(token!==profileCatGeneration)return;
-      // Move the fish into the shared overlay so it renders above the cat, at its mouth.
       catOverlay.appendChild(fish);
       fish.classList.add('melli-fish-carried');
-      fish.style.position='fixed';fish.style.display='block';fish.style.zIndex='100001';
+      fish.style.position='fixed';fish.style.display='block';fish.style.zIndex='2147483000';
       fish.style.width='66px';fish.style.maxHeight='54px';fish.style.left='0px';fish.style.top='0px';
       fish.style.transform='translate(-50%,-50%) rotate(90deg)';
       const followMouth=()=>{
+        if(token!==profileCatGeneration){cancelAnimationFrame(carryRaf);return;}
         const x=parseFloat(sprite.style.left)||0,y=parseFloat(sprite.style.top)||0;
-        fish.style.left=(x+131)+'px';fish.style.top=(y+85)+'px';
+        const dir=catchPoint.x>homePoint().x?'left':'right';
+        fish.style.left=(x+(dir==='left'?42:188))+'px';
+        fish.style.top=(y+110)+'px';
+        carryRaf=requestAnimationFrame(followMouth);
       };
       followMouth();
-      const followTimer=setInterval(followMouth,16);
       const home=homePoint();
       await travel({x:home.x-118,y:home.y-108},false,token);
-      clearInterval(followTimer);
+      if(carryRaf)cancelAnimationFrame(carryRaf);carryRaf=0;
       if(token!==profileCatGeneration)return;
       fish.style.width='92px';fish.style.maxHeight='76px';
-      setFrame(frames.sit);
-      placeFishHome();
+      setFrame(frames.sit);placeFishHome();
       if(status)status.textContent='Рыбка снова в комнате. Попробуй поймать её ещё раз! 🐟';
       if(!barrierOn)startPatrol();else scheduleNext(60000);
     };
