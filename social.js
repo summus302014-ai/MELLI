@@ -119,6 +119,10 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   function pointInLayer(clientX,clientY){return {x:clientX,y:clientY};}
   function pagePoint(clientX,clientY){return {x:clientX,y:clientY};}
   function homePoint(){const r=art.getBoundingClientRect();return {x:r.left+8,y:r.top+42};}
+  function fishRoomPoint(){
+    if(catLayer===chatPanel&&messengerPillow){const r=messengerPillow.getBoundingClientRect();return {x:r.left+r.width/2-118,y:r.top+r.height/2-108};}
+    const r=art.getBoundingClientRect();return {x:r.left+r.width*.52-118,y:r.top+r.height*.53-108};
+  }
   function pointForMouth(rect){return {x:rect.left+rect.width/2-131,y:rect.top+rect.height/2-85};}
   let catDragging=false,lastDragX=0;
   const positionStorageKey='melli-cat-position:'+ownerProfile.id;
@@ -195,6 +199,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     }else if(target?.dataset.view==='profile'){
       catLayer=profileView;saveCatLocation('profile');activeView='profile';window.MelliCatInMessenger=false;revealSection('profile');
     }
+    syncFishRoom();
     let dropX,dropY;
     if(target?.dataset.view==='messenger'){
       const r=messengerPillow?.getBoundingClientRect();
@@ -302,17 +307,20 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     let fishHeld=false,fishPointer=null,fishSpin=0,fishHome={x:0,y:0},chaseRaf=0,carryRaf=0,chaseDirection='';
     let fishTarget={x:0,y:0},lastChaseTime=0;
     const placeFishHome=()=>{
-      if(fish.parentElement!==art)art.appendChild(fish);
+      const room=catLayer===chatPanel&&messengerPillow?messengerPillow:art;
+      if(fish.parentElement!==room)room.appendChild(fish);
       fish.classList.remove('melli-fish-carried');
-      const r=art.getBoundingClientRect();
-      fishHome={x:r.left+r.width*.52-48,y:r.top+r.height*.53-34};
-      fish.style.position='absolute';fish.style.left='52%';fish.style.top='53%';
-      fish.style.transform='translate(-50%,-50%)';fish.style.display='block';fish.style.zIndex='4';
+      const r=room.getBoundingClientRect();
+      if(room===messengerPillow){fishHome={x:r.left+r.width/2-48,y:r.top+r.height/2-34};fish.style.left='50%';fish.style.top='50%';}
+      else{fishHome={x:r.left+r.width*.52-48,y:r.top+r.height*.53-34};fish.style.left='52%';fish.style.top='53%';}
+      fish.style.position='absolute';fish.style.transform='translate(-50%,-50%)';fish.style.display='block';fish.style.zIndex='4';
     };
     placeFishHome();
     fish.addEventListener('pointerdown',event=>{
       if(event.button!==0||fishHeld||generation!==profileCatGeneration)return;
       event.preventDefault();event.stopPropagation();
+      // The fish only attracts the cat when both are in the same room.
+      if((catLayer===chatPanel&&fish.parentElement!==messengerPillow)||(catLayer!==chatPanel&&fish.parentElement!==art))return;
       fishHeld=true;fishPointer=event.pointerId;patrolActive=false;chaseDirection='';
       if(profileCatTimer)clearTimeout(profileCatTimer);
       if(profileCatTravelCancel)profileCatTravelCancel();
@@ -327,7 +335,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       const chase=(now)=>{
         if(!fishHeld||generation!==profileCatGeneration){chaseRaf=0;return;}
         const dt=Math.min(32,now-(lastChaseTime||now));lastChaseTime=now;
-        const sx=parseFloat(sprite.style.left)||homePoint().x,sy=parseFloat(sprite.style.top)||homePoint().y;
+        const roomHome=fishRoomPoint();const sx=parseFloat(sprite.style.left)||roomHome.x,sy=parseFloat(sprite.style.top)||roomHome.y;
         const tx=fishTarget.x-118,ty=fishTarget.y-108,dx=tx-sx,dy=ty-sy,dist=Math.hypot(dx,dy);
         if(dist>5){
           const direction=dx>=0?'right':'left';
@@ -368,14 +376,14 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       const followMouth=()=>{
         if(token!==profileCatGeneration){cancelAnimationFrame(carryRaf);return;}
         const x=parseFloat(sprite.style.left)||0,y=parseFloat(sprite.style.top)||0;
-        const dir=catchPoint.x>homePoint().x?'left':'right';
+        const dir=catchPoint.x>fishRoomPoint().x?'left':'right';
         fish.style.left=(x+(dir==='left'?42:188))+'px';
         fish.style.top=(y+110)+'px';
         carryRaf=requestAnimationFrame(followMouth);
       };
       followMouth();
-      const home=homePoint();
-      await travel({x:home.x-118,y:home.y-108},false,token);
+      const home=fishRoomPoint();
+      await travel(home,false,token);
       if(carryRaf)cancelAnimationFrame(carryRaf);carryRaf=0;
       if(token!==profileCatGeneration)return;
       fish.style.width='92px';fish.style.maxHeight='76px';
@@ -386,6 +394,15 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     fish.addEventListener('pointerup',releaseFish);
     fish.addEventListener('pointercancel',releaseFish);
     window.addEventListener('resize',()=>{if(!fishHeld&&!fish.classList.contains('melli-fish-carried'))placeFishHome();});
+  }
+  function syncFishRoom(){
+    const fish=document.getElementById('melliPetFish');
+    if(!fish||!own||fish.classList.contains('melli-fish-carried'))return;
+    const room=catLayer===chatPanel&&messengerPillow?messengerPillow:art;
+    if(fish.parentElement!==room){room.appendChild(fish);}
+    const r=room.getBoundingClientRect();
+    fish.style.position='absolute';fish.style.left=room===messengerPillow?'50%':'52%';fish.style.top=room===messengerPillow?'50%':'53%';
+    fish.style.transform='translate(-50%,-50%)';fish.style.display='block';fish.style.zIndex='4';
   }
   function patrolPoint(){
     // Roam across the visible site viewport, never changing any section layout.
