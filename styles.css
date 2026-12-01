@@ -1292,3 +1292,15 @@ body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOv
 #petTutorialFish{z-index:3}
 
 @media(max-width:700px){.pet-onboarding-window{width:96vw;height:94vh;padding:20px;border-radius:22px}.pet-tutorial-room{height:300px}.pet-onboarding-actions{position:sticky;bottom:0;background:linear-gradient(transparent,#fff 25%);padding-top:16px}}
+
+/* Pet onboarding: visible cat sprites, correctly sized fish and cat */
+#petTutorialCat,#petTutorialChasingCat{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:250px!important;height:230px!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;z-index:5!important;pointer-events:auto;
+}
+#petTutorialFish{
+  width:88px!important;height:72px!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;z-index:7!important;
+}
+#petTutorialChasingCat{pointer-events:none!important}
