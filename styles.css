@@ -1227,4 +1227,3 @@ body>#melliFishCarryOverlay>#melliPetFish.melli-fish-carried{position:fixed!impo
 .context-panel .melli-cat-pillow #melliPetFish{position:absolute!important;left:50%!important;top:50%!important;width:68px!important;height:auto!important;max-height:48px!important;object-fit:contain;z-index:6!important;transform:translate(-50%,-50%);cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 3px 4px #17101d66)}
 
 /* Separate fish toy on the Messenger pillow. */
-.context-panel .melli-cat-pillow #melliPetFishMessenger{position:absolute!important;left:50%!important;top:50%!important;width:68px!important;height:auto!important;max-height:48px!important;object-fit:contain;z-index:6!important;transform:translate(-50%,-50%);cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;pointer-events:auto!important;filter:drop-shadow(0 3px 4px #17101d66)}
