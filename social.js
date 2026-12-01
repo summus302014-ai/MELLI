@@ -117,6 +117,19 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     return pagePoint(rect.left+offsetX,rect.top+offsetY);
   }
   let catDragging=false,lastDragX=0;
+  const positionStorageKey='melli-cat-position:'+ownerProfile.id;
+  function saveCatPosition(x=parseFloat(sprite.style.left),y=parseFloat(sprite.style.top)){
+    if(Number.isFinite(x)&&Number.isFinite(y)){
+      try{localStorage.setItem(positionStorageKey,JSON.stringify({x,y}));}catch(_){}
+    }
+  }
+  function loadCatPosition(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(positionStorageKey)||'null');
+      if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y))return saved;
+    }catch(_){}
+    return null;
+  }
   function setPosition(x,y){
     sprite.style.position='absolute';sprite.style.left=x+'px';sprite.style.top=y+'px';
     sprite.style.display='block';
@@ -159,6 +172,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     event.preventDefault();
     const p=pagePoint(event.clientX,event.clientY);
     setPosition(p.x-59,p.y-54);
+    saveCatPosition(p.x-59,p.y-54);
     catDragging=false;dragPointerId=null;
     sprite.classList.remove('melli-cat-held','melli-cat-landing');
     void sprite.offsetWidth;sprite.classList.add('melli-cat-landing');
@@ -376,7 +390,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   }
   setFrame(frames.sit);
   const home=homePoint();
-  setPosition(home.x,home.y);
+  const savedCatPosition=loadCatPosition();
+  setPosition(savedCatPosition?savedCatPosition.x:home.x,savedCatPosition?savedCatPosition.y:home.y);
   if(own){
     status.textContent=barrierOn?'Барьер включён — слова в безопасности.':'Барьер выключен — кошка может иногда шалить.';
   }else{
