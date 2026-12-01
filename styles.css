@@ -1283,3 +1283,10 @@ body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOv
 .melli-pet-name{right:42px!important;max-width:calc(100% - 80px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .melli-pet-rename{position:absolute;z-index:5;right:13px;top:37px;width:25px;height:25px;border:1px solid #ffffff55;border-radius:8px;background:#ffffff20;color:#eadcf8;font-size:14px;line-height:1;cursor:pointer}
 .melli-pet-rename:hover{background:#ffffff40}
+
+/* Prevent profile avatars from inheriting oversized pet/tutorial image rules. */
+.social-avatar,.profile-avatar,.avatar-preview,.mini-avatar,.avatar{position:relative;overflow:hidden}
+.social-avatar img,.profile-avatar img,.avatar-preview img,.mini-avatar img,.avatar img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;position:absolute;inset:0}
+#petTutorialCat,#petTutorialChasingCat{position:absolute;left:18px;top:46px;width:150px;height:145px;max-width:150px;max-height:145px;object-fit:contain;z-index:2;pointer-events:auto}
+#petTutorialChasingCat{left:10px;top:65px;width:145px;height:145px;transition:left .08s linear,top .08s linear;pointer-events:none}
+#petTutorialFish{z-index:3}
