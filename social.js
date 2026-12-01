@@ -188,8 +188,13 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   profileView.addEventListener('pointerup',releaseCat,true);
   profileView.addEventListener('pointercancel',releaseCat,true);
   function mouth(x,y){
-    // Fine-tuned for the enlarged sprite: keep the word close to the muzzle.
-    carry.style.position='absolute';carry.style.left=(x+158)+'px';carry.style.top=(y+148)+'px';
+    // Frame 9.png is rendered with object-fit:contain inside a 236x216 box.
+    // Its muzzle sits at about (131px, 85px) within that box.
+    carry.style.position='absolute';
+    carry.style.left=(x+131)+'px';
+    carry.style.top=(y+85)+'px';
+    carry.style.transform='translate(-50%,-50%)';
+    carry.style.fontSize='10px';
   }
   function travel(destination,carrying,token){
     if(profileCatTravelCancel)profileCatTravelCancel();
