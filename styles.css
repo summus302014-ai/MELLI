@@ -1293,7 +1293,7 @@ body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOv
 
 @media(max-width:700px){.pet-onboarding-window{width:96vw;height:94vh;padding:20px;border-radius:22px}.pet-tutorial-room{height:300px}.pet-onboarding-actions{position:sticky;bottom:0;background:linear-gradient(transparent,#fff 25%);padding-top:16px}}
 
-/* Pet onboarding: visible cat sprites, correctly sized fish and cat */
+/* Pet onboarding: draggable fish, visible chase, and a lively scruff pose */
 #petTutorialCat,#petTutorialChasingCat{
   display:block!important;visibility:visible!important;opacity:1!important;
   width:250px!important;height:230px!important;max-width:none!important;max-height:none!important;
@@ -1301,6 +1301,8 @@ body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOv
 }
 #petTutorialFish{
   width:88px!important;height:72px!important;max-width:none!important;max-height:none!important;
-  object-fit:contain!important;z-index:7!important;
+  object-fit:contain!important;z-index:7!important;pointer-events:auto!important;touch-action:none;
 }
-#petTutorialChasingCat{pointer-events:none!important}
+#petTutorialCat.is-held{animation:pet-tutorial-scruff .32s ease-in-out infinite alternate;transform-origin:50% 18%}
+#petTutorialChasingCat{pointer-events:none!important;z-index:6!important}
+@keyframes pet-tutorial-scruff{from{transform:rotate(-4deg) translateY(-2px)}to{transform:rotate(4deg) translateY(2px)}}
