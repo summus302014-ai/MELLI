@@ -112,14 +112,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     const sidebarBottom=contextPanel.querySelector('.sidebar-bottom');
     if(sidebarBottom)sidebarBottom.prepend(messengerPillow);else contextPanel.appendChild(messengerPillow);
   }
-  // The pillow is already present in index.html on normal loads, so add its
-  // room-specific fish independently of whether we had to create the pillow.
-  if(messengerPillow&&!messengerPillow.querySelector('#melliPetFishMessenger')){
-    const messengerFish=document.createElement('img');
-    messengerFish.id='melliPetFishMessenger';messengerFish.src='рыбка.png';
-    messengerFish.alt='Рыбка MELLI';messengerFish.draggable=false;
-    messengerPillow.appendChild(messengerFish);
-  }
+  // Messenger keeps the cat pillow only; the fish toy lives exclusively in the profile.
+  messengerPillow?.querySelector('#melliPetFishMessenger')?.remove();
   messagesArea?.querySelector('.melli-cat-pillow')?.remove();
   const catOverlay=document.getElementById('melliCatOverlay')||document.createElement('div');
   catOverlay.id='melliCatOverlay';if(!catOverlay.isConnected)document.body.appendChild(catOverlay);
@@ -396,7 +390,6 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       window.addEventListener('resize',()=>{if(!fishHeld&&!fish.classList.contains('melli-fish-carried'))placeFishHome();});
     }
     setupRoomFish($('melliPetFish'),art);
-    setupRoomFish($('melliPetFishMessenger'),messengerPillow);
   }
   function patrolPoint(){
     // Roam across the visible site viewport, never changing any section layout.
