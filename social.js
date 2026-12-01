@@ -379,12 +379,23 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     await theftPatrol;
     if(token!==profileCatGeneration||prankInterrupted)return;
     if(!word.isConnected){profileCatCurrentWord=null;profileCatBusy=false;scheduleNext();return;}
+    // First return to the room without the word. Only there does the cat
+    // unlock it, pick it up in its teeth, and carry it back to the exact spot.
+    status.textContent='Кошка возвращается в комнату за украденным словом…';
+    const returnHome=homePoint();
+    if(!await travel(returnHome,false,token))return;
+    setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,350));
+    if(token!==profileCatGeneration)return;
     const currentRect=word.getBoundingClientRect();
-    const returnPoint=pointForElement(currentRect,-60,-28);
+    const returnPoint=pointForElement(currentRect,-118,-56);
+    carry.textContent=candidate.text;
+    carry.style.display='block';
+    mouth(returnHome.x,returnHome.y);
+    hideWordLock();
     if(!await travel(returnPoint,true,token))return;
     setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,350));
     if(token!==profileCatGeneration)return;
-    word.style.visibility='';hideWordLock();carry.style.display='none';
+    word.style.visibility='';carry.style.display='none';
     if(prize){prize.textContent='';prize.classList.remove('has-prize');}
     status.textContent='Вернула слово на место и снова отдыхает 😺';
     const homeAgain=homePoint();
