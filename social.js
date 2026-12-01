@@ -663,35 +663,35 @@ async function savePetSettings(values){
 }
 function showPetOnboarding(p){
   if(!me||me.id!==p.id)return;
-  const overlay=document.createElement('div');overlay.className='pet-onboarding-backdrop';overlay.id='petOnboarding';
+  const overlay=document.createElement('div');overlay.className='pet-onboarding-backdrop';overlay.id='petOnboarding';overlay.style.zIndex='2147483647';overlay.style.pointerEvents='auto';
   overlay.innerHTML='<section class="pet-onboarding-card"><div class="pet-onboarding-sparkle">✦</div><p class="eyebrow">MELLI PET CLUB</p><h2 id="petOnboardingTitle">Добро пожаловать в кошачий уголок!</h2><p id="petOnboardingText">У тебя появился собственный пушистый друг. Давай познакомимся?</p><div id="petOnboardingContent"></div><div class="pet-onboarding-actions"><button type="button" class="secondary-btn" id="petOnboardingBack" disabled>Назад</button><button type="button" class="primary-btn" id="petOnboardingNext">Начать →</button></div><div class="pet-onboarding-progress"><span id="petOnboardingProgress"></span></div></section>';
   document.body.appendChild(overlay);
-  const titles=['Добро пожаловать!','Как назовём котика?','Выбери комнату','Познакомься с котиком','Поиграй с рыбкой','Всё готово!'];
-  const texts=['У тебя появился собственный пушистый друг. Давай познакомимся?','Это имя будет отображаться рядом с его лежанкой.','Выбери любимый цвет комнаты. Его можно будет поменять позже.','Попробуй нажать на котика или аккуратно перетащить его.','А теперь попробуй взять рыбку — котик сразу обратит на неё внимание!','Твой котик уже обживается. Все настройки сохранены в твоём профиле MELLI.'];
+  const titles=['Знакомься: твой питомец MELLI!','Добро пожаловать в кошачий уголок!','Как назовём котика?','Выбери комнату','Познакомься с котиком','Поиграй с рыбкой','Всё готово!'];
+  const texts=['Это твой личный виртуальный питомец! Он живёт в комнате твоего профиля: его можно гладить, перетаскивать, играть с рыбкой, а позже наряжать в маркете. Иногда котик даже может шалить и воровать слова из публикаций, если выключен барьер. Имя, комната и аксессуары будут сохраняться за твоим аккаунтом.','Теперь давай настроим его уголок. Сначала придумаем имя, выберем комнату и попробуем несколько забавных действий.','Как его будут звать? Имя увидят посетители твоего профиля.','Выбери любимый цвет комнаты. Его можно будет поменять позже.','Попробуй нажать на котика или аккуратно перетащить его.','А теперь попробуй взять рыбку — котик сразу обратит на неё внимание!','Всё готово! Твой котик уже обживается. Настройки сохраняются в твоём профиле MELLI.'];
   const colors=[['Лавандовая','#f1e8ff'],['Розовая','#ffe8f1'],['Мятная','#e4f6ed'],['Голубая','#e5f1ff'],['Персиковая','#fff0e2']];
   let step=0,name=p.pet_name||'',color=p.pet_room_color||'#f1e8ff',catTouched=false,fishTouched=false;
   const content=overlay.querySelector('#petOnboardingContent'),next=overlay.querySelector('#petOnboardingNext'),back=overlay.querySelector('#petOnboardingBack');
   const paint=()=>{
     overlay.querySelector('#petOnboardingTitle').textContent=titles[step];overlay.querySelector('#petOnboardingText').textContent=texts[step];
-    back.disabled=step===0;next.textContent=step===5?'Готово 💗':step===4?'Завершить →':'Дальше →';
+    back.disabled=step===0;next.textContent=step===6?'Готово 💗':step===5?'Завершить →':'Дальше →';
     overlay.querySelector('#petOnboardingProgress').style.width=((step+1)/6*100)+'%';
-    if(step===1)content.innerHTML='<label class="pet-name-label">Имя котика<input id="petNameInput" maxlength="20" placeholder="Например, Плюша" value="'+esc(name)+'"></label>';
-    else if(step===2)content.innerHTML='<div class="pet-room-options">'+colors.map(([label,value])=>'<button type="button" class="pet-room-choice '+(color===value?'selected':'')+'" data-color="'+value+'"><i style="background:'+value+'"></i>'+label+'</button>').join('')+'</div>';
-    else if(step===3)content.innerHTML='<div class="pet-tutorial-tip">🐾 Нажми на котика в комнате, чтобы поздороваться!</div>';
-    else if(step===4)content.innerHTML='<div class="pet-tutorial-tip">🐟 Найди рыбку рядом с лежанкой и перетащи её!</div>';
-    else if(step===5)content.innerHTML='<div class="pet-tutorial-finish">✨ '+esc(name||'Твой котик')+' готов исследовать MELLI!</div>';
+    if(step===2){content.innerHTML='<label class="pet-name-label" for="petNameInput">Имя котика<input id="petNameInput" type="text" autocomplete="off" maxlength="20" placeholder="Например, Плюша" value="'+esc(name)+'"></label>';const nameInput=content.querySelector('#petNameInput');nameInput.disabled=false;nameInput.readOnly=false;nameInput.style.pointerEvents='auto';nameInput.addEventListener('input',()=>{name=nameInput.value;});setTimeout(()=>nameInput.focus(),30);}
+    else if(step===3)content.innerHTML='<div class="pet-room-options">'+colors.map(([label,value])=>'<button type="button" class="pet-room-choice '+(color===value?'selected':'')+'" data-color="'+value+'"><i style="background:'+value+'"></i>'+label+'</button>').join('')+'</div>';
+    else if(step===4)content.innerHTML='<div class="pet-tutorial-tip">🐾 Нажми на котика в комнате, чтобы поздороваться!</div>';
+    else if(step===5)content.innerHTML='<div class="pet-tutorial-tip">🐟 Найди рыбку рядом с лежанкой и перетащи её!</div>';
+    else if(step===6)content.innerHTML='<div class="pet-tutorial-finish">✨ '+esc(name||'Твой котик')+' готов исследовать MELLI!</div>';
     else content.innerHTML='<div class="pet-onboarding-emoji">🐱💗</div>';
     content.querySelectorAll('[data-color]').forEach(btn=>btn.onclick=()=>{color=btn.dataset.color;paint();});
   };
   const cat=document.getElementById('melliCatSprite'),fish=document.getElementById('melliPetFish');
-  const catHandler=()=>{if(step===3){catTouched=true;next.disabled=false;content.innerHTML='<div class="pet-tutorial-tip">Ура! Котик рад знакомству 😻 Нажми «Дальше».</div>'; }};
-  const fishHandler=()=>{if(step===4){fishTouched=true;next.disabled=false;content.innerHTML='<div class="pet-tutorial-tip">Рыбка поймана! Котик доволен 🐟 Нажми «Дальше».</div>'; }};
+  const catHandler=()=>{if(step===4){catTouched=true;next.disabled=false;content.innerHTML='<div class="pet-tutorial-tip">Ура! Котик рад знакомству 😻 Нажми «Дальше».</div>'; }};
+  const fishHandler=()=>{if(step===5){fishTouched=true;next.disabled=false;content.innerHTML='<div class="pet-tutorial-tip">Рыбка поймана! Котик доволен 🐟 Нажми «Дальше».</div>'; }};
   cat?.addEventListener('pointerdown',catHandler);fish?.addEventListener('pointerdown',fishHandler);
   next.onclick=async()=>{
-    if(step===1){name=content.querySelector('#petNameInput')?.value.trim()||'';if(!name){toast('Придумай имя котику 💗');return;}}
-    if(step===3&&!catTouched){toast('Сначала попробуй нажать на котика 🐾');return;}
-    if(step===4&&!fishTouched){toast('Попробуй взять рыбку 🐟');return;}
-    if(step===5){
+    if(step===2){name=content.querySelector('#petNameInput')?.value.trim()||'';if(!name){toast('Придумай имя котику 💗');return;}}
+    if(step===4&&!catTouched){toast('Сначала попробуй нажать на котика 🐾');return;}
+    if(step===5&&!fishTouched){toast('Попробуй взять рыбку 🐟');return;}
+    if(step===6){
       next.disabled=true;next.textContent='Сохраняю…';
       try{await savePetSettings({pet_name:name,pet_room_color:color,pet_onboarding_done:true});p.pet_name=name;p.pet_room_color=color;p.pet_onboarding_done=true;applyPetRoom(p);overlay.remove();toast('Кошачий уголок готов! 💗');}
       catch(e){toast('Не удалось сохранить в Supabase: '+e.message);next.disabled=false;paint();}
