@@ -198,9 +198,25 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     }else{
       dragOriginLayer.appendChild(sprite);dragOriginLayer.appendChild(carry);catLayer=dragOriginLayer;
     }
-    const p=pointInLayer(event.clientX,event.clientY,catLayer);
-    setPosition(p.x-118,p.y-108);
-    if(catLayer===profileView)saveCatPosition(p.x-118,p.y-108);
+    let dropX,dropY;
+    if(target?.dataset.view==='messenger'){
+      // The pointer is over the navigation rail, not the chat canvas.
+      // Place the cat at a visible spot inside the messages area instead
+      // of converting the rail coordinates into negative chat coordinates.
+      dropX=Math.max(12,Math.min(messagesArea.clientWidth-248, messagesArea.clientWidth-252));
+      dropY=Math.max(12,Math.min(messagesArea.clientHeight-228, messagesArea.clientHeight-232));
+    }else if(target?.dataset.view==='profile'){
+      // Return the cat to her saved profile spot (or the pet room on first visit).
+      const saved=loadCatPosition();
+      const home=homePoint();
+      dropX=saved?.x??(home.x-118);
+      dropY=saved?.y??(home.y-108);
+    }else{
+      const p=pointInLayer(event.clientX,event.clientY,catLayer);
+      dropX=p.x-118;dropY=p.y-108;
+    }
+    setPosition(dropX,dropY);
+    if(catLayer===profileView)saveCatPosition(dropX,dropY);
     sprite.style.position='absolute';
     catDragging=false;dragPointerId=null;
     sprite.classList.remove('melli-cat-held','melli-cat-landing');
