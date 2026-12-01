@@ -108,9 +108,17 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   let messengerPillow=contextPanel?.querySelector('.melli-cat-pillow');
   if(contextPanel&&!messengerPillow){
     messengerPillow=document.createElement('div');messengerPillow.className='melli-cat-pillow';
-    messengerPillow.setAttribute('aria-hidden','true');messengerPillow.innerHTML='<span>кошачья подушка</span><img id="melliPetFishMessenger" src="рыбка.png" alt="Рыбка MELLI" draggable="false">';
+    messengerPillow.setAttribute('aria-hidden','true');
     const sidebarBottom=contextPanel.querySelector('.sidebar-bottom');
     if(sidebarBottom)sidebarBottom.prepend(messengerPillow);else contextPanel.appendChild(messengerPillow);
+  }
+  // The pillow is already present in index.html on normal loads, so add its
+  // room-specific fish independently of whether we had to create the pillow.
+  if(messengerPillow&&!messengerPillow.querySelector('#melliPetFishMessenger')){
+    const messengerFish=document.createElement('img');
+    messengerFish.id='melliPetFishMessenger';messengerFish.src='рыбка.png';
+    messengerFish.alt='Рыбка MELLI';messengerFish.draggable=false;
+    messengerPillow.appendChild(messengerFish);
   }
   messagesArea?.querySelector('.melli-cat-pillow')?.remove();
   const catOverlay=document.getElementById('melliCatOverlay')||document.createElement('div');
@@ -597,6 +605,9 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     catLayer=profileView;window.MelliCatInMessenger=false;
     setPosition(savedCatPosition?savedCatPosition.x:home.x,savedCatPosition?savedCatPosition.y:home.y);
   }
+  // Keep the cat visible only in the room it belongs to and only while that
+  // MELLI section is open. The fixed overlay must not cover other sections.
+  catOverlay.style.display=((savedLocation==='messenger'&&activeView==='messenger')||(savedLocation!=='messenger'&&activeView==='profile'))?'block':'none';
 
   if(own){
     status.textContent=barrierOn?'Барьер включён — слова в безопасности.':'Барьер выключен — кошка может иногда шалить.';
@@ -667,6 +678,11 @@ function revealSection(view){
   feed.classList.toggle('hidden',view!=='feed');
   profileView.classList.toggle('hidden',view!=='profile');
   if(market)market.classList.toggle('hidden',view!=='market');
+  const catOverlay=document.getElementById('melliCatOverlay');
+  if(catOverlay){
+    const catInMessenger=window.MelliCatInMessenger===true;
+    catOverlay.style.display=((catInMessenger&&view==='messenger')||(!catInMessenger&&view==='profile'))?'block':'none';
+  }
   if(view==='profile'){
     profileView.style.setProperty('display','block','important');
     profileView.style.setProperty('visibility','visible','important');
