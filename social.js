@@ -137,31 +137,14 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   // Use capture-phase handlers on the profile scroll area so grabbing works
   // even if another decorative layer overlaps part of the cat.
   let dragPointerId=null;
-  let prankInterrupted=false,resolvePrankWait=null;
-  function interruptPrankForPickup(){
-    if(!profileCatBusy)return;
-    prankInterrupted=true;
-    profileCatTheftPatrol=false;
-    if(resolvePrankWait){resolvePrankWait();resolvePrankWait=null;}
-    if(profileCatTravelCancel){profileCatTravelCancel();profileCatTravelCancel=null;}
-    if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
-    profileCatFrameTimer=null;
-    if(profileCatCurrentWord?.isConnected)profileCatCurrentWord.style.visibility='';
-    profileCatCurrentWord=null;
-    profileCatBusy=false;
-    carry.style.display='none';carry.textContent='';
-    if(profileCatLock){profileCatLock.remove();profileCatLock=null;}
-    if(prize){prize.textContent='';prize.classList.remove('has-prize');}
-    status.textContent='Кошку поймали за шкирку! Слово пришлось вернуть 😹';
-  }
   const catRectHit=(x,y)=>{
     const r=sprite.getBoundingClientRect();
     return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
   };
   profileView.addEventListener('pointerdown',(event)=>{
-    if(event.button!==0||catDragging||generation!==profileCatGeneration||!catRectHit(event.clientX,event.clientY))return;
+    if(event.button!==0||catDragging||(profileCatBusy&&!profileCatLock)||generation!==profileCatGeneration||!catRectHit(event.clientX,event.clientY))return;
     event.preventDefault();event.stopPropagation();
-    interruptPrankForPickup();
+    if(profileCatBusy&&profileCatLock)profileCatTheftPatrol=false;
     catDragging=true;dragPointerId=event.pointerId;patrolActive=false;
     if(profileCatTimer)clearTimeout(profileCatTimer);
     profileCatTimer=null;
@@ -198,7 +181,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     setFrame(frames.sit);
     status.textContent='Плюх! Кошка приземлилась прямо здесь 😼';
     try{if(profileView.hasPointerCapture(event.pointerId))profileView.releasePointerCapture(event.pointerId);}catch(_){}
-    if(!barrierOn)setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&!profileCatBusy)startPatrol();},5000);
+    if(profileCatBusy&&profileCatLock){setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&profileCatBusy&&profileCatLock)patrolWhileHoldingWord(generation);},5000);}
+    else if(!barrierOn)setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&!profileCatBusy)startPatrol();},5000);
     else scheduleNext(60000);
   };
   profileView.addEventListener('pointerup',releaseCat,true);
@@ -349,6 +333,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     while(profileCatTheftPatrol&&token===profileCatGeneration){
       await wait(5000);
       if(!profileCatTheftPatrol||token!==profileCatGeneration)break;
+      if(catDragging)continue;
       const ok=await travel(patrolPoint(),false,token);
       if(!ok||!profileCatTheftPatrol)break;
       if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
