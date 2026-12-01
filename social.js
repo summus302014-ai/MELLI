@@ -102,6 +102,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   }
   // The cat belongs to the profile's scrollable document, never to the viewport.
   const profileView=$('profileView');
+  profileView.style.position='relative';
   profileView.appendChild(sprite);
   profileView.appendChild(carry);
   function pagePoint(clientX,clientY){
@@ -241,16 +242,13 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(profileCatTimer)clearTimeout(profileCatTimer);
     profileCatTimer=setTimeout(()=>runPrank(generation),delay);
   }
-  function showWordLock(rect){
+  function showWordLock(){
     if(profileCatLock)profileCatLock.remove();
-    const p=pagePoint(rect.left,rect.top);
     profileCatLock=document.createElement('span');
     profileCatLock.className='melli-cat-word-lock';
     profileCatLock.textContent='🔒';
     profileCatLock.setAttribute('aria-label','Слово временно украдено кошкой');
-    profileView.appendChild(profileCatLock);
-    profileCatLock.style.left=p.x+'px';
-    profileCatLock.style.top=p.y+'px';
+    art.appendChild(profileCatLock);
   }
   function hideWordLock(){
     if(profileCatLock)profileCatLock.remove();
@@ -296,7 +294,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(!await travel(home,true,token))return;
     if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
     profileCatFrameTimer=null;setFrame(frames.sit);carry.style.display='none';
-    showWordLock(targetRect);
+    showWordLock();
     if(prize){prize.textContent='«'+candidate.text+'»';prize.classList.add('has-prize');}
     status.textContent='Слово под замком! Кошка гуляет, а через минуту вернётся за ним.';
     const theftPatrol=patrolWhileHoldingWord(token);
