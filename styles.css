@@ -1030,6 +1030,7 @@ html body #app #marketView{bottom:54px!important}
 
 /* The pet is positioned in the profile's scroll-content coordinates.
    It moves with profile scrolling and leaves the viewport naturally. */
+#profileView{position:relative!important}
 #profileView #melliCatSprite{position:absolute!important}
 #profileView .melli-cat-carry{position:absolute!important}
 
@@ -1042,7 +1043,7 @@ html body #app #marketView{bottom:54px!important}
 
 
 /* Lock marker stays at the stolen word's original place in the profile page. */
-#profileView .melli-cat-word-lock{position:absolute!important;z-index:12;display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:8px;background:#241b30;border:1px solid #d2ad65;box-shadow:0 3px 12px #120d1b88;font-size:15px;line-height:1;pointer-events:none;animation:melli-lock-pop .22s ease-out}
+#profileView .melli-cat-word-lock{position:absolute!important;z-index:6;right:12px;bottom:66px;display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:8px;background:#241b30;border:1px solid #d2ad65;box-shadow:0 3px 12px #120d1b88;font-size:15px;line-height:1;pointer-events:none;animation:melli-lock-pop .22s ease-out}
 @keyframes melli-lock-pop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
 
 
