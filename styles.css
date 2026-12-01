@@ -1205,3 +1205,7 @@ body>.melli-cat-carry{display:block!important;position:fixed!important;z-index:1
 /* MELLI fish toy — draggable and spin-ready in the pet room. */
 #profileView #melliPetFish{position:absolute;z-index:4;left:52%;top:53%;width:92px;height:auto;max-height:76px;object-fit:contain;transform:translate(-50%,-50%);cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 5px 5px #17101d66);transition:filter .15s}
 #profileView #melliPetFish:active{filter:drop-shadow(0 8px 8px #17101d88) brightness(1.05)}
+
+
+/* Keep the fish visibly tucked in the cat's mouth while it carries it home. */
+#melliCatOverlay>#melliPetFish.melli-fish-carried{position:fixed!important;z-index:100001!important;width:66px!important;height:auto!important;max-height:54px!important;display:block!important;pointer-events:none!important;object-fit:contain;filter:drop-shadow(0 4px 5px #17101d88)}
