@@ -1108,3 +1108,18 @@ html body #app #marketView{bottom:54px!important}
 #profileView #melliCatSprite.melli-cat-landing{animation:melli-cat-land .28s ease-out}
 @keyframes melli-cat-scruff-sway{from{translate:-2px 0;rotate:-3deg}to{translate:2px 2px;rotate:3deg}}
 @keyframes melli-cat-land{0%{translate:0 -12px;scale:.98}65%{translate:0 5px;scale:1.02}100%{translate:0 0;scale:1}}
+
+
+/* The shared MELLI cat can be dragged from the profile into the chat timeline. */
+#messenger #messagesArea{position:relative}
+#messenger #messagesArea #melliCatSprite{
+  display:block!important;position:absolute!important;width:236px!important;height:216px!important;
+  object-fit:contain;z-index:30!important;pointer-events:auto!important;touch-action:none;
+  cursor:grab;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 7px 7px #100b1b66);
+}
+#messenger #messagesArea #melliCatSprite.melli-cat-held{cursor:grabbing;z-index:99999!important;animation:melli-cat-scruff-sway .34s ease-in-out infinite alternate;transform:rotate(var(--melli-cat-tilt,0deg));transform-origin:50% 20%}
+#messenger #messagesArea #melliCatSprite.melli-cat-landing{animation:melli-cat-land .28s ease-out}
+#messenger #messagesArea .melli-cat-carry{
+  display:none;position:absolute!important;z-index:31!important;pointer-events:none;white-space:nowrap;
+  color:#fff0c4;text-shadow:0 1px 4px #261831;font-size:13px;font-weight:900;
+}
