@@ -365,8 +365,17 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       const speed=Math.hypot(fishThrowVelocity.x,fishThrowVelocity.y);
       if(speed>.42){
         let vx=Math.max(-1.65,Math.min(1.65,fishThrowVelocity.x*1.35)),vy=Math.max(-1.8,Math.min(1.8,fishThrowVelocity.y*1.35));
-        let px=parseFloat(fish.style.left)||event.clientX-48,py=parseFloat(fish.style.top)||event.clientY-34,angle=fishSpin,start=performance.now(),last=start;
-        await new Promise(resolve=>{const fly=now=>{const dt=Math.min(32,now-last);last=now;px+=vx*dt;py+=vy*dt;vy+=.0022*dt;vx*=.997;angle+=dt*.42;fish.style.left=px+'px';fish.style.top=py+'px';fish.style.transform='rotate('+angle+'deg)';if(now-start<620&&py<innerHeight-65&&px<innerWidth-45&&px> -10){requestAnimationFrame(fly);}else resolve();};requestAnimationFrame(fly);});
+        const fishW=fish.getBoundingClientRect().width||92,fishH=fish.getBoundingClientRect().height||68;
+        const minX=8,maxX=Math.max(8,innerWidth-fishW-8),minY=64,maxY=Math.max(64,innerHeight-fishH-18);
+        let px=Math.max(minX,Math.min(maxX,parseFloat(fish.style.left)||event.clientX-48)),py=Math.max(minY,Math.min(maxY,parseFloat(fish.style.top)||event.clientY-34)),angle=fishSpin,start=performance.now(),last=start;
+        await new Promise(resolve=>{const fly=now=>{
+          const dt=Math.min(32,now-last);last=now;px+=vx*dt;py+=vy*dt;vy+=.0022*dt;vx*=.997;angle+=dt*.42;
+          // Softly bounce off the viewport edges instead of letting the fish fly off-screen.
+          if(px<minX){px=minX;vx=Math.abs(vx)*.58;}else if(px>maxX){px=maxX;vx=-Math.abs(vx)*.58;}
+          if(py<minY){py=minY;vy=Math.abs(vy)*.48;}else if(py>maxY){py=maxY;vy=-Math.abs(vy)*.48;}
+          fish.style.left=px+'px';fish.style.top=py+'px';fish.style.transform='rotate('+angle+'deg)';
+          if(now-start<620){requestAnimationFrame(fly);}else resolve();
+        };requestAnimationFrame(fly);});
       }
       lastFishPointer=null;fish.style.transform='translate(-50%,-50%) rotate(90deg)';
       const fr=fish.getBoundingClientRect(),catchPoint={x:fr.left+fr.width/2-118,y:fr.top+fr.height/2-108};
