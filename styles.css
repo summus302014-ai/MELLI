@@ -1183,3 +1183,15 @@ body>.melli-cat-carry{display:block!important;position:fixed!important;z-index:1
  #messenger .messages-area .melli-cat-pillow{right:12px;bottom:8px;width:174px;height:52px}
  #messenger .messages-area>#melliCatSprite{width:168px!important;height:154px!important}
 }
+
+
+/* Global roaming cat overlay: the pet never participates in chat layout. */
+#melliCatOverlay{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:visible}
+#melliCatOverlay>#melliCatSprite{display:block!important;position:fixed!important;width:236px!important;height:216px!important;object-fit:contain;pointer-events:auto!important;touch-action:none;cursor:grab;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 7px 7px #100b1b66);z-index:9999!important}
+#melliCatOverlay>#melliCatSprite.melli-cat-held{cursor:grabbing;z-index:100000!important;animation:melli-cat-scruff-sway .34s ease-in-out infinite alternate;transform:rotate(var(--melli-cat-tilt,0deg));transform-origin:50% 20%}
+#melliCatOverlay>.melli-cat-carry{display:block!important;position:fixed!important;z-index:100001!important;pointer-events:none;white-space:nowrap;color:#fff0c4;text-shadow:0 1px 4px #261831;font-size:13px;font-weight:900}
+.context-panel{position:relative!important}
+.context-panel .melli-cat-pillow{flex:0 0 62px;min-height:62px;margin:0 14px 10px;padding:0 10px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;border-radius:20px;background:radial-gradient(ellipse at 50% 25%,#f8dff0 0%,#d9b8e9 55%,#a98acb 100%);border:2px solid #f8eafa;box-shadow:inset 0 6px 10px #fff9,0 5px 13px #120d1b55;color:#684c80;font-size:9px;font-weight:800;letter-spacing:.3px;pointer-events:none}
+.context-panel .melli-cat-pillow:before,.context-panel .melli-cat-pillow:after{content:"";position:absolute;top:13px;width:11px;height:11px;border-radius:50%;background:#fff9;box-shadow:0 0 0 3px #ffffff22}
+.context-panel .melli-cat-pillow:before{left:24px}.context-panel .melli-cat-pillow:after{right:24px}
+@media(max-width:650px){.context-panel .melli-cat-pillow{flex-basis:54px;min-height:54px;margin:0 10px 7px;font-size:8px}}
