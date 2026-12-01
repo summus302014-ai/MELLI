@@ -684,9 +684,20 @@ function showPetOnboarding(p){
   const finish=()=>{window.MelliPetOnboardingActive=false;document.body.classList.remove('pet-onboarding-open');overlay.remove();if(liveCat)liveCat.style.display='block';if(liveHat)liveHat.style.display='';if(window.MelliResumeCatPatrol)window.MelliResumeCatPatrol();};
   const drag=(el,field,done)=>{
     let held=false,ox=0,oy=0;
-    el.addEventListener('pointerdown',e=>{e.preventDefault();held=true;const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;el.setPointerCapture(e.pointerId);el.classList.add('is-held');if(el.id==='petTutorialCat')el.src='9.png';});
-    el.addEventListener('pointermove',e=>{if(!held)return;const r=field.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;el.style.left=Math.max(0,Math.min(r.width-w,e.clientX-r.left-ox))+'px';el.style.top=Math.max(0,Math.min(r.height-h,e.clientY-r.top-oy))+'px';});
-    const up=()=>{if(!held)return;held=false;el.classList.remove('is-held');if(el.id==='petTutorialCat')el.src='1.png';done();};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+    el.addEventListener('pointerdown',e=>{
+      e.preventDefault();held=true;
+      const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;
+      el.setPointerCapture(e.pointerId);el.classList.add('is-held');
+      if(el.id==='petTutorialCat'){el.src='9.png';el.style.display='block';el.style.opacity='1';el.style.visibility='visible';}
+    });
+    el.addEventListener('pointermove',e=>{
+      if(!held)return;
+      const r=field.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+      el.style.left=Math.max(0,Math.min(r.width-w,e.clientX-r.left-ox))+'px';
+      el.style.top=Math.max(0,Math.min(r.height-h,e.clientY-r.top-oy))+'px';
+    });
+    const up=()=>{if(!held)return;held=false;el.classList.remove('is-held');if(el.id==='petTutorialCat')el.src='1.png';done();};
+    el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   };
   const paint=()=>{
     overlay.querySelector('#petOnboardingTitle').textContent=titles[step];overlay.querySelector('#petOnboardingText').textContent=texts[step];
@@ -698,15 +709,48 @@ function showPetOnboarding(p){
     else if(step===5){
       content.innerHTML='<div class="pet-tutorial-room pet-tutorial-fish-room" id="petTutorialFishRoom"><span class="pet-tutorial-room-label">ИГРУШКИ КОТИКА</span><span class="pet-tutorial-bed"></span><img id="petTutorialChasingCat" src="1.png" alt="Котик бежит за рыбкой" draggable="false"><img id="petTutorialFish" src="рыбка.png" alt="Перетащи рыбку" draggable="false"><span class="pet-tutorial-hint">Перетащи рыбку — котик побежит за ней! 🐟</span></div>';
       const room=content.querySelector('#petTutorialFishRoom'),fish=content.querySelector('#petTutorialFish'),chaser=content.querySelector('#petTutorialChasingCat');
-      let chaseFrame=0,chaseTimer=null;
-      // Use the complete running cycle rather than mixing in idle/crouch poses.
-       const chaseFrames=['4.png','5.png','6.png','7.png'];
-      const animateChaser=()=>{chaser.src=chaseFrames[chaseFrame++%chaseFrames.length];};
-      const stopChase=()=>{if(chaseTimer)clearInterval(chaseTimer);chaseTimer=null;chaser.src='1.png';};
-      drag(fish,room,()=>{fishTouched=true;stopChase();content.querySelector('.pet-tutorial-hint').textContent='Котик догнал рыбку! 😻';next.disabled=false;});
-      fish.addEventListener('pointerdown',()=>{chaser.src='2.png';if(chaseTimer)clearInterval(chaseTimer);chaseTimer=setInterval(animateChaser,150);});
-      fish.addEventListener('pointermove',e=>{if(!e.buttons)return;const fr=fish.getBoundingClientRect(),rr=room.getBoundingClientRect();const x=Math.max(0,Math.min(rr.width-150,fr.left-rr.left-130));const y=Math.max(30,Math.min(rr.height-160,fr.top-rr.top-8));chaser.style.left=x+'px';chaser.style.top=y+'px';});
-      fish.addEventListener('pointerup',stopChase);fish.addEventListener('pointercancel',stopChase);
+      let chaseTimer=null,chaseFrame=0,lastFishX=0,chaseDirection='right',catchTimer=null;
+      const rightFrames=['4.png','5.png'],leftFrames=['6.png','7.png'];
+      const paintChaser=()=>{const frames=chaseDirection==='right'?rightFrames:leftFrames;chaser.src=frames[chaseFrame++%frames.length];};
+      const stopRun=()=>{if(chaseTimer)clearInterval(chaseTimer);chaseTimer=null;};
+      fish.addEventListener('pointerdown',e=>{
+        if(catchTimer)clearTimeout(catchTimer);
+        const fr=fish.getBoundingClientRect(),rr=room.getBoundingClientRect();
+        lastFishX=fr.left-rr.left;chaseDirection='right';chaseFrame=0;
+        chaser.style.transition='none';chaser.style.display='block';chaser.style.opacity='1';chaser.style.visibility='visible';
+        chaser.style.left=Math.max(0,lastFishX-190)+'px';
+        chaser.style.top=Math.max(35,Math.min(rr.height-245,fr.top-rr.top-45))+'px';
+        paintChaser();stopRun();chaseTimer=setInterval(paintChaser,170);
+      });
+      fish.addEventListener('pointermove',e=>{
+        if(!e.buttons)return;
+        const fr=fish.getBoundingClientRect(),rr=room.getBoundingClientRect(),fishX=fr.left-rr.left;
+        const dx=fishX-lastFishX;
+        if(Math.abs(dx)>1){chaseDirection=dx>=0?'right':'left';chaseFrame=0;lastFishX=fishX;}
+        const catW=250,catH=230;
+        const x=Math.max(0,Math.min(rr.width-catW,fishX-(chaseDirection==='right'?190:-90)));
+        const y=Math.max(35,Math.min(rr.height-catH,fr.top-rr.top-55));
+        chaser.style.left=x+'px';chaser.style.top=y+'px';paintChaser();
+      });
+      const catchFish=()=>{
+        stopRun();
+        const fr=fish.getBoundingClientRect(),rr=room.getBoundingClientRect();
+        const targetX=Math.max(0,Math.min(rr.width-250,fr.left-rr.left-95));
+        const targetY=Math.max(35,Math.min(rr.height-230,fr.top-rr.top-65));
+        const currentX=parseFloat(chaser.style.left)||0;
+        chaseDirection=targetX>=currentX?'right':'left';chaseFrame=0;
+        chaser.style.transition='left .42s ease,top .42s ease';
+        chaser.style.left=targetX+'px';chaser.style.top=targetY+'px';
+        paintChaser();chaseTimer=setInterval(paintChaser,170);
+        catchTimer=setTimeout(()=>{
+          stopRun();chaser.style.transition='none';chaser.src='1.png';
+          fish.style.opacity='0';fish.style.pointerEvents='none';
+          fishTouched=true;content.querySelector('.pet-tutorial-hint').textContent='Котик догнал и поймал рыбку! 😻';
+          next.disabled=false;
+        },460);
+      };
+      fish.addEventListener('pointerup',catchFish);
+      fish.addEventListener('pointercancel',catchFish);
     }
     else if(step===6)content.innerHTML='<div class="pet-tutorial-finish">✨ '+esc(name||'Твой котик')+' готов исследовать MELLI!</div>';
     else content.innerHTML='<div class="pet-onboarding-emoji">🐱💗</div>';
