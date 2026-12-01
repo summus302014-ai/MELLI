@@ -122,6 +122,9 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   function pointForMouth(rect){return {x:rect.left+rect.width/2-131,y:rect.top+rect.height/2-85};}
   let catDragging=false,lastDragX=0;
   const positionStorageKey='melli-cat-position:'+ownerProfile.id;
+  const locationStorageKey='melli-cat-location:'+ownerProfile.id;
+  function saveCatLocation(location){try{localStorage.setItem(locationStorageKey,location);}catch(_){}}
+  function loadCatLocation(){try{return localStorage.getItem(locationStorageKey)||'profile';}catch(_){return 'profile';}}
   function saveCatPosition(x=parseFloat(sprite.style.left),y=parseFloat(sprite.style.top)){
     if(Number.isFinite(x)&&Number.isFinite(y)){
       try{localStorage.setItem(positionStorageKey,JSON.stringify({x,y}));}catch(_){}
@@ -191,9 +194,9 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(target?.dataset.view==='messenger'||(dragOriginLayer===messagesArea&&(overChatList||overMessenger)))nextLayer=messagesArea;
     else if(target?.dataset.view==='profile')nextLayer=profileView;
     if(target?.dataset.view==='messenger'||overChatList||overMessenger){
-      catLayer=chatPanel;activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
+      catLayer=chatPanel;saveCatLocation('messenger');activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
     }else if(target?.dataset.view==='profile'){
-      catLayer=profileView;activeView='profile';window.MelliCatInMessenger=false;revealSection('profile');
+      catLayer=profileView;saveCatLocation('profile');activeView='profile';window.MelliCatInMessenger=false;revealSection('profile');
     }
     let dropX,dropY;
     if(target?.dataset.view==='messenger'||overChatList){
@@ -464,7 +467,15 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   setFrame(frames.sit);
   const home=homePoint();
   const savedCatPosition=loadCatPosition();
-  setPosition(savedCatPosition?savedCatPosition.x:home.x,savedCatPosition?savedCatPosition.y:home.y);
+  const savedLocation=own?loadCatLocation():'profile';
+  if(savedLocation==='messenger'){
+    catLayer=chatPanel;window.MelliCatInMessenger=true;
+    setPosition(savedCatPosition?savedCatPosition.x:Math.max(12,innerWidth-270),savedCatPosition?savedCatPosition.y:Math.max(72,innerHeight-270));
+    startMessengerWander();
+  }else{
+    catLayer=profileView;window.MelliCatInMessenger=false;
+    setPosition(savedCatPosition?savedCatPosition.x:home.x,savedCatPosition?savedCatPosition.y:home.y);
+  }
   if(own){
     status.textContent=barrierOn?'Барьер включён — слова в безопасности.':'Барьер выключен — кошка может иногда шалить.';
   }else{
@@ -493,6 +504,7 @@ if(own){$('editBioBtn').onclick=()=>$('bioEditor').classList.toggle('hidden');$(
 else if(me){$('followBtn').onclick=async()=>{const exists=await db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle();if(exists.error)return toast(exists.error.message);const r=exists.data?await db.from('follows').delete().eq('follower_id',me.id).eq('following_id',profileUser.id):await db.from('follows').insert({follower_id:me.id,following_id:profileUser.id});if(r.error)toast(r.error.message);else setupProfile().catch(x=>toast(x.message));};}
 await loadPosts('latest',profileUser.id);
 if(own){
+  initProfileCat(profileUser,own,barrierColumnReady);
   const head=$('profileView').querySelector('.profile-posts-head');
   // Remove the old one-off "Write a post" action; the composer is always inline.
   head.querySelectorAll('button,a').forEach(el=>{
@@ -518,7 +530,6 @@ if(own){
     }catch(error){toast(error.message||'Не удалось опубликовать пост.');button.disabled=false;button.textContent='Опубликовать →';}
   };
 }
-initProfileCat(profileUser,own,barrierColumnReady);
 }
 
 let initialized=false,activeView='messenger';
@@ -526,6 +537,7 @@ async function start(){
   if(!initialized){await setupFeed();initialized=true;}
   const nav=$('bottomAppNav');if(nav)nav.classList.remove('hidden');
   setView('messenger');
+  if(me&&!$('melliCatSprite'))setupProfile().catch(e=>console.warn('MELLI pet startup:',e));
 }
 function revealSection(view){
   const messenger=$('messenger'),feed=$('feedView'),profileView=$('profileView'),market=$('marketView');
