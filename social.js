@@ -597,8 +597,17 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   catLayer=profileView;
   catOverlay.dataset.room='profile';
   window.MelliCatInMessenger=false;
-  setPosition(home.x,home.y);
-  // Keep the cat hidden outside its own section; it will be waiting in Profile.
+  // Profile can be initialized while its panel is hidden (e.g. startup opens
+  // Messenger first). In that case art.getBoundingClientRect() is zero-sized,
+  // so defer the home position until Profile has actually been laid out.
+  const profileIsLaidOut=art.getBoundingClientRect().width>0&&art.getBoundingClientRect().height>0;
+  if(profileIsLaidOut){
+    setPosition(home.x,home.y);
+    catOverlay.dataset.waitingForProfileLayout='0';
+  }else{
+    catOverlay.dataset.waitingForProfileLayout='1';
+    setPosition(12,72);
+  }
   catOverlay.style.display=activeView==='profile'?'block':'none';
   sprite.style.display='block';
 
@@ -685,6 +694,20 @@ function revealSection(view){
     profileView.style.setProperty('position','fixed','important');
     profileView.style.setProperty('inset','0 0 54px 0','important');
     profileView.style.setProperty('overflow-y','auto','important');
+    // Once the hidden profile has layout dimensions, put the waiting cat in
+    // its actual room instead of leaving it at the temporary top-left point.
+    requestAnimationFrame(()=>{
+      if(activeView!=='profile')return;
+      const overlay=document.getElementById('melliCatOverlay');
+      const cat=overlay?.querySelector('#melliCatSprite');
+      const art=document.getElementById('melliPetArt');
+      if(!overlay||!cat||!art||overlay.dataset.waitingForProfileLayout!=='1')return;
+      const r=art.getBoundingClientRect();
+      if(r.width<1||r.height<1)return;
+      cat.style.left=(r.left+8)+'px';cat.style.top=(r.top+42)+'px';
+      cat.style.display='block';overlay.style.display='block';
+      overlay.dataset.waitingForProfileLayout='0';
+    });
   }else{
     profileView.style.removeProperty('display');
     profileView.style.removeProperty('visibility');
