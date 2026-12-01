@@ -1231,8 +1231,8 @@ body>#melliFishCarryOverlay>#melliPetFish.melli-fish-carried{position:fixed!impo
 
 /* MELLI pet onboarding */
 .pet-onboarding-backdrop{position:fixed;inset:0;z-index:2147483000;background:rgba(31,22,44,.58);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px}
-.pet-onboarding-card{width:min(470px,100%);background:linear-gradient(145deg,#fff,#fbf5ff);border:1px solid #fff;border-radius:28px;padding:30px;box-shadow:0 28px 90px #17102455;text-align:center;color:#342b43}
-.pet-onboarding-sparkle{font-size:38px;color:#a78be2}.pet-onboarding-card h2{font-size:25px;line-height:1.2;margin:8px 0}.pet-onboarding-card>p:not(.eyebrow){color:#8e829b;font-size:13px;line-height:1.6}
+.pet-onboarding-window{width:min(1040px,96vw);height:min(820px,92vh);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(145deg,#fff,#fbf5ff);border:1px solid #fff;border-radius:32px;padding:clamp(24px,4vw,48px);box-shadow:0 32px 110px #17102466;text-align:center;color:#342b43;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+.pet-onboarding-sparkle{font-size:38px;color:#a78be2}.pet-onboarding-window h2{font-size:25px;line-height:1.2;margin:8px 0}.pet-onboarding-window>p:not(.eyebrow){color:#8e829b;font-size:13px;line-height:1.6}
 .pet-onboarding-emoji{font-size:62px;padding:12px}.pet-onboarding-actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}.pet-onboarding-actions button{min-height:42px;padding:0 18px}.pet-onboarding-actions button:disabled{opacity:.4}
 .pet-onboarding-progress{height:5px;border-radius:9px;background:#eee8f5;margin-top:20px;overflow:hidden}.pet-onboarding-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b99be9,#f2a9c8);transition:width .25s}
 .pet-name-label{display:grid;gap:8px;text-align:left;font-size:12px;color:#756b83}.pet-name-label input{height:46px;border:1px solid #e8dff1;border-radius:13px;padding:0 14px;font:inherit;background:#fff}
@@ -1265,19 +1265,19 @@ body>#melliFishCarryOverlay>#melliPetFish.melli-fish-carried{position:fixed!impo
 
 /* Ensure the onboarding dialog always receives pointer and keyboard input above pet sprites. */
 .pet-onboarding-backdrop{z-index:2147483647!important;pointer-events:auto!important;isolation:isolate}
-.pet-onboarding-card,.pet-onboarding-card *{pointer-events:auto}
-.pet-onboarding-card input{position:relative;z-index:2;display:block;width:100%;min-width:0;box-sizing:border-box;pointer-events:auto!important;user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation}
+.pet-onboarding-window,.pet-onboarding-window *{pointer-events:auto}
+.pet-onboarding-window input{position:relative;z-index:2;display:block;width:100%;min-width:0;box-sizing:border-box;pointer-events:auto!important;user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation}
 
 /* Isolated onboarding tutorial and readable inputs */
-.pet-onboarding-card input,.pet-name-label input{color:#352b43!important;background:#fff!important;caret-color:#8068c1!important;font-size:15px!important;font-weight:600}
+.pet-onboarding-window input,.pet-name-label input{color:#352b43!important;background:#fff!important;caret-color:#8068c1!important;font-size:15px!important;font-weight:600}
 .pet-name-label input::placeholder{color:#b4a9bd!important;opacity:1}
 body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOverlay{display:none!important}
-.pet-tutorial-room{position:relative;height:230px;max-width:440px;margin:12px auto 0;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#e9ddf7 0%,#f6efff 72%,#d7c6e8 72%,#d7c6e8 100%);border:1px solid #e3d6f1;touch-action:pan-y}
+.pet-tutorial-room{position:relative;height:390px;max-width:780px;margin:12px auto 0;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#e9ddf7 0%,#f6efff 72%,#d7c6e8 72%,#d7c6e8 100%);border:1px solid #e3d6f1;touch-action:pan-y}
 .pet-tutorial-room-label{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:2px;color:#8e7aa7;font-weight:900}
 .pet-tutorial-bed{position:absolute;right:18px;bottom:14px;width:115px;height:36px;border-radius:24px 24px 12px 12px;background:#c5a9df;border:2px solid #a98ac8}
 .pet-tutorial-bed:after{content:"";position:absolute;left:12px;right:12px;top:6px;height:13px;border-radius:12px;background:#e5d4f2}
-#petTutorialCat{position:absolute;left:18px;top:46px;width:150px;height:145px;object-fit:contain;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none}
-#petTutorialFish{position:absolute;left:24px;top:105px;width:88px;height:70px;object-fit:contain;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none}
+#petTutorialCat{position:absolute;left:28px;top:76px;width:220px;height:215px;object-fit:contain;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none}
+#petTutorialFish{position:absolute;left:38px;top:175px;width:128px;height:100px;object-fit:contain;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none}
 #petTutorialCat.is-held,#petTutorialFish.is-held{cursor:grabbing;filter:drop-shadow(0 5px 5px #6c4a8b55)}
 .pet-tutorial-hint{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:10px;font-weight:800;color:#826b9b;pointer-events:none}
 .melli-pet-name{right:42px!important;max-width:calc(100% - 80px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1290,3 +1290,5 @@ body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOv
 #petTutorialCat,#petTutorialChasingCat{position:absolute;left:18px;top:46px;width:150px;height:145px;max-width:150px;max-height:145px;object-fit:contain;z-index:2;pointer-events:auto}
 #petTutorialChasingCat{left:10px;top:65px;width:145px;height:145px;transition:left .08s linear,top .08s linear;pointer-events:none}
 #petTutorialFish{z-index:3}
+
+@media(max-width:700px){.pet-onboarding-window{width:96vw;height:94vh;padding:20px;border-radius:22px}.pet-tutorial-room{height:300px}.pet-onboarding-actions{position:sticky;bottom:0;background:linear-gradient(transparent,#fff 25%);padding-top:16px}}
