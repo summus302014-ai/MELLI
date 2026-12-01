@@ -1267,3 +1267,19 @@ body>#melliFishCarryOverlay>#melliPetFish.melli-fish-carried{position:fixed!impo
 .pet-onboarding-backdrop{z-index:2147483647!important;pointer-events:auto!important;isolation:isolate}
 .pet-onboarding-card,.pet-onboarding-card *{pointer-events:auto}
 .pet-onboarding-card input{position:relative;z-index:2;display:block;width:100%;min-width:0;box-sizing:border-box;pointer-events:auto!important;user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation}
+
+/* Isolated onboarding tutorial and readable inputs */
+.pet-onboarding-card input,.pet-name-label input{color:#352b43!important;background:#fff!important;caret-color:#8068c1!important;font-size:15px!important;font-weight:600}
+.pet-name-label input::placeholder{color:#b4a9bd!important;opacity:1}
+body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOverlay{display:none!important}
+.pet-tutorial-room{position:relative;height:230px;max-width:440px;margin:12px auto 0;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#e9ddf7 0%,#f6efff 72%,#d7c6e8 72%,#d7c6e8 100%);border:1px solid #e3d6f1;touch-action:pan-y}
+.pet-tutorial-room-label{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:2px;color:#8e7aa7;font-weight:900}
+.pet-tutorial-bed{position:absolute;right:18px;bottom:14px;width:115px;height:36px;border-radius:24px 24px 12px 12px;background:#c5a9df;border:2px solid #a98ac8}
+.pet-tutorial-bed:after{content:"";position:absolute;left:12px;right:12px;top:6px;height:13px;border-radius:12px;background:#e5d4f2}
+#petTutorialCat{position:absolute;left:18px;top:46px;width:150px;height:145px;object-fit:contain;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none}
+#petTutorialFish{position:absolute;left:24px;top:105px;width:88px;height:70px;object-fit:contain;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none}
+#petTutorialCat.is-held,#petTutorialFish.is-held{cursor:grabbing;filter:drop-shadow(0 5px 5px #6c4a8b55)}
+.pet-tutorial-hint{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:10px;font-weight:800;color:#826b9b;pointer-events:none}
+.melli-pet-name{right:42px!important;max-width:calc(100% - 80px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.melli-pet-rename{position:absolute;z-index:5;right:13px;top:37px;width:25px;height:25px;border:1px solid #ffffff55;border-radius:8px;background:#ffffff20;color:#eadcf8;font-size:14px;line-height:1;cursor:pointer}
+.melli-pet-rename:hover{background:#ffffff40}
