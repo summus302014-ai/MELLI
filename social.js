@@ -188,9 +188,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   profileView.addEventListener('pointerup',releaseCat,true);
   profileView.addEventListener('pointercancel',releaseCat,true);
   function mouth(x,y){
-    // The enlarged sprite has transparent padding above its visible face;
-    // place the word lower and slightly forward, at the actual mouth level.
-    carry.style.position='absolute';carry.style.left=(x+166)+'px';carry.style.top=(y+174)+'px';
+    // Fine-tuned for the enlarged sprite: keep the word close to the muzzle.
+    carry.style.position='absolute';carry.style.left=(x+158)+'px';carry.style.top=(y+148)+'px';
   }
   function travel(destination,carrying,token){
     if(profileCatTravelCancel)profileCatTravelCancel();
