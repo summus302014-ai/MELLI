@@ -189,12 +189,14 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   };
   profileView.addEventListener('pointerup',releaseCat,true);
   profileView.addEventListener('pointercancel',releaseCat,true);
-  function mouth(x,y){
-    // Frame 9.png is rendered with object-fit:contain inside a 236x216 box.
-    // Its muzzle sits at about (131px, 85px) within that box.
+  function mouth(x,y,direction='grab'){
+    // Coordinates are measured in the displayed 236x216 sprite box.
+    // The running sprites face right (4/5) or left (7/6), so their
+    // muzzle positions differ from the upright grab frame (9).
+    const offset=direction==='right'?{x:188,y:110}:direction==='left'?{x:42,y:112}:{x:131,y:85};
     carry.style.position='absolute';
-    carry.style.left=(x+131)+'px';
-    carry.style.top=(y+85)+'px';
+    carry.style.left=(x+offset.x)+'px';
+    carry.style.top=(y+offset.y)+'px';
     carry.style.transform='translate(-50%,-50%)';
     carry.style.fontSize='10px';
   }
@@ -223,14 +225,16 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
         finish(false);
       };
       profileCatTravelCancel=cancel;
-      // Keep the grab frame while carrying so the word stays at the known muzzle position.
-      animate(carrying?[frames.grab]:run);
+      // While carrying, keep the normal running animation (4/5 or 7/6)
+      // and follow the muzzle position for the matching direction.
+      const carryDirection=to.x>=from.x?'right':'left';
+      animate(run);
       const started=performance.now(),duration=1900;
       function tick(now){
         if(cancelled||token!==profileCatGeneration){finish(false);return;}
         const t=Math.min(1,(now-started)/duration),ease=t*t*(3-2*t);
         const x=from.x+(to.x-from.x)*ease,y=from.y+(to.y-from.y)*ease;
-        setPosition(x,y);if(carrying)mouth(x,y);
+        setPosition(x,y);if(carrying)mouth(x,y,carryDirection);
         if(t<1)raf=requestAnimationFrame(tick);
         else{
           if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
