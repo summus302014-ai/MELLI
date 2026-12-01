@@ -101,28 +101,25 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     let i=0;setFrame(files[0]);
     if(files.length>1)profileCatFrameTimer=setInterval(()=>{i=(i+1)%files.length;setFrame(files[i]);},190);
   }
-  // The cat belongs to the profile's scrollable document, never to the viewport.
+  // One fixed overlay lets the same cat roam over every MELLI section without
+  // changing the messenger's message list, scroll area, or composer layout.
   const profileView=$('profileView'),messagesArea=$('messagesArea'),messenger=$('messenger'),chatPanel=messenger?.querySelector('.chat-panel');
-  let messengerPillow=messagesArea?.querySelector('.melli-cat-pillow');
-  if(messagesArea&&!messengerPillow){messengerPillow=document.createElement('div');messengerPillow.className='melli-cat-pillow';messengerPillow.setAttribute('aria-hidden','true');messengerPillow.innerHTML='<span>местечко для кошки</span>';messagesArea.appendChild(messengerPillow);}
-  let catLayer=profileView;
-  profileView.style.position='relative';
-  profileView.appendChild(sprite);
-  profileView.appendChild(carry);
-  function pointInLayer(clientX,clientY,layer=catLayer){
-    const r=layer.getBoundingClientRect();
-    return {x:clientX-r.left+layer.scrollLeft,y:clientY-r.top+layer.scrollTop};
+  const contextPanel=$('contextPanel'),chatList=$('chatList');
+  let messengerPillow=contextPanel?.querySelector('.melli-cat-pillow');
+  if(contextPanel&&!messengerPillow){
+    messengerPillow=document.createElement('div');messengerPillow.className='melli-cat-pillow';
+    messengerPillow.setAttribute('aria-hidden','true');messengerPillow.innerHTML='<span>кошачья подушка</span>';
+    const sidebarBottom=contextPanel.querySelector('.sidebar-bottom');
+    if(sidebarBottom)sidebarBottom.prepend(messengerPillow);else contextPanel.appendChild(messengerPillow);
   }
-  function pagePoint(clientX,clientY){return pointInLayer(clientX,clientY,profileView);}
-  function homePoint(){
-    const r=art.getBoundingClientRect();
-    return pagePoint(r.left+8,r.top+42);
-  }
-  function pointForMouth(rect){
-    // Put the center of the muzzle (131,85 in the 236x216 sprite)
-    // exactly over the center of the target word.
-    return pagePoint(rect.left+rect.width/2-131,rect.top+rect.height/2-85);
-  }
+  messagesArea?.querySelector('.melli-cat-pillow')?.remove();
+  const catOverlay=document.getElementById('melliCatOverlay')||document.createElement('div');
+  catOverlay.id='melliCatOverlay';if(!catOverlay.isConnected)document.body.appendChild(catOverlay);
+  let catLayer=profileView;catOverlay.appendChild(sprite);catOverlay.appendChild(carry);
+  function pointInLayer(clientX,clientY){return {x:clientX,y:clientY};}
+  function pagePoint(clientX,clientY){return {x:clientX,y:clientY};}
+  function homePoint(){const r=art.getBoundingClientRect();return {x:r.left+8,y:r.top+42};}
+  function pointForMouth(rect){return {x:rect.left+rect.width/2-131,y:rect.top+rect.height/2-85};}
   let catDragging=false,lastDragX=0;
   const positionStorageKey='melli-cat-position:'+ownerProfile.id;
   function saveCatPosition(x=parseFloat(sprite.style.left),y=parseFloat(sprite.style.top)){
@@ -138,7 +135,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     return null;
   }
   function setPosition(x,y){
-    sprite.style.position='absolute';sprite.style.left=x+'px';sprite.style.top=y+'px';
+    sprite.style.position='fixed';sprite.style.left=x+'px';sprite.style.top=y+'px';
     sprite.style.display='block';
   }
   // Use capture-phase handlers on the profile scroll area so grabbing works
@@ -193,39 +190,23 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     let nextLayer=dragOriginLayer;
     if(target?.dataset.view==='messenger'||(dragOriginLayer===messagesArea&&(overChatList||overMessenger)))nextLayer=messagesArea;
     else if(target?.dataset.view==='profile')nextLayer=profileView;
-    if(nextLayer===messagesArea){
-      messagesArea.appendChild(sprite);messagesArea.appendChild(carry);catLayer=chatPanel;
-      activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
-    }else if(nextLayer===profileView){
-      profileView.appendChild(sprite);profileView.appendChild(carry);catLayer=profileView;
-      activeView='profile';window.MelliCatInMessenger=false;revealSection('profile');
-    }else{
-      dragOriginLayer.appendChild(sprite);dragOriginLayer.appendChild(carry);catLayer=dragOriginLayer;
+    if(target?.dataset.view==='messenger'||overChatList||overMessenger){
+      catLayer=chatPanel;activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
+    }else if(target?.dataset.view==='profile'){
+      catLayer=profileView;activeView='profile';window.MelliCatInMessenger=false;revealSection('profile');
     }
     let dropX,dropY;
-    if(target?.dataset.view==='messenger'){
-      // The cat always lands on her dedicated cushion in the chat panel.
-      const areaRect=messagesArea.getBoundingClientRect(),panelRect=chatPanel.getBoundingClientRect();
-      dropX=areaRect.right-panelRect.left-252;
-      dropY=areaRect.bottom-panelRect.top-238;
+    if(target?.dataset.view==='messenger'||overChatList){
+      const r=messengerPillow?.getBoundingClientRect();
+      dropX=r?Math.max(8,Math.min(innerWidth-236,r.left+r.width/2-118)):Math.max(8,innerWidth-260);
+      dropY=r?Math.max(70,r.top-174):Math.max(70,innerHeight-250);
     }else if(target?.dataset.view==='profile'){
-      // Return the cat to her saved profile spot (or the pet room on first visit).
-      const saved=loadCatPosition();
-      const home=homePoint();
-      dropX=saved?.x??(home.x-118);
-      dropY=saved?.y??(home.y-108);
-    }else if(catLayer===chatPanel&&(overChatList||overMessenger)){
-      // Dropping onto a conversation row keeps her on the dedicated cushion.
-      const areaRect=messagesArea.getBoundingClientRect(),panelRect=chatPanel.getBoundingClientRect();
-      dropX=areaRect.right-panelRect.left-252;
-      dropY=areaRect.bottom-panelRect.top-238;
-    }else{
-      const p=pointInLayer(event.clientX,event.clientY,catLayer);
-      dropX=p.x-118;dropY=p.y-108;
-    }
+      const saved=loadCatPosition(),home=homePoint();
+      dropX=saved?.x??(home.x-118);dropY=saved?.y??(home.y-108);
+    }else{dropX=event.clientX-118;dropY=event.clientY-108;}
     setPosition(dropX,dropY);
     if(catLayer===profileView)saveCatPosition(dropX,dropY);
-    sprite.style.position='absolute';
+    sprite.style.position='fixed';
     catDragging=false;dragPointerId=null;
     sprite.classList.remove('melli-cat-held','melli-cat-landing');
     void sprite.offsetWidth;sprite.classList.add('melli-cat-landing');
@@ -248,14 +229,10 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(messengerWanderTimer)clearInterval(messengerWanderTimer);
     const wander=()=>{
       if(catDragging||catLayer!==chatPanel||generation!==profileCatGeneration)return;
-      const area=messagesArea.getBoundingClientRect(),panel=chatPanel.getBoundingClientRect();
-      const laneLeft=area.right-panel.left-250;
-      const laneTop=area.top-panel.top+12;
-      const laneBottom=area.bottom-panel.top-224;
-      const maxY=Math.max(laneTop,laneBottom);
-      const nextX=Math.max(8,laneLeft+Math.random()*18);
-      const nextY=laneTop+Math.random()*Math.max(0,maxY-laneTop);
-      const fromX=parseFloat(sprite.style.left)||nextX,fromY=parseFloat(sprite.style.top)||nextY;
+      const width=236,height=216;
+      const nextX=12+Math.random()*Math.max(0,innerWidth-width-24);
+      const nextY=72+Math.random()*Math.max(0,innerHeight-height-92);
+      const fromX=parseFloat(sprite.style.left)||nextX;
       animate(fromX<nextX?frames.runRight:frames.runLeft);
       sprite.style.transition='left 2.2s ease-in-out,top 2.2s ease-in-out';
       setPosition(nextX,nextY);
@@ -268,7 +245,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     // The running sprites face right (4/5) or left (7/6), so their
     // muzzle positions differ from the upright grab frame (9).
     const offset=direction==='right'?{x:188,y:110}:direction==='left'?{x:42,y:112}:{x:131,y:85};
-    carry.style.position='absolute';
+    carry.style.position='fixed';
     carry.style.left=(x+offset.x)+'px';
     carry.style.top=(y+offset.y)+'px';
     carry.style.transform='translate(-50%,-50%)';
@@ -587,7 +564,7 @@ function setView(view){
   }
   if(view==='profile'){openProfile().catch(e=>toast(e.message||'Не удалось загрузить профиль'));return;}
   if(view==='messenger'&&window.MelliCatInMessenger){activeView='messenger';revealSection('messenger');return;}
-  stopProfileCat();activeView=view;revealSection(view);
+  activeView=view;revealSection(view);
   if(view==='feed')loadPosts(feedMode).catch(e=>toast(e.message));
 }
 async function openProfile(username){
