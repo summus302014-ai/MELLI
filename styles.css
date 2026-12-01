@@ -1076,3 +1076,27 @@ html body #app #marketView{bottom:54px!important}
  #profileView .melli-pet-card{grid-template-columns:minmax(0,1fr);padding:10px}
  #profileView .melli-pet-art{height:170px;min-height:170px}
 }
+
+
+/* Always-visible, compact profile post composer: original MELLI styling. */
+#profileView .profile-posts-head{margin:24px 0 12px!important}
+#profileView .profile-inline-composer{display:block!important;margin:0 0 16px!important;padding:14px 16px!important;border:1px solid rgba(190,160,220,.2)!important;border-radius:18px!important;background:linear-gradient(135deg,rgba(63,43,78,.78),rgba(31,25,42,.96))!important;box-shadow:0 10px 28px rgba(0,0,0,.14)!important}
+#profileView .profile-composer-layout{display:flex;align-items:flex-start;gap:13px;min-width:0}
+#profileView .profile-composer-avatar{width:42px;height:42px;flex:0 0 42px;overflow:hidden;display:grid;place-items:center;border-radius:50%;background:#49365f;color:#f4eaff;font-weight:800}
+#profileView .profile-composer-avatar img{width:100%;height:100%;object-fit:cover}
+#profileView .profile-composer-main{flex:1;min-width:0}
+#profileView #profileInlinePostText{display:block;width:100%;min-height:68px;max-height:220px;resize:vertical;padding:10px 4px 12px;border:0;outline:0;background:transparent;color:#f5effb;font:14px/1.55 inherit}
+#profileView #profileInlinePostText::placeholder{color:#a99bb7}
+#profileView .profile-composer-toolbar{display:flex;align-items:center;gap:12px;min-height:42px;padding-top:10px;border-top:1px solid rgba(207,184,226,.16)}
+#profileView .profile-composer-photo{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid rgba(194,164,220,.16);border-radius:10px;color:#d9c4ef;font-size:12px;font-weight:700;cursor:pointer}
+#profileView #profileInlinePostCounter{margin-right:auto;color:#8e829a;font-size:10px}
+#profileView .profile-composer-publish{min-height:36px;padding:0 16px;border:1px solid #8969a8;border-radius:11px;background:#684b82;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+#profileView .profile-composer-publish:hover{background:#795a96}
+#profileView .profile-composer-publish:disabled{opacity:.6;cursor:wait}
+#profileView .profile-inline-composer .composer-preview img{display:block;max-width:100%;max-height:300px;margin:4px 0 12px;border-radius:12px}
+@media(max-width:640px){
+ #profileView .profile-inline-composer{padding:11px!important}
+ #profileView .profile-composer-layout{gap:9px}
+ #profileView .profile-composer-avatar{width:34px;height:34px;flex-basis:34px}
+ #profileView .profile-composer-toolbar{flex-wrap:wrap}
+}
