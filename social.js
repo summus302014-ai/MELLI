@@ -296,6 +296,72 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       raf=requestAnimationFrame(tick);
     });
   }
+  // Playful fish: drag to spin it; the cat chases, catches it, and brings it home.
+  const fish=$('melliPetFish');
+  if(fish&&own){
+    let fishHeld=false,fishPointer=null,fishChaseTimer=null,fishSpin=0,fishLastAngle=0,fishHome={x:0,y:0};
+    const placeFishHome=()=>{
+      const r=art.getBoundingClientRect();
+      fishHome={x:r.left+r.width*.52-48,y:r.top+r.height*.53-34};
+      fish.style.position='absolute';fish.style.left='52%';fish.style.top='53%';
+      fish.style.transform='translate(-50%,-50%)';fish.style.display='block';
+    };
+    placeFishHome();
+    fish.addEventListener('pointerdown',event=>{
+      if(event.button!==0||fishHeld||generation!==profileCatGeneration)return;
+      event.preventDefault();event.stopPropagation();
+      fishHeld=true;fishPointer=event.pointerId;patrolActive=false;
+      if(profileCatTimer)clearTimeout(profileCatTimer);
+      if(profileCatTravelCancel)profileCatTravelCancel();
+      if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+      profileCatFrameTimer=null;
+      const r=fish.getBoundingClientRect();
+      fish.style.position='fixed';fish.style.left=(r.left+r.width/2-48)+'px';fish.style.top=(r.top+r.height/2-34)+'px';
+      fish.style.transform='rotate(0deg)';fishSpin=0;fishLastAngle=0;
+      fish.style.zIndex='100002';fish.style.cursor='grabbing';
+      try{fish.setPointerCapture(event.pointerId);}catch(_){}
+      if(status)status.textContent='Ой! Кошка заметила рыбку! 😼';
+      let chaseStep=0;
+      fishChaseTimer=setInterval(()=>{
+        if(!fishHeld||generation!==profileCatGeneration)return;
+        const fr=fish.getBoundingClientRect(),sx=parseFloat(sprite.style.left)||homePoint().x,sy=parseFloat(sprite.style.top)||homePoint().y;
+        const tx=fr.left+fr.width/2-118,ty=fr.top+fr.height/2-108;
+        const dx=tx-sx,dy=ty-sy,dist=Math.hypot(dx,dy),step=Math.min(34,dist);
+        if(dist>5){animate(dx>=0?frames.runRight:frames.runLeft);setPosition(sx+dx/dist*step,sy+dy/dist*step);}
+        chaseStep++;
+      },180);
+    });
+    fish.addEventListener('pointermove',event=>{
+      if(!fishHeld||event.pointerId!==fishPointer)return;
+      event.preventDefault();
+      const dx=event.movementX||0,dy=event.movementY||0;
+      fishSpin+=dx*1.5+dy*.8;
+      fish.style.left=(event.clientX-48)+'px';fish.style.top=(event.clientY-34)+'px';
+      fish.style.transform='rotate('+fishSpin+'deg)';
+    });
+    const releaseFish=async event=>{
+      if(!fishHeld||event.pointerId!==fishPointer)return;
+      event.preventDefault();fishHeld=false;fishPointer=null;
+      if(fishChaseTimer)clearInterval(fishChaseTimer);fishChaseTimer=null;
+      fish.style.cursor='grab';
+      const fr=fish.getBoundingClientRect(),catchPoint={x:fr.left+fr.width/2-118,y:fr.top+fr.height/2-108};
+      if(status)status.textContent='Кошка поймала рыбку! Несёт домой… 🐈';
+      const token=generation;
+      await travel(catchPoint,false,token);
+      if(token!==profileCatGeneration)return;
+      fish.style.display='none';
+      const home=homePoint();
+      await travel({x:home.x-118,y:home.y-108},false,token);
+      if(token!==profileCatGeneration)return;
+      setFrame(frames.sit);
+      placeFishHome();
+      if(status)status.textContent='Рыбка снова в комнате. Попробуй поймать её ещё раз! 🐟';
+      if(!barrierOn)startPatrol();else scheduleNext(60000);
+    };
+    fish.addEventListener('pointerup',releaseFish);
+    fish.addEventListener('pointercancel',releaseFish);
+    window.addEventListener('resize',()=>{if(!fishHeld)placeFishHome();});
+  }
   function patrolPoint(){
     // Roam across the visible site viewport, never changing any section layout.
     const margin=12,catWidth=236,catHeight=216;
@@ -496,7 +562,7 @@ const found=await q.maybeSingle();if(found.error)throw found.error;if(!found.dat
 const [followers,following,followed]=await Promise.all([db.from('follows').select('follower_id',{count:'exact',head:true}).eq('following_id',profileUser.id),db.from('follows').select('following_id',{count:'exact',head:true}).eq('follower_id',profileUser.id),me&&!own?db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle():Promise.resolve({data:null})]);
 const count=await db.from('posts').select('id',{count:'exact',head:true}).eq('author_id',profileUser.id);
 if($('myProfileLink'))$('myProfileLink').href=me?profileUrl((await db.from('profiles').select('username').eq('id',me.id).single()).data):'index.html';
-$('profileRoot').innerHTML='<div class="profile-top-grid"><div class="profile-main-card"><div class="profile-cover"><span class="profile-cover-orbit"></span><span class="profile-cover-word">YOUR SPACE</span></div><div class="profile-info">'+avatar(profileUser,'profile-avatar-large')+'<div class="profile-name-row"><div><h1>'+esc(profileUser.display_name)+'</h1><div class="profile-handle">@'+esc(profileUser.username)+'</div></div></div><p class="profile-bio">'+esc(profileUser.bio||'')+'</p><div class="profile-stats-row"><span><b>'+(count.count||0)+'</b> публикаций</span><span><b>'+(followers.count||0)+'</b> подписчиков</span><span><b>'+(following.count||0)+'</b> подписок</span></div><div class="profile-buttons">'+(own?'<button class="follow-btn" id="editBioBtn">Изменить описание</button>':'<button class="follow-btn '+(followed.data?'following':'')+'" id="followBtn">'+(followed.data?'Вы подписаны':'Подписаться')+'</button><a class="message-link" href="index.html">Написать</a>')+'</div>'+(own?'<div class="edit-bio hidden" id="bioEditor"><textarea id="bioText" maxlength="240" placeholder="Расскажи о себе…">'+esc(profileUser.bio||'')+'</textarea><button class="follow-btn" id="saveBio">Сохранить</button></div>':'')+'</div></div><section class="melli-pet-card" aria-label="Кошка-питомец"><div class="melli-pet-copy">'+(own?'<label class="melli-pet-barrier melli-pet-barrier-compact" title="Барьер от шалостей"><input id="melliPetBarrier" type="checkbox"><span class="melli-pet-switch"></span></label>':'')+'</div><div class="melli-pet-art" id="melliPetArt"><span class="melli-pet-room-title">КОШАЧИЙ УГОЛОК</span><span class="melli-pet-bed"></span><img id="melliCatSprite" src="1.png" alt="Кошка MELLI"><span class="melli-pet-prize" id="melliPetPrize"></span></div><div class="melli-pet-status" id="melliPetStatus">Кошка сладко спит…</div>'+(own?'<button class="melli-pet-test" id="melliCatTestPrank" type="button">Проверить шалость</button>':'')+'<span id="melliCatCarry" class="melli-cat-carry"></span></section><div class="profile-posts-head"><h2 class="profile-posts-heading">Публикации</h2></div><div id="profilePosts" class="post-list"></div>';
+$('profileRoot').innerHTML='<div class="profile-top-grid"><div class="profile-main-card"><div class="profile-cover"><span class="profile-cover-orbit"></span><span class="profile-cover-word">YOUR SPACE</span></div><div class="profile-info">'+avatar(profileUser,'profile-avatar-large')+'<div class="profile-name-row"><div><h1>'+esc(profileUser.display_name)+'</h1><div class="profile-handle">@'+esc(profileUser.username)+'</div></div></div><p class="profile-bio">'+esc(profileUser.bio||'')+'</p><div class="profile-stats-row"><span><b>'+(count.count||0)+'</b> публикаций</span><span><b>'+(followers.count||0)+'</b> подписчиков</span><span><b>'+(following.count||0)+'</b> подписок</span></div><div class="profile-buttons">'+(own?'<button class="follow-btn" id="editBioBtn">Изменить описание</button>':'<button class="follow-btn '+(followed.data?'following':'')+'" id="followBtn">'+(followed.data?'Вы подписаны':'Подписаться')+'</button><a class="message-link" href="index.html">Написать</a>')+'</div>'+(own?'<div class="edit-bio hidden" id="bioEditor"><textarea id="bioText" maxlength="240" placeholder="Расскажи о себе…">'+esc(profileUser.bio||'')+'</textarea><button class="follow-btn" id="saveBio">Сохранить</button></div>':'')+'</div></div><section class="melli-pet-card" aria-label="Кошка-питомец"><div class="melli-pet-copy">'+(own?'<label class="melli-pet-barrier melli-pet-barrier-compact" title="Барьер от шалостей"><input id="melliPetBarrier" type="checkbox"><span class="melli-pet-switch"></span></label>':'')+'</div><div class="melli-pet-art" id="melliPetArt"><span class="melli-pet-room-title">КОШАЧИЙ УГОЛОК</span><span class="melli-pet-bed"></span><img id="melliPetFish" src="рыбка.png" alt="Рыбка MELLI" draggable="false"><img id="melliCatSprite" src="1.png" alt="Кошка MELLI"><span class="melli-pet-prize" id="melliPetPrize"></span></div><div class="melli-pet-status" id="melliPetStatus">Кошка сладко спит…</div>'+(own?'<button class="melli-pet-test" id="melliCatTestPrank" type="button">Проверить шалость</button>':'')+'<span id="melliCatCarry" class="melli-cat-carry"></span></section><div class="profile-posts-head"><h2 class="profile-posts-heading">Публикации</h2></div><div id="profilePosts" class="post-list"></div>';
 if(own){$('editBioBtn').onclick=()=>$('bioEditor').classList.toggle('hidden');$('saveBio').onclick=async()=>{const r=await db.from('profiles').update({bio:$('bioText').value.trim()}).eq('id',me.id);if(r.error)toast(r.error.message);else{profileUser.bio=$('bioText').value.trim();$('bioEditor').classList.add('hidden');toast('Описание обновлено');}};}
 else if(me){$('followBtn').onclick=async()=>{const exists=await db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle();if(exists.error)return toast(exists.error.message);const r=exists.data?await db.from('follows').delete().eq('follower_id',me.id).eq('following_id',profileUser.id):await db.from('follows').insert({follower_id:me.id,following_id:profileUser.id});if(r.error)toast(r.error.message);else setupProfile().catch(x=>toast(x.message));};}
 await loadPosts('latest',profileUser.id);
