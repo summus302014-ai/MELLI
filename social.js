@@ -684,9 +684,9 @@ function showPetOnboarding(p){
   const finish=()=>{window.MelliPetOnboardingActive=false;document.body.classList.remove('pet-onboarding-open');overlay.remove();if(liveCat)liveCat.style.display='block';if(liveHat)liveHat.style.display='';if(window.MelliResumeCatPatrol)window.MelliResumeCatPatrol();};
   const drag=(el,field,done)=>{
     let held=false,ox=0,oy=0;
-    el.addEventListener('pointerdown',e=>{e.preventDefault();held=true;const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;el.setPointerCapture(e.pointerId);el.classList.add('is-held');});
+    el.addEventListener('pointerdown',e=>{e.preventDefault();held=true;const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;el.setPointerCapture(e.pointerId);el.classList.add('is-held');if(el.id==='petTutorialCat')el.src='9.png';});
     el.addEventListener('pointermove',e=>{if(!held)return;const r=field.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;el.style.left=Math.max(0,Math.min(r.width-w,e.clientX-r.left-ox))+'px';el.style.top=Math.max(0,Math.min(r.height-h,e.clientY-r.top-oy))+'px';});
-    const up=()=>{if(!held)return;held=false;el.classList.remove('is-held');done();};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+    const up=()=>{if(!held)return;held=false;el.classList.remove('is-held');if(el.id==='petTutorialCat')el.src='1.png';done();};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   };
   const paint=()=>{
     overlay.querySelector('#petOnboardingTitle').textContent=titles[step];overlay.querySelector('#petOnboardingText').textContent=texts[step];
@@ -699,7 +699,8 @@ function showPetOnboarding(p){
       content.innerHTML='<div class="pet-tutorial-room pet-tutorial-fish-room" id="petTutorialFishRoom"><span class="pet-tutorial-room-label">ИГРУШКИ КОТИКА</span><span class="pet-tutorial-bed"></span><img id="petTutorialChasingCat" src="1.png" alt="Котик бежит за рыбкой" draggable="false"><img id="petTutorialFish" src="рыбка.png" alt="Перетащи рыбку" draggable="false"><span class="pet-tutorial-hint">Перетащи рыбку — котик побежит за ней! 🐟</span></div>';
       const room=content.querySelector('#petTutorialFishRoom'),fish=content.querySelector('#petTutorialFish'),chaser=content.querySelector('#petTutorialChasingCat');
       let chaseFrame=0,chaseTimer=null;
-      const chaseFrames=['2.png','3.png','4.png','5.png'];
+      // Use the complete running cycle rather than mixing in idle/crouch poses.
+       const chaseFrames=['4.png','5.png','6.png','7.png'];
       const animateChaser=()=>{chaser.src=chaseFrames[chaseFrame++%chaseFrames.length];};
       const stopChase=()=>{if(chaseTimer)clearInterval(chaseTimer);chaseTimer=null;chaser.src='1.png';};
       drag(fish,room,()=>{fishTouched=true;stopChase();content.querySelector('.pet-tutorial-hint').textContent='Котик догнал рыбку! 😻';next.disabled=false;});
