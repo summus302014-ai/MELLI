@@ -357,9 +357,12 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       const token=generation;
       await travel(catchPoint,false,token);
       if(token!==profileCatGeneration)return;
-      catOverlay.appendChild(fish);
+      // Carry the fish in a dedicated top-level layer, outside the cat overlay's stacking context.
+      let fishCarryOverlay=document.getElementById('melliFishCarryOverlay');
+      if(!fishCarryOverlay){fishCarryOverlay=document.createElement('div');fishCarryOverlay.id='melliFishCarryOverlay';document.body.appendChild(fishCarryOverlay);}
+      fishCarryOverlay.appendChild(fish);
       fish.classList.add('melli-fish-carried');
-      fish.style.position='fixed';fish.style.display='block';fish.style.zIndex='2147483000';
+      fish.style.position='fixed';fish.style.display='block';fish.style.zIndex='2147483647';
       fish.style.width='66px';fish.style.maxHeight='54px';fish.style.left='0px';fish.style.top='0px';
       fish.style.transform='translate(-50%,-50%) rotate(90deg)';
       const followMouth=()=>{
