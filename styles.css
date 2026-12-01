@@ -1200,3 +1200,8 @@ body>.melli-cat-carry{display:block!important;position:fixed!important;z-index:1
 #messenger .messages-area{padding-right:clamp(16px,4vw,56px)!important}
 .context-panel .sidebar-bottom{padding:8px 0 12px!important;border-top:0!important}
 .context-panel .sidebar-bottom .profile-mini{display:none!important}
+
+
+/* MELLI fish toy — draggable and spin-ready in the pet room. */
+#profileView #melliPetFish{position:absolute;z-index:4;left:52%;top:53%;width:92px;height:auto;max-height:76px;object-fit:contain;transform:translate(-50%,-50%);cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 5px 5px #17101d66);transition:filter .15s}
+#profileView #melliPetFish:active{filter:drop-shadow(0 8px 8px #17101d88) brightness(1.05)}
