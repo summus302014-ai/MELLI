@@ -297,19 +297,11 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     });
   }
   function patrolPoint(){
-    // Pick a fresh random destination inside the currently visible part of the profile.
-    // Keep the whole 118x108 sprite inside both the profile bounds and the viewport.
-    const r=profileView.getBoundingClientRect();
+    // Roam across the visible site viewport, never changing any section layout.
     const margin=12,catWidth=236,catHeight=216;
-    const left=Math.max(r.left,0)+margin;
-    const right=Math.min(r.right,innerWidth)-catWidth-margin;
-    const top=Math.max(r.top,0)+margin;
-    const bottom=Math.min(r.bottom,innerHeight)-catHeight-margin;
-    const minX=Math.min(left,right),maxX=Math.max(left,right);
-    const minY=Math.min(top,bottom),maxY=Math.max(top,bottom);
-    const clientX=minX+Math.random()*(maxX-minX);
-    const clientY=minY+Math.random()*(maxY-minY);
-    return pagePoint(clientX,clientY);
+    const maxX=Math.max(margin,innerWidth-catWidth-margin);
+    const maxY=Math.max(72,innerHeight-catHeight-72);
+    return {x:margin+Math.random()*(maxX-margin),y:72+Math.random()*(maxY-72)};
   }
   const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
   async function startPatrol(){
