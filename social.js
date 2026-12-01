@@ -188,7 +188,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   profileView.addEventListener('pointerup',releaseCat,true);
   profileView.addEventListener('pointercancel',releaseCat,true);
   function mouth(x,y){
-    carry.style.position='absolute';carry.style.left=(x+144)+'px';carry.style.top=(y+84)+'px';
+    // Position the carried word at the muzzle, below the enlarged head.
+    carry.style.position='absolute';carry.style.left=(x+158)+'px';carry.style.top=(y+132)+'px';
   }
   function travel(destination,carrying,token){
     if(profileCatTravelCancel)profileCatTravelCancel();
