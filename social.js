@@ -693,7 +693,18 @@ function showPetOnboarding(p){
     if(step===2){content.innerHTML='<label class="pet-name-label" for="petNameInput">Имя котика<input id="petNameInput" type="text" autocomplete="off" maxlength="20" placeholder="Например, Плюша" value="'+esc(name)+'"></label>';const input=content.querySelector('#petNameInput');input.addEventListener('input',()=>name=input.value);setTimeout(()=>input.focus(),30);}
     else if(step===3)content.innerHTML='<div class="pet-room-options">'+colors.map(([label,value])=>'<button type="button" class="pet-room-choice '+(color===value?'selected':'')+'" data-color="'+value+'"><i style="background:'+value+'"></i>'+label+'</button>').join('')+'</div>';
     else if(step===4){content.innerHTML='<div class="pet-tutorial-room" id="petTutorialRoom"><span class="pet-tutorial-room-label">ТВОЯ КОМНАТА</span><span class="pet-tutorial-bed"></span><img id="petTutorialCat" src="1.png" alt="Перетащи котика" draggable="false"><span class="pet-tutorial-hint">Перетащи меня! 🐾</span></div>';drag(content.querySelector('#petTutorialCat'),content.querySelector('#petTutorialRoom'),()=>{catTouched=true;content.querySelector('.pet-tutorial-hint').textContent='Ура! Мы познакомились 😻';next.disabled=false;});}
-    else if(step===5){content.innerHTML='<div class="pet-tutorial-room pet-tutorial-fish-room" id="petTutorialFishRoom"><span class="pet-tutorial-room-label">ИГРУШКИ КОТИКА</span><span class="pet-tutorial-bed"></span><img id="petTutorialFish" src="рыбка.png" alt="Перетащи рыбку" draggable="false"><span class="pet-tutorial-hint">Поймай рыбку! 🐟</span></div>';drag(content.querySelector('#petTutorialFish'),content.querySelector('#petTutorialFishRoom'),()=>{fishTouched=true;content.querySelector('.pet-tutorial-hint').textContent='Рыбка поймана! Котик доволен 🐟';next.disabled=false;});}
+    else if(step===5){
+      content.innerHTML='<div class="pet-tutorial-room pet-tutorial-fish-room" id="petTutorialFishRoom"><span class="pet-tutorial-room-label">ИГРУШКИ КОТИКА</span><span class="pet-tutorial-bed"></span><img id="petTutorialChasingCat" src="1.png" alt="Котик бежит за рыбкой" draggable="false"><img id="petTutorialFish" src="рыбка.png" alt="Перетащи рыбку" draggable="false"><span class="pet-tutorial-hint">Перетащи рыбку — котик побежит за ней! 🐟</span></div>';
+      const room=content.querySelector('#petTutorialFishRoom'),fish=content.querySelector('#petTutorialFish'),chaser=content.querySelector('#petTutorialChasingCat');
+      let chaseFrame=0,chaseTimer=null;
+      const chaseFrames=['2.png','3.png','4.png','5.png'];
+      const animateChaser=()=>{chaser.src=chaseFrames[chaseFrame++%chaseFrames.length];};
+      const stopChase=()=>{if(chaseTimer)clearInterval(chaseTimer);chaseTimer=null;chaser.src='1.png';};
+      drag(fish,room,()=>{fishTouched=true;stopChase();content.querySelector('.pet-tutorial-hint').textContent='Котик догнал рыбку! 😻';next.disabled=false;});
+      fish.addEventListener('pointerdown',()=>{chaser.src='2.png';if(chaseTimer)clearInterval(chaseTimer);chaseTimer=setInterval(animateChaser,150);});
+      fish.addEventListener('pointermove',e=>{if(!e.buttons)return;const fr=fish.getBoundingClientRect(),rr=room.getBoundingClientRect();const x=Math.max(0,Math.min(rr.width-150,fr.left-rr.left-130));const y=Math.max(30,Math.min(rr.height-160,fr.top-rr.top-8));chaser.style.left=x+'px';chaser.style.top=y+'px';});
+      fish.addEventListener('pointerup',stopChase);fish.addEventListener('pointercancel',stopChase);
+    }
     else if(step===6)content.innerHTML='<div class="pet-tutorial-finish">✨ '+esc(name||'Твой котик')+' готов исследовать MELLI!</div>';
     else content.innerHTML='<div class="pet-onboarding-emoji">🐱💗</div>';
     content.querySelectorAll('[data-color]').forEach(btn=>btn.onclick=()=>{color=btn.dataset.color;paint();});
