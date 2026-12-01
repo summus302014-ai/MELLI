@@ -1218,3 +1218,8 @@ body>#melliFishCarryOverlay>#melliPetFish.melli-fish-carried{position:fixed!impo
 
 /* Carrying fish must render above the cat image and overlay stacking layers. */
 #melliCatOverlay>#melliPetFish.melli-fish-carried{position:fixed!important;z-index:2147483000!important;width:66px!important;height:auto!important;max-height:54px!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important;object-fit:contain;filter:drop-shadow(0 4px 5px #17101d88);transform-origin:center}
+
+
+/* The fish moves with the cat between the profile room and messenger pillow. */
+.context-panel .melli-cat-pillow{position:relative!important;overflow:visible!important}
+.context-panel .melli-cat-pillow #melliPetFish{position:absolute!important;left:50%!important;top:50%!important;width:68px!important;height:auto!important;max-height:48px!important;object-fit:contain;z-index:6!important;transform:translate(-50%,-50%);cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 3px 4px #17101d66)}
