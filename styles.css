@@ -1001,7 +1001,7 @@ html body #app #marketView{bottom:54px!important}
 #profileView .melli-pet-room-title{position:absolute;top:13px;left:0;right:0;text-align:center;color:#d9c7e9;font-size:8px;letter-spacing:2px;font-weight:800}
 #profileView .melli-pet-bed{position:absolute;right:17px;bottom:12px;width:128px;height:43px;border-radius:24px 24px 13px 13px;background:#c5a9df;border:2px solid #a98ac8;box-shadow:0 5px 0 #382847}
 #profileView .melli-pet-bed:before{content:"";position:absolute;left:13px;right:13px;top:7px;height:15px;border-radius:15px;background:#e5d4f2}
-#profileView #melliCatSprite{display:none;position:fixed;z-index:900;width:118px;height:108px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 7px 7px #100b1b66);will-change:left,top}
+#profileView #melliCatSprite{display:none;position:fixed;z-index:900;width:236px;height:216px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 7px 7px #100b1b66);will-change:left,top}
 #profileView .melli-pet-prize{position:absolute;z-index:2;right:50px;bottom:62px;color:#fff2c8;font-size:11px;font-weight:800;max-width:170px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #profileView .melli-pet-prize:not(.has-prize){display:none}
 #profileView .melli-cat-carry{display:none;position:fixed;z-index:901;pointer-events:none;white-space:nowrap;color:#fff0c4;text-shadow:0 1px 4px #261831;font-size:13px;font-weight:900}
