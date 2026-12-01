@@ -1209,3 +1209,7 @@ body>.melli-cat-carry{display:block!important;position:fixed!important;z-index:1
 
 /* Keep the fish visibly tucked in the cat's mouth while it carries it home. */
 #melliCatOverlay>#melliPetFish.melli-fish-carried{position:fixed!important;z-index:100001!important;width:66px!important;height:auto!important;max-height:54px!important;display:block!important;pointer-events:none!important;object-fit:contain;filter:drop-shadow(0 4px 5px #17101d88)}
+
+
+/* Carrying fish must render above the cat image and overlay stacking layers. */
+#melliCatOverlay>#melliPetFish.melli-fish-carried{position:fixed!important;z-index:2147483000!important;width:66px!important;height:auto!important;max-height:54px!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:none!important;object-fit:contain;filter:drop-shadow(0 4px 5px #17101d88);transform-origin:center}
