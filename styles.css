@@ -1128,3 +1128,29 @@ html body #app #marketView{bottom:54px!important}
 body>#melliCatSprite{display:block!important;width:236px!important;height:216px!important;object-fit:contain;position:fixed;z-index:999999!important;pointer-events:auto!important;touch-action:none;cursor:grabbing;filter:drop-shadow(0 7px 7px #100b1b66)}
 body>#melliCatSprite.melli-cat-held{animation:melli-cat-scruff-sway .34s ease-in-out infinite alternate;transform:rotate(var(--melli-cat-tilt,0deg));transform-origin:50% 20%}
 body>.melli-cat-carry{display:block!important;position:fixed!important;z-index:1000000!important;pointer-events:none;white-space:nowrap;color:#fff0c4;text-shadow:0 1px 4px #261831;font-size:13px;font-weight:900}
+
+/* A permanent cozy landing cushion for the shared cat in Messenger. */
+#messenger .chat-panel{position:relative}
+#messenger .melli-cat-pillow{
+  position:absolute;right:26px;bottom:104px;width:244px;height:76px;z-index:20;
+  border-radius:50% 50% 42% 42% / 56% 56% 44% 44%;
+  background:radial-gradient(ellipse at 50% 28%,#f8dff0 0%,#d9b8e9 52%,#a98acb 100%);
+  border:3px solid #f8eafa;box-shadow:inset 0 7px 12px #fff9,0 8px 18px #24163835;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;
+  pointer-events:none;opacity:.96;
+}
+#messenger .melli-cat-pillow:before,#messenger .melli-cat-pillow:after{
+  content:"";position:absolute;top:17px;width:13px;height:13px;border-radius:50%;
+  background:#fff8;box-shadow:0 0 0 3px #ffffff22;
+}
+#messenger .melli-cat-pillow:before{left:28px}
+#messenger .melli-cat-pillow:after{right:28px}
+#messenger .melli-cat-pillow span{font-size:9px;font-weight:800;letter-spacing:.3px;color:#684c80;text-shadow:0 1px #fff9}
+#messenger .chat-panel>#melliCatSprite{
+  display:block!important;position:absolute!important;width:236px!important;height:216px!important;
+  object-fit:contain;z-index:21!important;pointer-events:auto!important;touch-action:none;
+  cursor:grab;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 7px 7px #100b1b66);
+}
+#messenger .chat-panel>#melliCatSprite.melli-cat-held{cursor:grabbing;z-index:99999!important;animation:melli-cat-scruff-sway .34s ease-in-out infinite alternate;transform:rotate(var(--melli-cat-tilt,0deg));transform-origin:50% 20%}
+#messenger .chat-panel>.melli-cat-carry{display:none;position:absolute!important;z-index:22!important;pointer-events:none;white-space:nowrap;color:#fff0c4;text-shadow:0 1px 4px #261831;font-size:13px;font-weight:900}
+@media(max-height:700px){#messenger .melli-cat-pillow{bottom:86px}#messenger .chat-panel>#melliCatSprite{width:200px!important;height:184px!important}}
