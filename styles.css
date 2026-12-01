@@ -1103,7 +1103,7 @@ html body #app #marketView{bottom:54px!important}
 
 
 /* Pick-up interaction: the cat can be grabbed and dropped anywhere in the profile. */
-#profileView #melliCatSprite{pointer-events:auto!important;touch-action:none;cursor:grab;user-select:none;-webkit-user-drag:none}
+#profileView #melliCatSprite{pointer-events:auto!important;touch-action:none;cursor:grab!important;user-select:none;-webkit-user-drag:none;z-index:99999}
 #profileView #melliCatSprite.melli-cat-held{cursor:grabbing;animation:melli-cat-scruff-sway .34s ease-in-out infinite alternate;transform:rotate(var(--melli-cat-tilt,0deg));transform-origin:50% 20%;z-index:950}
 #profileView #melliCatSprite.melli-cat-landing{animation:melli-cat-land .28s ease-out}
 @keyframes melli-cat-scruff-sway{from{translate:-2px 0;rotate:-3deg}to{translate:2px 2px;rotate:3deg}}
