@@ -203,9 +203,9 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     // Moving the cat around the current screen must never change sections.
     // A transfer happens only when it is deliberately dropped on a bottom-nav button.
     if(target?.dataset.view==='messenger'){
-      catLayer=chatPanel;saveCatLocation('messenger');activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
+      catLayer=chatPanel;catOverlay.dataset.room='messenger';saveCatLocation('messenger');activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
     }else if(target?.dataset.view==='profile'){
-      catLayer=profileView;saveCatLocation('profile');activeView='profile';window.MelliCatInMessenger=false;revealSection('profile');
+      catLayer=profileView;catOverlay.dataset.room='profile';saveCatLocation('profile');activeView='profile';window.MelliCatInMessenger=false;revealSection('profile');
     }
       let dropX,dropY;
     if(target?.dataset.view==='messenger'){
@@ -597,6 +597,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   const home=homePoint();
   const savedCatPosition=loadCatPosition();
   const savedLocation=own?loadCatLocation():'profile';
+  catOverlay.dataset.room=savedLocation==='messenger'?'messenger':'profile';
   if(savedLocation==='messenger'){
     catLayer=chatPanel;window.MelliCatInMessenger=true;
     setPosition(savedCatPosition?savedCatPosition.x:Math.max(12,innerWidth-270),savedCatPosition?savedCatPosition.y:Math.max(72,innerHeight-270));
@@ -607,7 +608,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   }
   // Keep the cat visible only in the room it belongs to and only while that
   // MELLI section is open. The fixed overlay must not cover other sections.
-  catOverlay.style.display=((savedLocation==='messenger'&&activeView==='messenger')||(savedLocation!=='messenger'&&activeView==='profile'))?'block':'none';
+  catOverlay.style.display=((catOverlay.dataset.room==='messenger'&&activeView==='messenger')||(catOverlay.dataset.room!=='messenger'&&activeView==='profile'))?'block':'none';
+  sprite.style.display='block';
 
   if(own){
     status.textContent=barrierOn?'Барьер включён — слова в безопасности.':'Барьер выключен — кошка может иногда шалить.';
@@ -680,8 +682,10 @@ function revealSection(view){
   if(market)market.classList.toggle('hidden',view!=='market');
   const catOverlay=document.getElementById('melliCatOverlay');
   if(catOverlay){
-    const catInMessenger=window.MelliCatInMessenger===true;
+    const catInMessenger=catOverlay.dataset.room==='messenger'||window.MelliCatInMessenger===true;
     catOverlay.style.display=((catInMessenger&&view==='messenger')||(!catInMessenger&&view==='profile'))?'block':'none';
+    const catSprite=catOverlay.querySelector('#melliCatSprite');
+    if(catSprite)catSprite.style.display=catOverlay.style.display==='block'?'block':'none';
   }
   if(view==='profile'){
     profileView.style.setProperty('display','block','important');
