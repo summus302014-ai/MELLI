@@ -165,23 +165,30 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       raf=requestAnimationFrame(tick);
     });
   }
-  function patrolPoints(){
+  function patrolPoint(){
+    // Pick a fresh random destination inside the currently visible part of the profile.
+    // Keep the whole 118x108 sprite inside both the profile bounds and the viewport.
     const r=profileView.getBoundingClientRect();
-    const y=Math.max(r.top+90,Math.min(r.bottom-125,innerHeight*.62));
-    const left=Math.max(r.left+24,24),right=Math.min(r.right-142,innerWidth-142);
-    return [pagePoint(left,y),pagePoint(Math.max(left,right),y)];
+    const margin=12,catWidth=118,catHeight=108;
+    const left=Math.max(r.left,0)+margin;
+    const right=Math.min(r.right,innerWidth)-catWidth-margin;
+    const top=Math.max(r.top,0)+margin;
+    const bottom=Math.min(r.bottom,innerHeight)-catHeight-margin;
+    const minX=Math.min(left,right),maxX=Math.max(left,right);
+    const minY=Math.min(top,bottom),maxY=Math.max(top,bottom);
+    const clientX=minX+Math.random()*(maxX-minX);
+    const clientY=minY+Math.random()*(maxY-minY);
+    return pagePoint(clientX,clientY);
   }
   const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
   async function startPatrol(){
     if(barrierOn||patrolActive||profileCatBusy||generation!==profileCatGeneration)return;
     patrolActive=true;
     const token=generation;
-    let direction=0;
     while(patrolActive&&!barrierOn&&token===profileCatGeneration&&!profileCatBusy){
       await wait(5000);
       if(!patrolActive||barrierOn||token!==profileCatGeneration||profileCatBusy)break;
-      const points=patrolPoints();
-      const destination=points[direction++%2];
+      const destination=patrolPoint();
       if(!await travel(destination,false,token))break;
       if(token!==profileCatGeneration)break;
       if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
@@ -256,12 +263,10 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   }
   async function patrolWhileHoldingWord(token){
     profileCatTheftPatrol=true;
-    let direction=0;
     while(profileCatTheftPatrol&&token===profileCatGeneration){
       await wait(5000);
       if(!profileCatTheftPatrol||token!==profileCatGeneration)break;
-      const points=patrolPoints();
-      const ok=await travel(points[direction++%2],false,token);
+      const ok=await travel(patrolPoint(),false,token);
       if(!ok||!profileCatTheftPatrol)break;
       if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
       profileCatFrameTimer=null;setFrame(frames.sit);
