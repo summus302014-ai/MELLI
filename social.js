@@ -305,7 +305,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   const fish=$('melliPetFish');
   if(fish&&own){
     let fishHeld=false,fishPointer=null,fishSpin=0,fishHome={x:0,y:0},chaseRaf=0,carryRaf=0,chaseDirection='';
-    let fishTarget={x:0,y:0},lastChaseTime=0;
+    let fishTarget={x:0,y:0},lastChaseTime=0,lastFishPointer=null,fishThrowVelocity={x:0,y:0};
     const placeFishHome=()=>{
       const room=catLayer===chatPanel&&messengerPillow?messengerPillow:art;
       if(fish.parentElement!==room)room.appendChild(fish);
@@ -329,7 +329,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       const r=fish.getBoundingClientRect();
       fish.style.position='fixed';fish.style.left=(r.left+r.width/2-48)+'px';fish.style.top=(r.top+r.height/2-34)+'px';
       fish.style.transform='rotate(0deg)';fishSpin=0;fish.style.zIndex='100002';fish.style.cursor='grabbing';
-      fishTarget={x:r.left+r.width/2,y:r.top+r.height/2};
+      fishTarget={x:r.left+r.width/2,y:r.top+r.height/2};lastFishPointer={x:event.clientX,y:event.clientY,t:event.timeStamp};fishThrowVelocity={x:0,y:0};
       try{fish.setPointerCapture(event.pointerId);}catch(_){}
       if(status)status.textContent='Ой! Кошка заметила рыбку! 😼';
       const chase=(now)=>{
@@ -350,6 +350,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     fish.addEventListener('pointermove',event=>{
       if(!fishHeld||event.pointerId!==fishPointer)return;
       event.preventDefault();
+      const now=event.timeStamp||performance.now();if(lastFishPointer){const dt=Math.max(1,now-lastFishPointer.t);fishThrowVelocity={x:(event.clientX-lastFishPointer.x)/dt,y:(event.clientY-lastFishPointer.y)/dt};}lastFishPointer={x:event.clientX,y:event.clientY,t:now};
       fishSpin+=(event.movementX||0)*1.5+(event.movementY||0)*.8;
       fish.style.left=(event.clientX-48)+'px';fish.style.top=(event.clientY-34)+'px';
       fish.style.transform='rotate('+fishSpin+'deg)';
@@ -360,6 +361,14 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       event.preventDefault();fishHeld=false;fishPointer=null;
       if(chaseRaf)cancelAnimationFrame(chaseRaf);chaseRaf=0;
       fish.style.cursor='grab';
+      // A quick flick throws the fish; gravity and spin carry it through the room before the cat catches it.
+      const speed=Math.hypot(fishThrowVelocity.x,fishThrowVelocity.y);
+      if(speed>.42){
+        let vx=Math.max(-1.65,Math.min(1.65,fishThrowVelocity.x*1.35)),vy=Math.max(-1.8,Math.min(1.8,fishThrowVelocity.y*1.35));
+        let px=parseFloat(fish.style.left)||event.clientX-48,py=parseFloat(fish.style.top)||event.clientY-34,angle=fishSpin,start=performance.now(),last=start;
+        await new Promise(resolve=>{const fly=now=>{const dt=Math.min(32,now-last);last=now;px+=vx*dt;py+=vy*dt;vy+=.0022*dt;vx*=.997;angle+=dt*.42;fish.style.left=px+'px';fish.style.top=py+'px';fish.style.transform='rotate('+angle+'deg)';if(now-start<620&&py<innerHeight-65&&px<innerWidth-45&&px> -10){requestAnimationFrame(fly);}else resolve();};requestAnimationFrame(fly);});
+      }
+      lastFishPointer=null;fish.style.transform='translate(-50%,-50%) rotate(90deg)';
       const fr=fish.getBoundingClientRect(),catchPoint={x:fr.left+fr.width/2-118,y:fr.top+fr.height/2-108};
       if(status)status.textContent='Кошка поймала рыбку! Несёт домой… 🐈';
       const token=generation;
@@ -505,6 +514,34 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
       await wait(5000);
     }
   }
+  async function runAvatarPrank(token,avatarEl){
+    if(token!==profileCatGeneration||profileCatBusy||catDragging)return;
+    const rect=avatarEl.getBoundingClientRect();if(rect.width<1||rect.height<1){scheduleNext(60000);return;}
+    profileCatBusy=true;patrolActive=false;
+    const target={x:rect.left+rect.width/2-131,y:rect.top+rect.height/2-85};
+    status.textContent='Кошка заметила твою аватарку… 👀';
+    if(!await travel(target,false,token)){profileCatBusy=false;return;}
+    setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,450));
+    if(token!==profileCatGeneration){profileCatBusy=false;return;}
+    const stolen=avatarEl.cloneNode(true);stolen.classList.add('melli-stolen-avatar');
+    Object.assign(stolen.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:'0',zIndex:'2147483646',pointerEvents:'none',visibility:'visible',transform:'none'});
+    document.body.appendChild(stolen);avatarEl.style.visibility='hidden';
+    const follow=()=>{if(token!==profileCatGeneration){stolen.remove();avatarEl.style.visibility='';return;}const x=parseFloat(sprite.style.left)||target.x,y=parseFloat(sprite.style.top)||target.y;stolen.style.left=(x+94)+'px';stolen.style.top=(y+88)+'px';carryRaf=requestAnimationFrame(follow);};
+    status.textContent='ХА! Кошка утащила твою аватарку!';
+    follow();const home=homePoint();
+    if(!await travel(home,false,token)){cancelAnimationFrame(carryRaf);stolen.remove();avatarEl.style.visibility='';profileCatBusy=false;return;}
+    cancelAnimationFrame(carryRaf);carryRaf=0;setFrame(frames.sit);
+    stolen.style.left=(home.x+94)+'px';stolen.style.top=(home.y+88)+'px';
+    if(prize){prize.textContent='Твоя аватарка!';prize.classList.add('has-prize');}
+    await new Promise(resolve=>setTimeout(resolve,9000));
+    if(token!==profileCatGeneration){stolen.remove();avatarEl.style.visibility='';return;}
+    if(prize){prize.textContent='';prize.classList.remove('has-prize');}
+    const backRect=avatarEl.getBoundingClientRect(),back={x:backRect.left+backRect.width/2-131,y:backRect.top+backRect.height/2-85};
+    status.textContent='Кошка возвращает аватарку на место…';
+    if(!await travel(back,false,token)){stolen.remove();avatarEl.style.visibility='';profileCatBusy=false;return;}
+    stolen.remove();avatarEl.style.visibility='';setFrame(frames.sit);
+    status.textContent='Аватарка на месте! Кошка довольна собой 😼';profileCatBusy=false;scheduleNext(60000);if(!barrierOn)startPatrol();
+  }
   async function runPrank(token,force=false){
     if(token!==profileCatGeneration||profileCatBusy||catDragging)return;
     prankInterrupted=false;
@@ -512,6 +549,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if((barrierOn&&!force)||$('profileView')?.classList.contains('hidden')||document.visibilityState==='hidden'){
       scheduleNext(60000);return;
     }
+    const ownAvatar=document.querySelector('#profileRoot .profile-avatar-large');
+    if(own&&ownAvatar&&ownAvatar.getBoundingClientRect().width>0&&Math.random()<.28){await runAvatarPrank(token,ownAvatar);return;}
     const candidates=allowedWordCandidates();
     if(!candidates.length){scheduleNext(60000);return;}
     const candidate=candidates[Math.floor(Math.random()*candidates.length)];
