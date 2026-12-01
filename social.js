@@ -350,11 +350,15 @@ else if(me){$('followBtn').onclick=async()=>{const exists=await db.from('follows
 await loadPosts('latest',profileUser.id);
 if(own){
   const head=$('profileView').querySelector('.profile-posts-head');
+  // Remove the old one-off "Write a post" action; the composer is always inline.
+  head.querySelectorAll('button,a').forEach(el=>{
+    if(/написать пост/i.test(el.textContent||''))el.remove();
+  });
   const host=document.createElement('section');
   host.className='composer-card profile-inline-composer';
   host.id='profileInlineComposer';
   host.innerHTML='<div class="profile-composer-layout">'+avatar(profileUser,'profile-composer-avatar')+'<div class="profile-composer-main"><textarea id="profileInlinePostText" maxlength="2000" placeholder="Что нового?"></textarea><div class="composer-preview" id="profileInlineImagePreview"></div><div class="profile-composer-toolbar"><label class="profile-composer-photo">▧ Фото<input id="profileInlinePostImage" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><span id="profileInlinePostCounter">0 / 2000</span><button class="profile-composer-publish" id="profileInlinePublish" type="button">Опубликовать →</button></div></div></div>';
-  head.after(host);
+  head.before(host);
   const textInput=$('profileInlinePostText'),fileInput=$('profileInlinePostImage');
   textInput.addEventListener('input',()=>{$('profileInlinePostCounter').textContent=textInput.value.length+' / 2000';});
   fileInput.addEventListener('change',()=>{const file=fileInput.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){fileInput.value='';toast('Выбери JPG, PNG или WebP до 8 МБ.');return;}$('profileInlineImagePreview').innerHTML='<img src="'+URL.createObjectURL(file)+'" alt="Предпросмотр">';});
