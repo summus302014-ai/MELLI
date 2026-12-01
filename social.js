@@ -137,13 +137,31 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   // Use capture-phase handlers on the profile scroll area so grabbing works
   // even if another decorative layer overlaps part of the cat.
   let dragPointerId=null;
+  let prankInterrupted=false,resolvePrankWait=null;
+  function interruptPrankForPickup(){
+    if(!profileCatBusy)return;
+    prankInterrupted=true;
+    profileCatTheftPatrol=false;
+    if(resolvePrankWait){resolvePrankWait();resolvePrankWait=null;}
+    if(profileCatTravelCancel){profileCatTravelCancel();profileCatTravelCancel=null;}
+    if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
+    profileCatFrameTimer=null;
+    if(profileCatCurrentWord?.isConnected)profileCatCurrentWord.style.visibility='';
+    profileCatCurrentWord=null;
+    profileCatBusy=false;
+    carry.style.display='none';carry.textContent='';
+    if(profileCatLock){profileCatLock.remove();profileCatLock=null;}
+    if(prize){prize.textContent='';prize.classList.remove('has-prize');}
+    status.textContent='Кошку поймали за шкирку! Слово пришлось вернуть 😹';
+  }
   const catRectHit=(x,y)=>{
     const r=sprite.getBoundingClientRect();
     return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
   };
   profileView.addEventListener('pointerdown',(event)=>{
-    if(event.button!==0||catDragging||profileCatBusy||generation!==profileCatGeneration||!catRectHit(event.clientX,event.clientY))return;
+    if(event.button!==0||catDragging||generation!==profileCatGeneration||!catRectHit(event.clientX,event.clientY))return;
     event.preventDefault();event.stopPropagation();
+    interruptPrankForPickup();
     catDragging=true;dragPointerId=event.pointerId;patrolActive=false;
     if(profileCatTimer)clearTimeout(profileCatTimer);
     profileCatTimer=null;
@@ -340,6 +358,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   }
   async function runPrank(token,force=false){
     if(token!==profileCatGeneration||profileCatBusy||catDragging)return;
+    prankInterrupted=false;
     patrolActive=false;
     if((barrierOn&&!force)||$('profileView')?.classList.contains('hidden')||document.visibilityState==='hidden'){
       scheduleNext(60000);return;
@@ -356,23 +375,24 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     const targetPoint=pointForElement(targetRect,-60,-28);
     if(!await travel(targetPoint,false,token))return;
     setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,420));
-    if(token!==profileCatGeneration)return;
+    if(token!==profileCatGeneration||prankInterrupted)return;
     word.style.visibility='hidden';carry.textContent=candidate.text;carry.style.display='block';
     mouth(targetPoint.x,targetPoint.y);
     status.textContent='Украла «'+candidate.text+'» и несёт домой. Вернёт через минуту!';
     const home=homePoint();
-    if(!await travel(home,true,token))return;
+    if(!await travel(home,true,token)||prankInterrupted)return;
     if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
     profileCatFrameTimer=null;setFrame(frames.sit);carry.style.display='none';
     showWordLock();
     if(prize){prize.textContent='«'+candidate.text+'»';prize.classList.add('has-prize');}
     status.textContent='Слово под замком! Кошка гуляет, а через минуту вернётся за ним.';
     const theftPatrol=patrolWhileHoldingWord(token);
-    await new Promise(resolve=>setTimeout(resolve,60000));
+    await new Promise(resolve=>{resolvePrankWait=resolve;setTimeout(()=>{if(resolvePrankWait===resolve)resolvePrankWait=null;resolve();},60000);});
+    if(prankInterrupted)return;
     profileCatTheftPatrol=false;
     if(profileCatTravelCancel)profileCatTravelCancel();
     await theftPatrol;
-    if(token!==profileCatGeneration)return;
+    if(token!==profileCatGeneration||prankInterrupted)return;
     if(!word.isConnected){profileCatCurrentWord=null;profileCatBusy=false;scheduleNext();return;}
     const currentRect=word.getBoundingClientRect();
     const returnPoint=pointForElement(currentRect,-60,-28);
