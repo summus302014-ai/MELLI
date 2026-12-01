@@ -113,8 +113,10 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     const r=art.getBoundingClientRect();
     return pagePoint(r.left+8,r.top+42);
   }
-  function pointForElement(rect,offsetX=-118,offsetY=-56){
-    return pagePoint(rect.left+offsetX,rect.top+offsetY);
+  function pointForMouth(rect){
+    // Put the center of the muzzle (131,85 in the 236x216 sprite)
+    // exactly over the center of the target word.
+    return pagePoint(rect.left+rect.width/2-131,rect.top+rect.height/2-85);
   }
   let catDragging=false,lastDragX=0;
   const positionStorageKey='melli-cat-position:'+ownerProfile.id;
@@ -221,7 +223,8 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
         finish(false);
       };
       profileCatTravelCancel=cancel;
-      animate(run);
+      // Keep the grab frame while carrying so the word stays at the known muzzle position.
+      animate(carrying?[frames.grab]:run);
       const started=performance.now(),duration=1900;
       function tick(now){
         if(cancelled||token!==profileCatGeneration){finish(false);return;}
@@ -363,11 +366,12 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     // Start the theft from the cat's exact current patrol position; do not teleport home.
     setFrame(frames.sit);
     status.textContent='Кошка заметила слово и крадётся за добычей…';
-    const targetPoint=pointForElement(targetRect,-60,-28);
+    const targetPoint=pointForMouth(targetRect);
     if(!await travel(targetPoint,false,token))return;
     setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,420));
     if(token!==profileCatGeneration||prankInterrupted)return;
     word.style.visibility='hidden';carry.textContent=candidate.text;carry.style.display='block';
+    setFrame(frames.grab);
     mouth(targetPoint.x,targetPoint.y);
     status.textContent='Украла «'+candidate.text+'» и несёт домой. Вернёт через минуту!';
     const home=homePoint();
@@ -390,10 +394,10 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     status.textContent='Кошка возвращается в комнату за украденным словом…';
     const returnHome=homePoint();
     if(!await travel(returnHome,false,token))return;
-    setFrame(frames.crouch);await new Promise(resolve=>setTimeout(resolve,350));
+    setFrame(frames.grab);await new Promise(resolve=>setTimeout(resolve,350));
     if(token!==profileCatGeneration)return;
     const currentRect=word.getBoundingClientRect();
-    const returnPoint=pointForElement(currentRect,-118,-56);
+    const returnPoint=pointForMouth(currentRect);
     carry.textContent=candidate.text;
     carry.style.display='block';
     mouth(returnHome.x,returnHome.y);
