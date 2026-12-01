@@ -589,19 +589,17 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
   setFrame(frames.sit);
   const home=homePoint();
   const savedCatPosition=loadCatPosition();
-  const savedLocation=own?loadCatLocation():'profile';
-  catOverlay.dataset.room=savedLocation==='messenger'?'messenger':'profile';
-  if(savedLocation==='messenger'){
-    catLayer=chatPanel;window.MelliCatInMessenger=true;
-    setPosition(savedCatPosition?savedCatPosition.x:Math.max(12,innerWidth-270),savedCatPosition?savedCatPosition.y:Math.max(72,innerHeight-270));
-    startMessengerWander();
-  }else{
-    catLayer=profileView;window.MelliCatInMessenger=false;
-    setPosition(savedCatPosition?savedCatPosition.x:home.x,savedCatPosition?savedCatPosition.y:home.y);
-  }
-  // Keep the cat visible only in the room it belongs to and only while that
-  // MELLI section is open. The fixed overlay must not cover other sections.
-  catOverlay.style.display=((catOverlay.dataset.room==='messenger'&&activeView==='messenger')||(catOverlay.dataset.room!=='messenger'&&activeView==='profile'))?'block':'none';
+  // On every fresh page load, place the cat safely in the Profile room.
+  // Messenger placement is temporary for the current session only: it must
+  // never restore a fixed overlay over the Messenger interface after reload.
+  const savedLocation='profile';
+  if(own)saveCatLocation('profile');
+  catLayer=profileView;
+  catOverlay.dataset.room='profile';
+  window.MelliCatInMessenger=false;
+  setPosition(home.x,home.y);
+  // Keep the cat hidden outside its own section; it will be waiting in Profile.
+  catOverlay.style.display=activeView==='profile'?'block':'none';
   sprite.style.display='block';
 
   if(own){
