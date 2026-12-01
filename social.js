@@ -164,7 +164,7 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     const r=sprite.getBoundingClientRect();
     dragStart={x:r.left,y:r.top};
     document.body.appendChild(sprite);document.body.appendChild(carry);
-    sprite.style.position='fixed';sprite.style.left=r.left+'px';sprite.style.top=r.top+'px';
+    sprite.style.position='fixed';sprite.style.width='236px';sprite.style.height='216px';sprite.style.left=r.left+'px';sprite.style.top=r.top+'px';
     carry.style.position='fixed';
     lastDragX=event.clientX;
     sprite.style.setProperty('pointer-events','auto','important');
