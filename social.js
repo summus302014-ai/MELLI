@@ -188,18 +188,15 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
     const target=navTargetAt(event.clientX,event.clientY);
-    const overChatList=(()=>{const list=$('chatList'),r=list?.getBoundingClientRect();return !!r&&event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom;})();
-    const overMessenger=(()=>{const panel=$('messenger'),r=panel?.getBoundingClientRect();return !!r&&event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom;})();
-    let nextLayer=dragOriginLayer;
-    if(target?.dataset.view==='messenger'||(dragOriginLayer===messagesArea&&(overChatList||overMessenger)))nextLayer=messagesArea;
-    else if(target?.dataset.view==='profile')nextLayer=profileView;
-    if(target?.dataset.view==='messenger'||overChatList||overMessenger){
+    // Moving the cat around the current screen must never change sections.
+    // A transfer happens only when it is deliberately dropped on a bottom-nav button.
+    if(target?.dataset.view==='messenger'){
       catLayer=chatPanel;saveCatLocation('messenger');activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
     }else if(target?.dataset.view==='profile'){
       catLayer=profileView;saveCatLocation('profile');activeView='profile';window.MelliCatInMessenger=false;revealSection('profile');
     }
     let dropX,dropY;
-    if(target?.dataset.view==='messenger'||overChatList){
+    if(target?.dataset.view==='messenger'){
       const r=messengerPillow?.getBoundingClientRect();
       dropX=r?Math.max(8,Math.min(innerWidth-236,r.left+r.width/2-118)):Math.max(8,innerWidth-260);
       dropY=r?Math.max(70,r.top-174):Math.max(70,innerHeight-250);
