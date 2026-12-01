@@ -687,7 +687,7 @@ function showPetOnboarding(p){
     el.addEventListener('pointerdown',e=>{
       e.preventDefault();held=true;
       const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;
-      el.setPointerCapture(e.pointerId);el.classList.add('is-held');
+      try{el.setPointerCapture(e.pointerId);}catch(_){}el.classList.add('is-held');
       if(el.id==='petTutorialCat'){el.src='9.png';el.style.display='block';el.style.opacity='1';el.style.visibility='visible';}
     });
     el.addEventListener('pointermove',e=>{
@@ -709,48 +709,53 @@ function showPetOnboarding(p){
     else if(step===5){
       content.innerHTML='<div class="pet-tutorial-room pet-tutorial-fish-room" id="petTutorialFishRoom"><span class="pet-tutorial-room-label">ИГРУШКИ КОТИКА</span><span class="pet-tutorial-bed"></span><img id="petTutorialChasingCat" src="1.png" alt="Котик бежит за рыбкой" draggable="false"><img id="petTutorialFish" src="рыбка.png" alt="Перетащи рыбку" draggable="false"><span class="pet-tutorial-hint">Перетащи рыбку — котик побежит за ней! 🐟</span></div>';
       const room=content.querySelector('#petTutorialFishRoom'),fish=content.querySelector('#petTutorialFish'),chaser=content.querySelector('#petTutorialChasingCat');
-      let chaseTimer=null,chaseFrame=0,lastFishX=0,chaseDirection='right',catchTimer=null;
+      let dragging=false,pointerId=null,offsetX=0,offsetY=0,chaseTimer=null,chaseFrame=0,catchTimer=null;
       const rightFrames=['4.png','5.png'],leftFrames=['6.png','7.png'];
-      const paintChaser=()=>{const frames=chaseDirection==='right'?rightFrames:leftFrames;chaser.src=frames[chaseFrame++%frames.length];};
-      const stopRun=()=>{if(chaseTimer)clearInterval(chaseTimer);chaseTimer=null;};
-      fish.addEventListener('pointerdown',e=>{
+      const stopRun=()=>{if(chaseTimer){clearInterval(chaseTimer);chaseTimer=null;}};
+      const paintRun=direction=>{const frames=direction==='left'?leftFrames:rightFrames;chaser.src=frames[chaseFrame++%2];};
+      const point=el=>({x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0});
+      const chaseStep=()=>{
+        const f=point(fish),p=point(chaser),dx=f.x-p.x,dy=f.y-p.y,distance=Math.hypot(dx,dy);
+        chaser.dataset.direction=dx<0?'left':'right';
+        if(distance>12){const speed=Math.min(9,distance);chaser.style.left=(p.x+dx/distance*speed)+'px';chaser.style.top=(p.y+dy/distance*speed)+'px';return false;}
+        stopRun();chaser.src='1.png';return true;
+      };
+      const startRun=()=>{if(!chaseTimer)chaseTimer=setInterval(()=>paintRun(chaser.dataset.direction||'right'),145);};
+      const catchFish=()=>{
         if(catchTimer)clearTimeout(catchTimer);
+        const arrive=()=>{
+          if(!room.isConnected)return;
+          if(chaseStep()){fish.style.opacity='0';fish.style.pointerEvents='none';chaser.src='1.png';fishTouched=true;content.querySelector('.pet-tutorial-hint').textContent='Котик догнал и поймал рыбку! 😻';next.disabled=false;return;}
+          startRun();catchTimer=setTimeout(arrive,30);
+        };
+        arrive();
+      };
+      fish.addEventListener('pointerdown',e=>{
+        if(fishTouched)return;
+        e.preventDefault();e.stopPropagation();dragging=true;pointerId=e.pointerId;
         const fr=fish.getBoundingClientRect(),rr=room.getBoundingClientRect();
-        lastFishX=fr.left-rr.left;chaseDirection='right';chaseFrame=0;
-        chaser.style.transition='none';chaser.style.display='block';chaser.style.opacity='1';chaser.style.visibility='visible';
-        chaser.style.left=Math.max(0,lastFishX-190)+'px';
-        chaser.style.top=Math.max(35,Math.min(rr.height-245,fr.top-rr.top-45))+'px';
-        paintChaser();stopRun();chaseTimer=setInterval(paintChaser,170);
+        offsetX=e.clientX-fr.left;offsetY=e.clientY-fr.top;
+        fish.style.left=(fr.left-rr.left)+'px';fish.style.top=(fr.top-rr.top)+'px';
+        try{fish.setPointerCapture(e.pointerId);}catch(_){}
+        fish.classList.add('is-held');
+        chaser.style.display='block';chaser.style.visibility='visible';chaser.style.opacity='1';
+        chaser.style.left=Math.max(0,fish.offsetLeft-205)+'px';
+        chaser.style.top=Math.max(35,Math.min(room.clientHeight-230,fish.offsetTop-70))+'px';
+        chaser.dataset.direction='right';chaseFrame=0;paintRun('right');startRun();
       });
       fish.addEventListener('pointermove',e=>{
-        if(!e.buttons)return;
-        const fr=fish.getBoundingClientRect(),rr=room.getBoundingClientRect(),fishX=fr.left-rr.left;
-        const dx=fishX-lastFishX;
-        if(Math.abs(dx)>1){chaseDirection=dx>=0?'right':'left';chaseFrame=0;lastFishX=fishX;}
-        const catW=250,catH=230;
-        const x=Math.max(0,Math.min(rr.width-catW,fishX-(chaseDirection==='right'?190:-90)));
-        const y=Math.max(35,Math.min(rr.height-catH,fr.top-rr.top-55));
-        chaser.style.left=x+'px';chaser.style.top=y+'px';paintChaser();
+        if(!dragging||e.pointerId!==pointerId)return;
+        e.preventDefault();
+        const rr=room.getBoundingClientRect();
+        const x=Math.max(0,Math.min(room.clientWidth-fish.offsetWidth,e.clientX-rr.left-offsetX));
+        const y=Math.max(35,Math.min(room.clientHeight-fish.offsetHeight-25,e.clientY-rr.top-offsetY));
+        const oldX=parseFloat(fish.style.left)||0;
+        fish.style.left=x+'px';fish.style.top=y+'px';
+        const dx=x-oldX;if(Math.abs(dx)>1)chaser.dataset.direction=dx<0?'left':'right';
+        chaseStep();startRun();
       });
-      const catchFish=()=>{
-        stopRun();
-        const fr=fish.getBoundingClientRect(),rr=room.getBoundingClientRect();
-        const targetX=Math.max(0,Math.min(rr.width-250,fr.left-rr.left-95));
-        const targetY=Math.max(35,Math.min(rr.height-230,fr.top-rr.top-65));
-        const currentX=parseFloat(chaser.style.left)||0;
-        chaseDirection=targetX>=currentX?'right':'left';chaseFrame=0;
-        chaser.style.transition='left .42s ease,top .42s ease';
-        chaser.style.left=targetX+'px';chaser.style.top=targetY+'px';
-        paintChaser();chaseTimer=setInterval(paintChaser,170);
-        catchTimer=setTimeout(()=>{
-          stopRun();chaser.style.transition='none';chaser.src='1.png';
-          fish.style.opacity='0';fish.style.pointerEvents='none';
-          fishTouched=true;content.querySelector('.pet-tutorial-hint').textContent='Котик догнал и поймал рыбку! 😻';
-          next.disabled=false;
-        },460);
-      };
-      fish.addEventListener('pointerup',catchFish);
-      fish.addEventListener('pointercancel',catchFish);
+      const releaseFish=e=>{if(!dragging||e.pointerId!==pointerId)return;dragging=false;pointerId=null;fish.classList.remove('is-held');catchFish();};
+      fish.addEventListener('pointerup',releaseFish);fish.addEventListener('pointercancel',releaseFish);
     }
     else if(step===6)content.innerHTML='<div class="pet-tutorial-finish">✨ '+esc(name||'Твой котик')+' готов исследовать MELLI!</div>';
     else content.innerHTML='<div class="pet-onboarding-emoji">🐱💗</div>';
