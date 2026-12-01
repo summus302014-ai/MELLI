@@ -146,52 +146,71 @@ function initProfileCat(ownerProfile,own,barrierColumnReady){
     const r=sprite.getBoundingClientRect();
     return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
   };
+  let dragOriginLayer=null,dragStart={x:0,y:0};
+  const navTargetAt=(x,y)=>{
+    const buttons=[...document.querySelectorAll('#bottomAppNav [data-view="messenger"],#bottomAppNav [data-view="profile"]')];
+    return buttons.find(button=>{const r=button.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;})||null;
+  };
   document.addEventListener('pointerdown',(event)=>{
     if(event.button!==0||catDragging||(profileCatBusy&&!profileCatLock)||generation!==profileCatGeneration||!catRectHit(event.clientX,event.clientY))return;
     event.preventDefault();event.stopPropagation();
     if(profileCatBusy&&profileCatLock)profileCatTheftPatrol=false;
-    catDragging=true;dragPointerId=event.pointerId;patrolActive=false;
+    catDragging=true;dragPointerId=event.pointerId;patrolActive=false;dragOriginLayer=catLayer;
     if(profileCatTimer)clearTimeout(profileCatTimer);
     profileCatTimer=null;
     if(profileCatTravelCancel)profileCatTravelCancel();
     if(profileCatFrameTimer)clearInterval(profileCatFrameTimer);
     profileCatFrameTimer=null;
+    const r=sprite.getBoundingClientRect();
+    dragStart={x:r.left,y:r.top};
+    document.body.appendChild(sprite);document.body.appendChild(carry);
+    sprite.style.position='fixed';sprite.style.left=r.left+'px';sprite.style.top=r.top+'px';
+    carry.style.position='fixed';
     lastDragX=event.clientX;
     sprite.style.setProperty('pointer-events','auto','important');
-    sprite.style.setProperty('z-index','99999','important');
+    sprite.style.setProperty('z-index','999999','important');
     setFrame(frames.grab);
     sprite.classList.remove('melli-cat-landing');
     sprite.classList.add('melli-cat-held');
     try{sprite.setPointerCapture(event.pointerId);}catch(_){}
-    if(status)status.textContent='Поймала кошку за шкирку! Перетаскивай в мессенджер 😹';
+    if(status)status.textContent='Перетащи кошку на кнопку «Чаты» или «Профиль» в меню 🐾';
   },true);
   document.addEventListener('pointermove',(event)=>{
     if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
     const dx=event.clientX-lastDragX;lastDragX=event.clientX;
-    const chatRect=messagesArea.getBoundingClientRect();
-    const overChat=event.clientX>=chatRect.left&&event.clientX<=chatRect.right&&event.clientY>=chatRect.top&&event.clientY<=chatRect.bottom;
-    if(overChat&&catLayer!==messagesArea){
-      messagesArea.appendChild(sprite);messagesArea.appendChild(carry);catLayer=messagesArea;
-      activeView='messenger';revealSection('messenger');
-    }
-    const p=pointInLayer(event.clientX,event.clientY,catLayer);
-    setPosition(p.x-118,p.y-108);
+    sprite.style.left=(event.clientX-118)+'px';sprite.style.top=(event.clientY-108)+'px';
     sprite.style.setProperty('--melli-cat-tilt',Math.max(-18,Math.min(18,dx*1.8))+'deg');
   },true);
   const releaseCat=(event)=>{
     if(!catDragging||event.pointerId!==dragPointerId)return;
     event.preventDefault();
+    const target=navTargetAt(event.clientX,event.clientY);
+    let nextLayer=dragOriginLayer;
+    if(target?.dataset.view==='messenger')nextLayer=messagesArea;
+    else if(target?.dataset.view==='profile')nextLayer=profileView;
+    if(nextLayer===messagesArea){
+      messagesArea.appendChild(sprite);messagesArea.appendChild(carry);catLayer=messagesArea;
+      activeView='messenger';window.MelliCatInMessenger=true;revealSection('messenger');
+    }else if(nextLayer===profileView){
+      profileView.appendChild(sprite);profileView.appendChild(carry);catLayer=profileView;
+      activeView='profile';window.MelliCatInMessenger=false;revealSection('profile');
+    }else{
+      dragOriginLayer.appendChild(sprite);dragOriginLayer.appendChild(carry);catLayer=dragOriginLayer;
+    }
     const p=pointInLayer(event.clientX,event.clientY,catLayer);
     setPosition(p.x-118,p.y-108);
     if(catLayer===profileView)saveCatPosition(p.x-118,p.y-108);
+    sprite.style.position='absolute';
     catDragging=false;dragPointerId=null;
     sprite.classList.remove('melli-cat-held','melli-cat-landing');
     void sprite.offsetWidth;sprite.classList.add('melli-cat-landing');
     sprite.style.removeProperty('--melli-cat-tilt');
     setFrame(frames.sit);
+    if(target?.dataset.view==='messenger'&&status)status.textContent='Кошка переехала в мессенджер! Теперь она путешествует с тобой между чатами 😺';
+    else if(target?.dataset.view==='profile'&&status)status.textContent='Кошка вернулась в профиль! 🏡';
+    else if(status)status.textContent='Кошка осталась на прежнем месте — перенеси её прямо на кнопку меню';
     if(catLayer===profileView){
-      status.textContent='Плюх! Кошка приземлилась прямо здесь 😼';
       if(profileCatBusy&&profileCatLock){setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&profileCatBusy&&profileCatLock)patrolWhileHoldingWord(generation);},5000);}
       else if(!barrierOn)setTimeout(()=>{if(generation===profileCatGeneration&&!catDragging&&!profileCatBusy)startPatrol();},5000);
       else scheduleNext(60000);
@@ -519,7 +538,11 @@ function revealSection(view){
   $('bottomAppNav').querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
 }
 function setView(view){
+  if(view==='profile'&&window.MelliCatInMessenger){
+    activeView='profile';revealSection('profile');return;
+  }
   if(view==='profile'){openProfile().catch(e=>toast(e.message||'Не удалось загрузить профиль'));return;}
+  if(view==='messenger'&&window.MelliCatInMessenger){activeView='messenger';revealSection('messenger');return;}
   stopProfileCat();activeView=view;revealSection(view);
   if(view==='feed')loadPosts(feedMode).catch(e=>toast(e.message));
 }
