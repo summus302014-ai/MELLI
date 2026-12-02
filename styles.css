@@ -1379,3 +1379,32 @@ body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOv
 }
 @keyframes melliSnowFall{from{background-position:12px -160px,43px -130px,80px -245px}to{background-position:35px 100vh,68px calc(100vh + 120px),50px calc(100vh + 220px)}}
 @keyframes melliRainFall{from{background-position:0 -70px}to{background-position:-25px 100vh}}
+
+
+/* FIX: individual rain drops, never repeating diagonal bands */
+.weather-precipitation.rain{
+  background-image:radial-gradient(ellipse 1.35px 6px at 50% 50%,rgba(177,211,255,.9) 0 88%,transparent 100%)!important;
+  background-size:37px 59px!important;
+  background-position:4px -30px!important;
+  transform:rotate(12deg) scale(1.18);
+  transform-origin:top left;
+  animation:melliRainDrops .72s linear infinite!important;
+}
+.weather-precipitation.rain:after{
+  background-image:radial-gradient(ellipse 1px 4.5px at 50% 50%,rgba(226,239,255,.82) 0 88%,transparent 100%)!important;
+  background-size:53px 71px!important;
+  background-position:22px -45px!important;
+  animation:melliRainDrops 1s linear infinite!important;
+}
+@keyframes melliRainDrops{
+  from{background-position:4px -80px}
+  to{background-position:19px calc(100vh + 80px)}
+}
+/* Snow remains a set of separate soft flakes. */
+.weather-precipitation.snow{
+  background-image:
+    radial-gradient(circle,rgba(255,255,255,.96) 0 2px,transparent 2.8px),
+    radial-gradient(circle,rgba(244,248,255,.9) 0 1.5px,transparent 2.5px),
+    radial-gradient(circle,rgba(255,255,255,.92) 0 2.5px,transparent 3.2px)!important;
+  background-size:115px 130px,83px 97px,167px 180px!important;
+}
