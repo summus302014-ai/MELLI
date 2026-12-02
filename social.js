@@ -817,10 +817,7 @@ if(own){$('editBioBtn').onclick=()=>$('bioEditor').classList.toggle('hidden');$(
 else if(me){$('followBtn').onclick=async()=>{const exists=await db.from('follows').select('follower_id').eq('follower_id',me.id).eq('following_id',profileUser.id).maybeSingle();if(exists.error)return toast(exists.error.message);const r=exists.data?await db.from('follows').delete().eq('follower_id',me.id).eq('following_id',profileUser.id):await db.from('follows').insert({follower_id:me.id,following_id:profileUser.id});if(r.error)toast(r.error.message);else setupProfile().catch(x=>toast(x.message));};}
 await loadPosts('latest',profileUser.id);
 if(own){
-  initProfileCat(profileUser,own,barrierColumnReady);
   applyPetRoom(profileUser);
-  const renamePet=$('editPetNameBtn');if(renamePet)renamePet.onclick=async()=>{const value=prompt('Как теперь зовут котика?',profileUser.pet_name||'');if(value===null)return;const clean=value.trim().slice(0,20);if(!clean)return toast('Имя не может быть пустым.');renamePet.disabled=true;try{await savePetSettings({pet_name:clean});profileUser.pet_name=clean;applyPetRoom(profileUser);toast('Имя питомца изменено! 💗');}catch(e){toast('Не удалось сохранить имя: '+e.message);}finally{renamePet.disabled=false;}};
-  if(petSettingsReady&&!profileUser.pet_onboarding_done)showPetOnboarding(profileUser);
   const head=$('profileView').querySelector('.profile-posts-head');
   // Remove the old one-off "Write a post" action; the composer is always inline.
   head.querySelectorAll('button,a').forEach(el=>{
@@ -909,7 +906,6 @@ function setView(view){
   if(view==='market'&&!initialized){start().then(()=>{activeView='market';revealSection('market');}).catch(e=>toast(e.message||'Не удалось открыть маркет'));return;}
   activeView=view;revealSection(view);
   if(view==='feed')loadPosts(feedMode).catch(e=>toast(e.message));
-  if(view==='market')initMarket();
 }
 async function openProfile(username){
   if(!initialized)await start();
