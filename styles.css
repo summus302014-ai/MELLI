@@ -1306,3 +1306,27 @@ body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOv
 #petTutorialCat.is-held{animation:pet-tutorial-scruff .32s ease-in-out infinite alternate;transform-origin:50% 18%}
 #petTutorialChasingCat{pointer-events:none!important;z-index:6!important}
 @keyframes pet-tutorial-scruff{from{transform:rotate(-4deg) translateY(-2px)}to{transform:rotate(4deg) translateY(2px)}}
+
+
+/* MELLI Weather — CSS-only sun and cloud foundation */
+.melli-weather{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;--weather-cloud-opacity:0}
+.weather-sun{position:absolute;left:8vw;top:118px;width:74px;height:74px;border-radius:50%;opacity:0;transform:scale(.7);background:radial-gradient(circle at 34% 30%,#fffde0 0 8%,#fff1a7 27%,#ffd36b 62%,#ffb34e 100%);box-shadow:0 0 22px 8px #ffd36b66,0 0 58px 22px #ffc45b40,0 0 110px 42px #ffbd4a20;animation:weatherSunFloat 8s ease-in-out infinite alternate,weatherSunGlow 3s ease-in-out infinite alternate;transition:opacity .6s,transform .6s}
+.weather-cloud{position:absolute;left:62vw;top:145px;width:112px;height:34px;border-radius:40px;background:linear-gradient(180deg,#fff 0%,#f1edff 100%);filter:drop-shadow(0 9px 13px #8f83b52b);opacity:0;transform:translateX(-20vw);animation:weatherCloudDrift 24s ease-in-out infinite alternate;transition:opacity .5s,filter .5s}
+.weather-cloud:before,.weather-cloud:after{content:"";position:absolute;bottom:9px;border-radius:50%;background:inherit}
+.weather-cloud:before{left:18px;width:49px;height:49px}
+.weather-cloud:after{right:13px;width:63px;height:63px;bottom:8px}
+#melliWeather[data-weather="sun"] .weather-sun{opacity:1;transform:scale(1)}
+#melliWeather[data-weather="sun"] .weather-cloud{opacity:.9}
+#melliWeather[data-weather="snow"] .weather-cloud,#melliWeather[data-weather="rain"] .weather-cloud{opacity:1}
+#melliWeather[data-weather="snow"] .weather-cloud{background:linear-gradient(180deg,#fff 0%,#dfeaff 100%);filter:drop-shadow(0 9px 15px #8da9d844)}
+#melliWeather[data-weather="rain"] .weather-cloud{background:linear-gradient(180deg,#aeb8d0 0%,#737f9d 100%);filter:drop-shadow(0 9px 15px #59647e55)}
+#melliWeather[data-weather="snow"] .weather-sun,#melliWeather[data-weather="rain"] .weather-sun{opacity:0;transform:scale(.7)}
+@keyframes weatherSunFloat{0%{translate:0 0}50%{translate:28vw 24px}100%{translate:57vw -12px}}
+@keyframes weatherSunGlow{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+@keyframes weatherCloudDrift{from{translate:-8vw 0}to{translate:20vw 12px}}
+.weather-test-controls{position:fixed;right:18px;top:82px;z-index:1000;display:flex;gap:6px;padding:6px;border:1px solid #ffffff24;border-radius:14px;background:#211d2bc9;backdrop-filter:blur(14px);box-shadow:0 8px 26px #17121e22}
+.weather-test-controls button{border:1px solid transparent;border-radius:9px;padding:8px 10px;background:transparent;color:#eee9f7;font-size:11px;font-weight:800;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.weather-test-controls button:hover{transform:translateY(-1px);background:#ffffff12}
+.weather-test-controls button.active{background:#ffffff20;border-color:#ffffff30;color:#fff}
+@media(max-width:700px){.weather-test-controls{top:auto;bottom:82px;right:10px;gap:3px}.weather-test-controls button{padding:8px;font-size:10px}.weather-sun{top:105px;width:58px;height:58px}.weather-cloud{top:125px;scale:.8}}
+@media(prefers-reduced-motion:reduce){.weather-sun,.weather-cloud{animation:none}}
