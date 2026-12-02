@@ -1408,3 +1408,38 @@ body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOv
     radial-gradient(circle,rgba(255,255,255,.92) 0 2.5px,transparent 3.2px)!important;
   background-size:115px 130px,83px 97px,167px 180px!important;
 }
+
+
+/* Rain must fall only from directly beneath the cloud. */
+#melliWeather .weather-precipitation.rain{
+  inset:auto!important;
+  left:62vw!important;
+  top:205px!important;
+  width:112px!important;
+  height:calc(100vh - 205px)!important;
+  overflow:hidden!important;
+  z-index:1!important;
+  transform:none!important;
+  background-image:
+    radial-gradient(ellipse 1.4px 6px at 50% 50%,rgba(177,211,255,.92) 0 88%,transparent 100%)!important;
+  background-size:29px 49px!important;
+  background-position:4px -35px!important;
+  animation:melliCloudRain .72s linear infinite!important;
+}
+#melliWeather .weather-precipitation.rain:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(ellipse 1px 4.5px at 50% 50%,rgba(226,239,255,.82) 0 88%,transparent 100%)!important;
+  background-size:37px 61px!important;
+  background-position:18px -50px!important;
+  animation:melliCloudRain .95s linear infinite!important;
+}
+#melliWeather[data-weather="rain"] .weather-cloud{z-index:2!important}
+@keyframes melliCloudRain{
+  from{background-position:4px -70px}
+  to{background-position:16px 100vh}
+}
+@media(max-width:700px){
+  #melliWeather .weather-precipitation.rain{left:calc(62vw - 8px)!important;top:185px!important;width:96px!important;height:calc(100vh - 185px)!important}
+}
