@@ -1330,3 +1330,52 @@ body.pet-onboarding-open #melliCatSprite,body.pet-onboarding-open #melliPetHatOv
 .weather-test-controls button.active{background:#ffffff20;border-color:#ffffff30;color:#fff}
 @media(max-width:700px){.weather-test-controls{top:auto;bottom:82px;right:10px;gap:3px}.weather-test-controls button{padding:8px;font-size:10px}.weather-sun{top:105px;width:58px;height:58px}.weather-cloud{top:125px;scale:.8}}
 @media(prefers-reduced-motion:reduce){.weather-sun,.weather-cloud{animation:none}}
+
+
+/* Retired pet feature: remove cat, pillow, pet greeting/onboarding and wardrobe. */
+.melli-cat-pillow,#melliCatSprite,#melliCatCarry,#melliCatOverlay,#melliPetHatOverlay,
+.melli-pet-card,.melli-pet-art,.melli-pet-status,.melli-pet-test,
+#melliWardrobeModal,.wardrobe-modal,.pet-onboarding-backdrop,
+.pet-tutorial-room,.pet-onboarding-window,#marketCartCat,
+.market-hero,.market-section-head{display:none!important}
+
+/* MELLI Weather precipitation */
+.melli-weather{isolation:isolate}
+.weather-sun,.weather-cloud{z-index:2}
+.weather-precipitation{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;overflow:hidden}
+#melliWeather[data-weather="snow"] .weather-precipitation.snow,
+#melliWeather[data-weather="rain"] .weather-precipitation.rain{opacity:1}
+#melliWeather[data-weather="sun"] .weather-sun{opacity:1}
+#melliWeather[data-weather="sun"] .weather-cloud{opacity:0!important;animation:none!important}
+#melliWeather[data-weather="snow"] .weather-sun,
+#melliWeather[data-weather="rain"] .weather-sun{opacity:0!important;animation:none!important}
+#melliWeather[data-weather="snow"] .weather-cloud,
+#melliWeather[data-weather="rain"] .weather-cloud{opacity:1!important;animation:none!important;translate:0 0}
+.weather-precipitation.snow{
+ background-image:
+ radial-gradient(circle,#fff 0 2px,transparent 2.8px),
+ radial-gradient(circle,#f4f8ff 0 1.5px,transparent 2.5px),
+ radial-gradient(circle,#fff 0 2.5px,transparent 3.2px);
+ background-size:115px 130px,83px 97px,167px 180px;
+ background-position:12px -30px,43px 15px,80px -65px;
+ animation:melliSnowFall 8s linear infinite
+}
+.weather-precipitation.snow:after{
+ content:"";position:absolute;inset:0;
+ background-image:radial-gradient(circle,#ffffffd9 0 1.5px,transparent 2.5px),radial-gradient(circle,#eaf2ff 0 2px,transparent 3px);
+ background-size:71px 105px,143px 155px;background-position:25px -40px,90px -85px;
+ animation:melliSnowFall 11s linear infinite
+}
+.weather-precipitation.rain{
+ background-image:linear-gradient(110deg,transparent 0 44%,#a9cfff 46% 55%,transparent 57%);
+ background-size:19px 42px;background-position:0 -40px;
+ animation:melliRainFall .52s linear infinite
+}
+.weather-precipitation.rain:after{
+ content:"";position:absolute;inset:0;
+ background-image:linear-gradient(110deg,transparent 0 44%,#e0efffdd 46% 55%,transparent 57%);
+ background-size:29px 57px;background-position:12px -70px;
+ animation:melliRainFall .72s linear infinite
+}
+@keyframes melliSnowFall{from{background-position:12px -160px,43px -130px,80px -245px}to{background-position:35px 100vh,68px calc(100vh + 120px),50px calc(100vh + 220px)}}
+@keyframes melliRainFall{from{background-position:0 -70px}to{background-position:-25px 100vh}}
