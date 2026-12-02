@@ -5,6 +5,8 @@
   <div id="melliWeather" class="melli-weather" data-weather="sun" aria-hidden="true">
     <div class="weather-sun"></div>
     <div class="weather-cloud"></div>
+    <div class="weather-precipitation snow"></div>
+    <div class="weather-precipitation rain"></div>
   </div>
   <div class="weather-test-controls" aria-label="Тест погоды">
     <button type="button" data-weather-mode="sun" class="active" aria-pressed="true">☀ Солнце</button>
@@ -63,19 +65,12 @@
       </section>
 
       <section class="social-view hidden" id="marketView" aria-label="Маркет">
-  <div class="market-shell melli-market-shell">
-    <div class="market-heading"><div><p class="eyebrow">MELLI PET CLUB</p><h1>Маркет</h1><p>Маленькие радости для большого пушистого характера.</p></div><div class="market-balance"><span>✦</span><strong>0 MelliX</strong><small>баланс скоро оживёт</small></div></div>
-    <div class="market-hero"><div><span class="market-kicker">ТВОЙ ПУШИСТЫЙ СТИЛИСТ</span><h2>Пора обновить образ?</h2><p>Перетащи котика в гардероб — там можно примерить первые бесплатные аксессуары.</p><button class="market-wardrobe-cta" id="marketWardrobeButton" type="button">Открыть гардероб <span>→</span></button></div><img id="marketCartCat" src="кот_в_тележке.png" alt="Котик в розовой тележке" draggable="false"><span class="market-sparkle sparkle-a">✦</span><span class="market-sparkle sparkle-b">✧</span></div>
-    <div class="market-section-head"><div><p class="eyebrow">MELLI WARDROBE</p><h2>Гардероб</h2><span>Начни с трёх бесплатных шляпок</span></div><div class="market-wardrobe-drop" id="marketWardrobeDrop"><span>🧺</span><b>Перетащи сюда котика</b><small>откроется примерочная</small></div></div>
-    <div class="market-hat-preview-row"><div class="market-mini-hat melli-hat-beret"></div><div><b>Первая коллекция · Шляпки</b><p>3 аксессуара · бесплатно</p></div><button type="button" id="marketWardrobeButton2" class="market-text-link">Смотреть коллекцию →</button></div>
+  <div class="social-view-inner market-shell">
+    <div class="market-heading"><div><p class="eyebrow">MELLI MARKET</p><h1>Маркет</h1><p>Место для интересных находок и будущих коллекций.</p></div><div class="market-balance"><span>✦</span><strong>0 MelliX</strong><small>баланс скоро оживёт</small></div></div>
+    <div class="social-card"><h2>Маркет скоро откроется</h2><p>Мы готовим первые товары и коллекции.</p></div>
   </div>
 </section>
-<div class="wardrobe-modal hidden" id="melliWardrobeModal">
-  <section class="wardrobe-window"><header><div><p class="eyebrow">MELLI WARDROBE</p><h2>Гардероб котика</h2><span>Примеряй, забирай и меняй образ 💗</span></div><button type="button" id="wardrobeClose" aria-label="Закрыть">×</button></header>
-    <div class="wardrobe-content"><div class="wardrobe-preview-stage"><div class="wardrobe-stage-glow"></div><img id="wardrobeCatPreview" src="1.png" alt="Котик в примерочной"><div id="wardrobeHatPreview" class="wardrobe-hat-overlay"></div><span class="wardrobe-stage-caption">ТВОЙ КОТИК</span></div><div class="wardrobe-collection"><div class="wardrobe-collection-heading"><h3>Первая коллекция</h3><span>3 шляпки · бесплатно</span></div><div id="wardrobeHatList" class="wardrobe-hat-list"></div><p class="wardrobe-save-note">Все полученные шляпки и выбранный образ сохраняются в твоём профиле MELLI.</p></div></div>
-  </section>
-</div>
-      <section class="social-view hidden" id="profileView" aria-label="Профиль"><div class="social-view-inner profile-layout"><section id="profileRoot"><div class="social-loading">Загружаем профиль…</div></section></div></section>
+<section class="social-view hidden" id="profileView" aria-label="Профиль"><div class="social-view-inner profile-layout"><section id="profileRoot"><div class="social-loading">Загружаем профиль…</div></section></div></section>
 </main></div>
 <div class="legacy-compat" aria-hidden="true"><div id="rightAvatar"></div><div id="rightName"></div><div id="rightHandle"></div><a id="myProfileLink"></a><div id="socialToast"></div><input id="peopleSearch"><div id="peopleResults"></div><button id="editBioBtn"></button><div id="bioEditor"></div><button id="saveBio"></button><div id="bioText"></div><button id="followBtn"></button><div id="profilePosts"></div></div></div>
   <div class="modal-backdrop hidden" id="editorModal">
